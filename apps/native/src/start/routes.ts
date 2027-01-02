@@ -4,6 +4,7 @@ export const SIGNED_IN_ROUTES = [
   '(tabs)',
   '+not-found',
   '_sitemap',
+  'areas/[id]/parking/edit',
   'blocks/[id]/location',
   'blocks/[id]/topos/[topoId]',
   'blocks/index',

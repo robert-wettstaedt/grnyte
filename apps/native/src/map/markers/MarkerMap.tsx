@@ -13,7 +13,7 @@ import {
   type PressEvent,
   type ViewStateChangeEvent,
 } from '@maplibre/maplibre-react-native'
-import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type Ref } from 'react'
+import { useEffect, useEffectEvent, useImperativeHandle, useRef, useState, type ReactNode, type Ref } from 'react'
 import { Animated, StyleSheet, useWindowDimensions, View, type NativeSyntheticEvent } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { ROUND_BUTTON, RoundButton } from '../../button/RoundButton'
@@ -53,6 +53,8 @@ interface Aim {
   onMoved: () => void
   /** The map starts to move under a hand or after a tap, and comes to rest. */
   onMoving: (moving: boolean) => void
+  /** A tap picks its own spot, `[lat, long]`: the map stays where it is. Without it a tap brings its spot to the middle. */
+  onTap?: (at: LatLng) => void
 }
 
 interface Props {
@@ -66,6 +68,8 @@ interface Props {
   bottom?: number
   /** Points of each edge that something covers once a place is open. */
   covered?: Padding
+  /** Layers of the page's own, above the markers and under the reader's position. */
+  extra?: ReactNode
   /** Keys of the layers switched off. */
   hidden?: ReadonlySet<string>
   /** Where the reader is, and the location button's press. */
@@ -97,6 +101,7 @@ export function MarkerMap({
   asked,
   bottom: barred,
   covered = [0, 0, 0, 0],
+  extra,
   hidden,
   location,
   margins = [40, 40, 80, 40],
@@ -260,6 +265,7 @@ export function MarkerMap({
 
   async function onPress({ nativeEvent: { lngLat, point } }: NativeSyntheticEvent<PressEvent>) {
     if (map.current == null) return
+    if (aim?.onTap != null) return aim.onTap([lngLat[1], lngLat[0]])
     if (aim != null) {
       aimAt(camera, view, lngLat)
       rest.current?.moved()
@@ -328,8 +334,11 @@ export function MarkerMap({
                   selected={selected}
                   sight={view.sight}
                   zoom={zoom}
-                />
+                >
+                  {extra}
+                </MarkerLayers>
               )}
+              {!marked && extra}
             </>
           }
           hidden={hidden}

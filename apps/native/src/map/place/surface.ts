@@ -56,9 +56,10 @@ export const mapInFront = (path: string) => path === '/explore' || path === '/ex
 /** Whether the map itself shows at `path`: the tab, an open place and the map's own sheets. Not a full page over it. */
 export const mapInView = (path: string) => mapInFront(path) || path.startsWith('/map-')
 
-/** Whether a map to pick a block's spot on shows at `path`, below its own sheets too. */
+/** Whether a map to pick a spot on shows at `path`, below its own sheets too: a block's, or the parking form's pages. */
 export const spotMap = (path: string) =>
-  /^\/blocks\/[^/]+\/(edit\/(location|layers|credits)|location(\/(layers|credits))?)$/.test(path)
+  /^\/blocks\/[^/]+\/(edit\/(location|layers|credits)|location(\/(layers|credits))?)$/.test(path) ||
+  /^\/areas\/[^/]+\/parking\/edit(\/(path|layers|credits))?$/.test(path)
 
 /** Whether the reader's position is read at `path`: a map shows it, a route's page the distance. */
 export const locating = (path: string) => mapInView(path) || spotMap(path) || /^\/\w+\/routes\/[^/]+$/.test(path)

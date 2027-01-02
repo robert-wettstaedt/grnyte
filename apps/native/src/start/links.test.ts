@@ -45,6 +45,7 @@ test.each(['android', 'ios'] as const)('a page opened by a link has a page behin
   expect(start('/areas/7/edit', platform)).toEqual([explore, '*(modals)(*areas/[id]/edit(*index))'])
   expect(start('/blocks/7/edit', platform)).toEqual([explore, '*(modals)(*blocks/[id]/edit(*index))'])
   expect(start('/blocks/7/location', platform)).toEqual([explore, '*blocks/[id]/location(*index)'])
+  expect(start('/areas/7/parking/edit', platform)).toEqual([explore, '*areas/[id]/parking/edit(*index)'])
   expect(start('/routes/7/edit', platform)).toEqual([explore, '*(modals)(*routes/[id]/edit(*index))'])
   expect(start('/ascents/7/edit', platform)).toEqual([explore, '*(modals)(*ascents/[id]/edit(*index))'])
   expect(start('/map-credits', platform)).toEqual([explore, '*map-credits(*index)'])

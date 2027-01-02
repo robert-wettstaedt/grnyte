@@ -10,6 +10,10 @@ import { showSegments } from '../pages/onTab'
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; checked on devices
 export function AppStack() {
   const { filter, lists } = useMapSheet()
+  const mapModal = {
+    animation: Platform.select({ android: 'slide_from_bottom' as const }),
+    presentation: 'fullScreenModal',
+  } as const
   const segments = useSegments()
   // A page opened from here on goes onto the tab that shows.
   useEffect(() => showSegments(segments), [segments])
@@ -58,10 +62,8 @@ export function AppStack() {
         options={{ animation: Platform.select({ android: 'slide_from_bottom' }), presentation: 'modal' }}
       />
       {/* Not among the forms: a drag on the map would pull their sheet down. */}
-      <Stack.Screen
-        name="blocks/[id]/location"
-        options={{ animation: Platform.select({ android: 'slide_from_bottom' }), presentation: 'fullScreenModal' }}
-      />
+      <Stack.Screen name="blocks/[id]/location" options={mapModal} />
+      <Stack.Screen name="areas/[id]/parking/edit" options={mapModal} />
       <Stack.Screen name="map-layers" options={lists} />
       <Stack.Screen name="map-credits" options={lists} />
       <Stack.Screen name="map-filter" options={filter} />

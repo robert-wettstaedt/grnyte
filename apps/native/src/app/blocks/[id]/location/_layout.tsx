@@ -1,5 +1,5 @@
 import { Stack } from 'expo-router'
-import { MAP_PAGE } from '../../../../blocks/form/location/page'
+import { MAP_PAGE } from '../../../../map/picker/page'
 import { useMapSheet } from '../../../../map/sheet/useMapSheet'
 
 /** The map that moves a block, and its own sheets. */

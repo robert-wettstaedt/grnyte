@@ -1,0 +1,30 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1999
+x-paths:
+  - apps/native/src/areas/parking/**
+  - apps/native/src/app/areas/**
+  - apps/native/src/map/picker/**
+  - apps/native/src/map/markers/MarkerMap.tsx
+  - apps/native/src/map/markers/MarkerLayers.tsx
+  - apps/native/src/map/place/surface.ts
+  - apps/native/src/map/place/surface.test.ts
+  - apps/native/src/map/place/body/usePlaceMenu.ts
+  - apps/native/src/blocks/form/location/**
+  - apps/native/src/blocks/form/BlockSteps.tsx
+  - apps/native/src/app/blocks/*/location/_layout.tsx
+  - apps/native/src/app/blocks/*/location/index.tsx
+  - apps/native/src/start/AppStack.tsx
+  - apps/native/src/start/routes.ts
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/start/routes.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/route/page/RouteActions.tsx
+  - apps/native/.claude/rules/map.md
+  - apps/native/.claude/rules/forms.md
+  - apps/native/src/ui/gaps.ts
+  - apps/native/AGENTS.md
+  - apps/web/src/lib/entities/guidebook/area/write/mutators.ts
+  - packages/shared/messages/en.json
+  - packages/shared/messages/de.json
+  - .agents/skills/ux-research/findings.md

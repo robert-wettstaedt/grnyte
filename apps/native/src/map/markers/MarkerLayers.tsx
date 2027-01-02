@@ -1,6 +1,6 @@
 import { MAP_THEMES } from '@grnyte/shared/map/markers/look'
 import { GeoJSONSource, Images, Layer, type MapRef } from '@maplibre/maplibre-react-native'
-import { memo, useEffect, useEffectEvent, useMemo, useState, type RefObject } from 'react'
+import { memo, useEffect, useEffectEvent, useMemo, useState, type ReactNode, type RefObject } from 'react'
 import type { Sight } from '../camera/view'
 import { NO_CHANGES } from './fading/changes'
 import { isLaidOut, probeLayer, withProbe } from './fading/laidOut'
@@ -36,6 +36,8 @@ const NO_FADE = { ...NO_CHANGES, set: 0, turn: 0 as const }
 const EMPTY: GeoJSON.FeatureCollection = { features: [], type: 'FeatureCollection' }
 
 interface Props {
+  /** Layers of the page's own, mounted after the stack and so above every marker. */
+  children?: ReactNode
   /** The map, to ask what it draws. */
   map: RefObject<MapRef | null>
   /** Hears of `places` once the map has them, a state's setter. */
@@ -53,6 +55,7 @@ interface Props {
  *  for another scheme: every image and layer of the old one goes with its style. Memoised: the map around it draws
  *  again with every position and compass reading. */
 export const MarkerLayers = memo(function MarkerLayers({
+  children,
   map,
   onDrawn,
   places: wanted,
@@ -153,6 +156,7 @@ export const MarkerLayers = memo(function MarkerLayers({
               <Layer beforeId={POSITION_LAYER} id={id} key={id} type="symbol" />
             ))}
           </GeoJSONSource>
+          {children}
           <GeoJSONSource data={hulls} id="hulls">
             {[probeLayer('hulls'), ...outlineLayers(plan, { bands, fading, open, theme })]}
           </GeoJSONSource>
