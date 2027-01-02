@@ -11,12 +11,15 @@ const subscribe = (listener: () => void) => {
   return () => void listeners.delete(listener)
 }
 
-/** What to draw for a video, and a slow look at the host while it is being prepared. */
-export function useVideoState({ guid, readiness }: MediaFile): VideoState {
+/** What to draw for a video, and a slow look at the host while it is being prepared. `looks: false` only reads. */
+export function useVideoState(
+  { guid, readiness }: Partial<Pick<MediaFile, 'guid' | 'readiness'>>,
+  looks = true,
+): VideoState {
   const { online, video } = useMedia()
   const seen = useSyncExternalStore(subscribe, () => guid != null && observed.has(guid))
   const state = videoState(readiness, seen)
-  const probed = online && state === 'preparing' ? guid : undefined
+  const probed = looks && online && state === 'preparing' ? guid : undefined
 
   useEffect(() => {
     if (probed == null) return

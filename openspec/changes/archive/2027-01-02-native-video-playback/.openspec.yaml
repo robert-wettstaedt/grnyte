@@ -1,0 +1,10 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1295
+x-paths:
+  - apps/native/src/media/**
+  - apps/native/src/app/media/**
+  - packages/shared/messages/**
+  - .fallowrc.jsonc
+  - .agents/skills/ux-research/findings.md
+  - openspec/changes/add-native-app/tasks.md

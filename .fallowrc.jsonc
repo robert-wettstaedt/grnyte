@@ -52,9 +52,8 @@
     "expo-updates",
     // `apps/native/scripts/glyphs.mjs` reads its font files from disk.
     "@fontsource/roboto",
-    // Installed before their first import, so that native builds already hold them: `expo-video` for #1295, the
-    // other two for #1296. Each line goes with that import.
-    "expo-video",
+    // Installed before their first import, so that native builds already hold them, for #1296. Each line goes with
+    // that import.
     "expo-image-picker",
     "tus-js-client",
   ],

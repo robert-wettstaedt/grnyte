@@ -1806,6 +1806,7 @@
   "media_photo": "Foto",
   "media_photoFailed": "Foto, nicht geladen",
   "media_play": "Abspielen",
+  "media_playFailedHint": "Dieses Video konnte nicht abgespielt werden. Es lädt erneut, sobald die Verbindung wieder da ist.",
   "media_preparing": "Wird vorbereitet",
   "media_preparingHint": "Das kann eine Weile dauern. Das Video erscheint hier automatisch, sobald es fertig ist.",
   "media_previous": "Vorheriges",

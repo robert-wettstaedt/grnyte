@@ -12,6 +12,7 @@ import Animated, {
 import type { MediaFile } from '../files'
 import { MediaPage } from './page/MediaPage'
 import type { Size } from './page/zoom'
+import type { Told } from './video/VideoSession'
 
 type Props = {
   box: Size
@@ -22,10 +23,11 @@ type Props = {
   onPage: (index: number) => void
   onTap: () => void
   start: number
+  video?: Pick<Told, 'failed' | 'id' | 'player'>
 }
 
 /** The files side by side, a page each. */
-export function PageList({ box, drag, files, onDismiss, onPage, onTap, start }: Props) {
+export function PageList({ box, drag, files, onDismiss, onPage, onTap, start, video }: Props) {
   const list = useAnimatedRef<FlatList<MediaFile>>()
   const [zoomed, setZoomed] = useState<string>()
   /** The page the first finger is on, and the same once there is a second one. */
@@ -46,6 +48,7 @@ export function PageList({ box, drag, files, onDismiss, onPage, onTap, start }: 
       <Animated.FlatList
         animatedProps={scrolling}
         data={files}
+        extraData={video}
         getItemLayout={(_, at) => ({ index: at, length: box.width, offset: box.width * at })}
         horizontal
         initialNumToRender={1}
@@ -68,8 +71,10 @@ export function PageList({ box, drag, files, onDismiss, onPage, onTap, start }: 
             // Android scrolls no paged list to what a keyboard or a screen reader focuses.
             onFocus={() => list.current?.scrollToIndex({ animated: false, index })}
             onTap={onTap}
-            onZoomed={(next) => setZoomed(next ? item.id : undefined)}
+            onZoomed={(next) => setZoomed((now) => (next ? item.id : now === item.id ? undefined : now))}
             pages={{ at: index, held, pinched, scroll }}
+            player={video?.id === item.id ? video.player : undefined}
+            playFailed={video?.id === item.id && video.failed}
             zoomed={zoomed === item.id}
           />
         )}

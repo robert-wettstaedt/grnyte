@@ -1,17 +1,20 @@
-import { useState } from 'react'
+import type { VideoPlayer } from 'expo-video'
+import { useEffect, useEffectEvent, useState } from 'react'
 import { View } from 'react-native'
 import type { SharedValue } from 'react-native-reanimated'
 import { m } from '../../../paraglide/messages'
 import type { MediaFile } from '../../files'
 import { VideoPoster } from '../../image/VideoPoster'
 import { useVideoState } from '../../useVideoState'
+import { VideoFrame } from '../video/VideoFrame'
 import { CenterIcon } from './CenterIcon'
 import { PageNotice, type Notice } from './PageNotice'
 import { Photo } from './Photo'
 import type { Size } from './zoom'
 import { ZoomView, type Pages } from './ZoomView'
 
-const NOTICE: Record<'preparing' | 'unavailable', () => Notice> = {
+const NOTICE: Record<'failed' | 'preparing' | 'unavailable', () => Notice> = {
+  failed: () => ({ hint: m.media_playFailedHint(), icon: 'image-off', title: m.media_unavailable() }),
   preparing: () => ({ hint: m.media_preparingHint(), icon: 'hourglass', title: m.media_preparing() }),
   unavailable: () => ({ hint: m.media_unavailableHint(), icon: 'image-off', title: m.media_unavailable() }),
 }
@@ -25,10 +28,25 @@ type Props = {
   onTap: () => void
   onZoomed: (zoomed: boolean) => void
   pages?: Pages
+  /** Set while this video is the one that plays. */
+  player?: VideoPlayer
+  playFailed?: boolean
   zoomed: boolean
 }
 
-export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed, pages, zoomed }: Props) {
+export function MediaPage({
+  box,
+  drag,
+  file,
+  onDismiss,
+  onFocus,
+  onTap,
+  onZoomed,
+  pages,
+  player,
+  playFailed,
+  zoomed,
+}: Props) {
   const state = useVideoState(file)
   const [loadedAspect, setLoadedAspect] = useState<number>()
   const [enlarged, setEnlarged] = useState(false)
@@ -36,7 +54,14 @@ export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed
   const { guid } = file
   const aspect = file.aspect ?? loadedAspect
 
-  const notice = guid == null || state === 'media' ? undefined : NOTICE[state]()
+  const shows = state === 'media' && playFailed ? 'failed' : state
+  const notice = guid == null || shows === 'media' ? undefined : NOTICE[shows]()
+  const noticed = notice != null
+  const fit = useEffectEvent(() => onZoomed(false))
+  // A video that fails while enlarged: its notice cannot be zoomed out of.
+  useEffect(() => {
+    if (noticed) fit()
+  }, [noticed])
 
   const label = () => {
     if (notice != null) return `${notice.title}. ${notice.hint}`
@@ -59,7 +84,17 @@ export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed
       )
     }
     if (notice != null) return <PageNotice {...notice} />
-    return <VideoPoster fit="contain" guid={guid} missing={<CenterIcon name="play" />} onAspect={setLoadedAspect} />
+    return (
+      <>
+        <VideoPoster
+          fit="contain"
+          guid={guid}
+          missing={player == null && <CenterIcon name="play" />}
+          onAspect={setLoadedAspect}
+        />
+        {player != null && <VideoFrame player={player} />}
+      </>
+    )
   }
 
   return (
@@ -75,6 +110,7 @@ export function MediaPage({ box, drag, file, onDismiss, onFocus, onTap, onZoomed
         aspect={aspect}
         box={box}
         drag={drag}
+        key={`${noticed}`}
         onDismiss={onDismiss}
         onEnlarged={() => setEnlarged(true)}
         onTap={onTap}
