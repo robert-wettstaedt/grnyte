@@ -6,7 +6,6 @@ import {
   MEMBERS_SQL,
   membersNote,
   membersOf,
-  membersState,
   ownerName,
   REGION_SQL,
   regionPage,
@@ -33,7 +32,6 @@ const device = async () => {
 }
 
 const answered = { answered: true, failed: false }
-const unanswered = { answered: false, failed: false }
 
 it('reads a region with its owner, and nothing for one the device does not hold', async () => {
   const db = await device()
@@ -55,18 +53,6 @@ it('lists the active members of one region by name, the owner as such, with who 
     { id: 4, name: m.profile_unknown(), role: m.roles_user() },
     { id: 1, invitedBy: 'Mara', name: 'Zoe', role: m.roles_user() },
   ])
-})
-
-it('shows no member rows before the others have arrived, and says why', () => {
-  const early = { read: answered, shown: 1, synced: false }
-  expect(membersState({ ...early, offline: false })).toBe('loading')
-  expect(membersState({ ...early, offline: true })).toBe('notDownloaded')
-  expect(membersState({ offline: false, read: { answered: false, failed: true }, shown: 0, synced: false })).toBe(
-    'failed',
-  )
-  expect(membersState({ offline: false, read: unanswered, shown: 0, synced: true })).toBe('loading')
-  expect(membersState({ offline: false, read: unanswered, shown: 1, synced: true })).toBe('loading')
-  expect(membersState({ offline: true, read: answered, shown: 4, synced: true })).toBe('rows')
 })
 
 const retry = () => {}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { missing, rowsState } from './missing'
+import { derivedState, missing, rowsState } from './missing'
 
 const read = { answered: true, failed: false, offline: false, synced: true }
 
@@ -45,5 +45,23 @@ describe('what a list shows', () => {
     expect(state({ offline: true, shown: 1, synced: false })).toBe('rows')
     expect(state({ read: waiting, shown: 1 })).toBe('rows')
     expect(state({ read: failed, shown: 1 })).toBe('rows')
+  })
+})
+
+describe('what a list derived from all rows shows', () => {
+  const state = (list: Partial<Parameters<typeof derivedState>[0]>) =>
+    derivedState({ offline: false, read: { answered: true, failed: false }, shown: 1, synced: true, ...list })
+
+  it('shows only what nothing that is missing could change', () => {
+    expect(state({})).toBe('rows')
+    expect(state({ shown: 0 })).toBe('empty')
+    expect(state({ offline: true })).toBe('rows')
+  })
+
+  it('says why it waits although there are rows', () => {
+    expect(state({ synced: false })).toBe('loading')
+    expect(state({ read: { answered: false, failed: false } })).toBe('loading')
+    expect(state({ offline: true, synced: false })).toBe('notDownloaded')
+    expect(state({ read: { answered: true, failed: true } })).toBe('failed')
   })
 })

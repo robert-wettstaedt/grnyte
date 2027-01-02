@@ -19,7 +19,6 @@ import { useGradeOf } from '../../../settings/useGradeOf'
 import { useBarInset } from '../../../shell/barInset'
 import { useOwnName } from '../../../shell/ownName'
 import { GROUP } from '../../../ui/group'
-import { notYet } from '../../../ui/notYet'
 
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
 export default function Profile() {
@@ -34,8 +33,7 @@ export default function Profile() {
   const rowOf = useAscentRow(useReader(), 'logbook')
   const sections = useProjectSections({
     days: logbook.days,
-    // The page of all routes of a list comes with #1863.
-    onAll: () => notYet('profile-route-list'),
+    onAll: (list) => router.push(`/profile/list/${list}-projects`),
     onOpen: (id) => openPage(`/routes/${id}`),
     whole: logbook.whole,
   })

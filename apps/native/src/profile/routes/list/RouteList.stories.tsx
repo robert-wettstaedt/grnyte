@@ -36,6 +36,8 @@ const linksOf = (routes: readonly RouteRow[], read = routes) =>
     options,
   )
 
+const CONTROL = <ActionButton inline label="Recent" onPress={() => undefined} small testID="control" />
+
 const meta = {
   // Few rows: Storybook stops the app over 500 of them as a story's settings.
   args: { bottom: 0, links: linksOf(ROUTES.slice(0, 3)) },
@@ -51,8 +53,10 @@ export const Many: Story = {
   render: (args) => <RouteList {...args} links={linksOf(ROUTES)} />,
 }
 export const Few: Story = {}
-/** The list itself is on its way. */
-export const Loading: Story = { args: { links: linksOf(ROUTES.slice(0, 12), []), loading: true } }
+/** The list itself is on its way. In the largest text the control stands below the count's bar, never on it. */
+export const Loading: Story = {
+  args: { control: CONTROL, links: linksOf(ROUTES.slice(0, 12), []), loading: true },
+}
 /** Only every second step of rows is read: the others keep their places. */
 export const NotReadYet: Story = {
   render: (args) => (
@@ -67,7 +71,7 @@ export const NotReadYet: Story = {
 }
 /** What a list has in its title on the profile, at the end of the count's line. */
 export const Control: Story = {
-  args: { control: <ActionButton inline label="Recent" onPress={() => undefined} small testID="control" /> },
+  args: { control: CONTROL },
 }
 /** The buttons let the list arrive, turn the order around, take the second route away and bring a new first one. */
 export const Changing: Story = {

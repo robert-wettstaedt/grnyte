@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
-import { ProfileSection } from '../ProfileSection'
+import { ProfileSection } from '../../ProfileSection'
 import type { ProjectOrder } from './order'
 import { ProjectOrderMenu } from './ProjectOrderMenu'
 

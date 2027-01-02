@@ -7,7 +7,7 @@ import { ROW_TOPO } from '../../topo/drawing/stories.fixture'
 import { GroupPage } from '../../ui/group.fixture'
 import { SHOWN } from '../routes/RouteCard'
 import type { RouteRow } from '../routes/routes'
-import { sortProjects, type ProjectOrder } from './order'
+import { sortProjects, type ProjectOrder } from './order/order'
 import { ProjectSection } from './ProjectSection'
 import { sessionsLine } from './sections'
 
