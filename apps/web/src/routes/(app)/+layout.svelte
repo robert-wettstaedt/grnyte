@@ -11,7 +11,6 @@
   import PillHost from '$lib/components/status/pill/PillHost.svelte'
   import StatusBar from '$lib/components/status/StatusBar.svelte'
   import Toaster from '$lib/components/status/Toaster.svelte'
-  import { UNREAD_CAP } from '$lib/entities/feed/notification/model/resources.svelte'
   import { REGIONLESS_PATHS } from '$lib/entities/membership/region/model/paths'
   import { reportClientError, reportIfOnline } from '$lib/infra/logging/capture/report'
   import { m } from '$lib/paraglide/messages.js'
@@ -26,6 +25,7 @@
   import { trackHistoryDepth } from '$lib/ui/navigation/navigation.svelte'
   import { syncPushSubscription } from '$lib/ui/pwa/push.svelte'
   import { isLeaving, wipeAndLeave } from '$lib/ui/pwa/worker/wipe'
+  import { UNREAD_CAP } from '@grnyte/shared/entities/feed/notification/unread'
   import type { QueryPhase } from '@grnyte/shared/sync/phase'
   import { fade } from 'svelte/transition'
 

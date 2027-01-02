@@ -8,13 +8,20 @@ import { displayName } from '../../sync/refusal'
 import type { FeedEntity } from '../rows/entity'
 import { personName } from './person'
 
+/** What a card or a notification is about: the stored keys, and the rows they name nested in it. */
+export interface AboutRow extends ObjectFks, Objects {
+  file: (CardFile & Objects) | null
+  subject: Person
+}
+
 export interface EventContext {
   /** Everyone the device may hold has arrived, so a name that is missing now never comes. */
   membersSynced: boolean
   /** The names of the reader's regions. */
   regions: ReadonlyMap<number, string>
 }
-
+export type Fk = null | number
+export type Person = null | { username: string }
 interface AreaRow {
   name: string
   parent?: AreaRow | null
@@ -51,7 +58,7 @@ interface CardFile extends Omit<FileRow, 'readiness' | 'source' | 'username'> {
   route_fk: Fk
 }
 /** One card of `EVENT_WINDOW_SQL`: the event's columns with their stored names, and the rows it names nested in it. */
-interface CardRow extends ObjectFks, Objects {
+interface CardRow extends AboutRow {
   actor: Person
   actor_fk: Fk
   batch: null | string
@@ -59,16 +66,13 @@ interface CardRow extends ObjectFks, Objects {
   changes: (ObjectFks & { column_name: string; new_value: null | string; old_value: null | string })[]
   comment_count: Fk
   created_at: string
-  file: (CardFile & Objects) | null
   metadata: null | string
   nid: number
   promoted: Fk
   reactions: { body: string; user: Person; user_fk: Fk }[]
   region_fk: number
-  subject: Person
   verb: EventVerb
 }
-type Fk = null | number
 interface ObjectFks {
   area_fk: Fk
   ascent_fk: Fk
@@ -84,7 +88,6 @@ interface Objects {
   block?: BlockRow | null
   route?: null | RouteRow
 }
-type Person = null | { username: string }
 interface RouteRow {
   block: BlockRow | null
   block_fk: Fk
@@ -94,7 +97,7 @@ interface RouteRow {
   user_rating: Fk
 }
 
-const given = <T>(value: null | T | undefined) => value ?? undefined
+export const given = <T>(value: null | T | undefined) => value ?? undefined
 const named = (row: null | undefined | { name: string; order?: number }): FeedEntity | undefined =>
   row == null ? undefined : { name: row.order == null ? row.name.trim() : displayName(row.name, row.order) }
 
@@ -111,18 +114,30 @@ const parentOf = (row: CardRow) => ({
     areaParentFk: row.area?.parent_fk,
     ascentRouteFk: row.ascent?.route_fk,
     blockAreaFk: row.block?.area_fk,
-    file: row.file && {
-      areaFk: row.file.area_fk,
-      ascentFk: row.file.ascent_fk,
-      blockFk: row.file.block_fk,
-      routeFk: row.file.route_fk,
-    },
+    file: row.file && fileFks(row.file),
     routeBlockFk: row.route?.block_fk,
   }),
   parentEntity: named(row.area?.parent ?? row.block?.area ?? row.route?.block) ?? routeEntity(row.ascent?.route),
 })
 
+/** The keys of what a file hangs on, as the shared parent rules read them. */
+export const fileFks = (file: CardFile) => ({
+  areaFk: file.area_fk,
+  ascentFk: file.ascent_fk,
+  blockFk: file.block_fk,
+  routeFk: file.route_fk,
+})
+
 type Name = (id: Fk, person: Person | undefined) => string
+
+/** What a card or a notification is about, from the rows nested in it. */
+export function entityOf(row: AboutRow, name: Name): FeedEntity | undefined {
+  // For an invitation this is who invited. The shared sentence reads the address from `metadata`.
+  if (row.subject_fk != null) return { name: name(row.subject_fk, row.subject) }
+  // A file has neither a name nor a page, so it borrows what it hangs on.
+  if (row.file != null) return { name: '', ...placeOf(row.file, name), files: [toFile(row.file)] }
+  return placeOf(row, name)
+}
 
 /** A stored event as the shared rules for grouping, sentences and cards read it. */
 export function toEvent(card: string, context: EventContext): EventListItem<FeedEntity> {
@@ -154,14 +169,6 @@ export function toEvent(card: string, context: EventContext): EventListItem<Feed
     regionFk: row.region_fk,
     verb: row.verb,
   }
-}
-
-function entityOf(row: CardRow, name: Name): FeedEntity | undefined {
-  // For an invitation this is who invited. The shared sentence reads the address from `metadata`.
-  if (row.subject_fk != null) return { name: name(row.subject_fk, row.subject) }
-  // A file has neither a name nor a page, so it borrows what it hangs on.
-  if (row.file != null) return { name: '', ...placeOf(row.file, name), files: [toFile(row.file)] }
-  return placeOf(row, name)
 }
 
 function placeOf({ area, ascent, block, route }: Objects, name: Name): FeedEntity | undefined {
@@ -219,7 +226,7 @@ function toFile(file: CardFile) {
   return { ...media, bunnyStreamFk: media.guid }
 }
 
-const objectIn = (row: ObjectFks) =>
+export const objectIn = (row: ObjectFks) =>
   objectOf({
     areaFk: row.area_fk,
     ascentFk: row.ascent_fk,

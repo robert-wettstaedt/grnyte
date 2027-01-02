@@ -1,5 +1,7 @@
 import { PowerSyncContext } from '@powersync/react'
 import { useState, type ReactNode } from 'react'
+import { Platform } from 'react-native'
+import { AppBadge } from '../inbox/data/AppBadge'
 import { AccountMedia } from '../media/AccountMedia'
 import { SignedInContext } from '../sync/collections'
 import { API_ORIGIN, app, STREAM_HOST } from '../sync/native'
@@ -27,6 +29,7 @@ export function SignedIn({
   return (
     <PowerSyncContext.Provider value={db}>
       <SignedInContext.Provider value={signedIn}>
+        {Platform.OS === 'ios' ? <AppBadge /> : null}
         <AccountMedia account={account} apiOrigin={API_ORIGIN} streamHost={STREAM_HOST} token={token}>
           {children}
         </AccountMedia>

@@ -1,15 +1,15 @@
 import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import { cardsOf, type WindowRow } from '@grnyte/shared/entities/feed/event/read/window'
-import { usePowerSync, useQuery, useStatus } from '@powersync/react'
+import { usePowerSync, useStatus } from '@powersync/react'
 import { useEffect, useMemo, useState } from 'react'
 import { useReader } from '../../account/useReader'
-import { comparing } from '../../map/rows'
 import { useOwnName } from '../../shell/ownName'
 import { useSignedIn } from '../../sync/collections'
 import { answerOf } from '../../sync/read/answer'
 import { useRead } from '../../sync/read/useRead'
 import { viewOf } from '../card/view'
+import { useEventContext } from '../context/useEventContext'
 import type { FeedEntity } from '../rows/entity'
 import { toEvent } from './event'
 import {
@@ -31,12 +31,6 @@ import { markFeedSeen } from './save'
 import { useWishes } from './useWishes'
 import { withWishes } from './wishes'
 
-interface Region {
-  name: string
-  nid: number
-}
-const REGIONS = comparing<Region>('nid', 'name')
-
 /** The feed, live from the device. `inFront`: whether the reader sees it, as a tab can be mounted unseen. `away`: whether
  *  they have scrolled down. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, checked on devices
@@ -46,7 +40,7 @@ export function useFeed({ away, inFront }: { away: boolean; inFront: boolean }) 
   const { account, openedAt } = useSignedIn()
   const { id: readerId } = useReader()
   const ownName = useOwnName() ?? ''
-  const regions = useQuery<Region>('select nid, name from regions', [], { rowComparator: REGIONS }).data
+  const context = useEventContext()
   const [limit, setLimit] = useState(PAGE_SIZE)
   const [mark, setMark] = useState<Mark>()
   const [answeredLimit, setAnsweredLimit] = useState<number>()
@@ -75,12 +69,10 @@ export function useFeed({ away, inFront }: { away: boolean; inFront: boolean }) 
     if (mark != null) void markFeedSeen(db, account, mark.createdAt)
   }, [account, db, mark])
 
-  const membersSynced = answerOf(status, ['members'], openedAt) === 'answered'
   // By hand, as the compiler does not hold them: measured on a phone, each write of a sync drew the whole list again.
   const views = useMemo((): EventCardView<FeedEntity>[] => {
-    const context = { membersSynced, regions: new Map(regions.map(({ name, nid }) => [nid, name])) }
     return groupEvents(cardsOf(read.data).map((card) => toEvent(card, context))).map((group) => viewOf(group, readerId))
-  }, [membersSynced, read.data, readerId, regions])
+  }, [context, read.data, readerId])
   const drawn = useMemo(() => withWishes(views, wishes, ownName), [ownName, views, wishes])
 
   return {

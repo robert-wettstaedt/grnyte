@@ -120,11 +120,6 @@
         "count": 1
       }
     },
-    "apps/web/src/lib/entities/feed/notification/row/caption.ts": {
-      "complexity_moderate": {
-        "count": 1
-      }
-    },
     "apps/web/src/lib/entities/feed/reaction/comments/Comments.svelte": {
       "complexity_moderate": {
         "count": 1

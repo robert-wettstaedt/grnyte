@@ -4,6 +4,7 @@ import { endpointSchema, subscriptionSchema } from '../model/dto'
 
 const waitForServer = async () => {}
 
+// Native app, first build 0.1.0, calls `markFeedSeen`, and `markRead` with `upTo`.
 export const notificationsMutatorDefs = {
   notifications: {
     markFeedSeen: defineMutator(markFeedSeenSchema, waitForServer),
