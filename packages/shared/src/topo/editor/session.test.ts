@@ -1,13 +1,24 @@
-import { createConflicts, type ConflictSide } from '$lib/components/forms/seed/conflicts.svelte'
-import { convertPathToPoints } from '@grnyte/shared/topo/path'
-import { describe, expect, it } from 'vitest'
-import { NON_CANONICAL_PATH } from '../lines/lines.fixture'
-import { TopoEditor, type EditLine } from './editor.svelte'
+import { type EditLine } from '#topo/editor/line'
+import { EMPTY, TopoEditor, type EditorState, type EditorStore } from '#topo/editor/session'
+import { convertPathToPoints } from '#topo/path'
+import { describe, expect, it, vi } from 'vitest'
+
+/** A stored path the editor would not write back byte for byte: `was` must carry this text. */
+const NON_CANONICAL_PATH = 'm0.3,0.9 l0.3,0.9 l0.4,0.1'
+
+function memoryStore() {
+  let state: EditorState = EMPTY
+  const set = vi.fn((next: EditorState) => void (state = next))
+  return { get: () => state, set } satisfies EditorStore
+}
+
+const editorOver = (committedFor: (topoId: number) => EditLine[] | undefined) =>
+  new TopoEditor(committedFor, memoryStore())
 
 /** A fresh editor over an empty topo (id 1), plus its committed store. */
 function setup(committed: EditLine[] = []) {
   const store: Record<number, EditLine[]> = { 1: committed }
-  const editor = new TopoEditor((id) => store[id] ?? [])
+  const editor = editorOver((id) => store[id] ?? [])
   editor.topoId = 1
   return { editor, store }
 }
@@ -521,41 +532,6 @@ describe('TopoEditor changes', () => {
     ])
   })
 
-  it('shows the device’s line for a conflicting route on Theirs, out of the save, and the drawn one again on Mine', () => {
-    const { editor } = setup([line(1), line(2, 'M0.3,0.9 L0.3,0.2 Z')])
-    const mine = { path: 'M0.1,0.9 L0.5,0.5 Z', routeFk: 1, topType: 'top' as const }
-    editor.restore(1, [
-      {
-        changes: [
-          { line: { path: mine.path, topType: 'top' }, routeFk: 1 },
-          { line: { path: 'M0.6,0.9 L0.6,0.1 Z', topType: 'top' }, routeFk: 2 },
-        ],
-      },
-    ])
-
-    const conflicts = createConflicts(() => editor.deviceLines(1) ?? false)
-    conflicts.add([{ at: null, by: 4, field: 'lines', line: 1 }], true)
-    const pick = (side: ConflictSide) => conflicts.view('lines', editor.lineAccess(1, 1), 1)?.pick(side)
-
-    pick('theirs')
-
-    expect(editor.savedLinesFor(1)).toContainEqual({ path: line(1).path, routeFk: 1, topType: 'top' })
-    expect(editor.touchedFor(1)).toEqual([2])
-    expect(editor.changesFor(1)).toEqual([
-      {
-        line: { path: 'M0.6,0.9 L0.6,0.1 Z', topType: 'top' },
-        routeFk: 2,
-        was: { path: 'M0.3,0.9 L0.3,0.2 Z', topType: 'top' },
-      },
-    ])
-    expect(conflicts.view('lines', editor.lineAccess(1, 1), 1)?.other).toEqual({ path: mine.path, topType: 'top' })
-
-    pick('mine')
-
-    expect(editor.savedLinesFor(1)).toContainEqual(mine)
-    expect(editor.touchedFor(1)).toEqual([1, 2])
-  })
-
   it('names a newly drawn line as touched, and nothing once saved', () => {
     const { editor } = setup([line(1)])
 
@@ -610,7 +586,7 @@ describe('TopoEditor changes', () => {
     // `undefined` is "cannot say yet", not "no lines". A capture taken then is frozen for the
     // session, so every Save would report against nothing.
     const committed: EditLine[] | undefined = undefined
-    const editor = new TopoEditor(() => committed)
+    const editor = editorOver(() => committed)
     editor.topoId = 1
 
     editor.addLine(3)
@@ -624,7 +600,7 @@ describe('TopoEditor changes', () => {
     // Why the gate is in `#apply`, not the markup: `keydown.ts` calls `movePointBy` from a
     // top-level `<svelte:window>`, and the route card reaches `#apply` too.
     const committed: EditLine[] | undefined = undefined
-    const editor = new TopoEditor(() => committed)
+    const editor = editorOver(() => committed)
     editor.topoId = 1
 
     editor.movePointBy('any-point', 0.01, 0)
@@ -638,7 +614,7 @@ describe('TopoEditor changes', () => {
   it('opens and captures normally once the committed set becomes knowable', () => {
     // A holder rather than a reassigned `let`, which `prefer-const` misreads through the closure.
     const source: { lines: EditLine[] | undefined } = { lines: undefined }
-    const editor = new TopoEditor(() => source.lines)
+    const editor = editorOver(() => source.lines)
     editor.topoId = 1
 
     editor.addLine(3)
@@ -1221,7 +1197,7 @@ describe('switching photos', () => {
 
   it('drops a selected route that has no line on the new photo', () => {
     const store: Record<number, EditLine[]> = { 1: [line(42)], 2: [] }
-    const editor = new TopoEditor((id) => store[id] ?? [])
+    const editor = editorOver((id) => store[id] ?? [])
     editor.topoId = 1
     editor.selectRoute(42)
     editor.pointType = 'start'
@@ -1234,7 +1210,7 @@ describe('switching photos', () => {
 
   it("offers no point once an undo removed the selected route's line, and keeps the redo", () => {
     const store: Record<number, EditLine[]> = { 1: [] }
-    const editor = new TopoEditor((id) => store[id] ?? [])
+    const editor = editorOver((id) => store[id] ?? [])
     editor.topoId = 1
     editor.addLine(42)
     editor.pointType = 'start'
@@ -1251,12 +1227,70 @@ describe('switching photos', () => {
 
   it('keeps a route drawn on both photos selected', () => {
     const store: Record<number, EditLine[]> = { 1: [line(42)], 2: [line(42)] }
-    const editor = new TopoEditor((id) => store[id] ?? [])
+    const editor = editorOver((id) => store[id] ?? [])
     editor.topoId = 1
     editor.selectRoute(42)
 
     editor.topoId = 2
 
     expect(editor.selectedRouteFk).toBe(42)
+  })
+})
+
+describe('the store', () => {
+  const committed = [
+    { points: convertPathToPoints('M0.1,0.9 L0.2,0.1 Z').map((point, i) => ({ ...point, id: `p${i}` })), routeFk: 1 },
+  ].map((line): EditLine => ({ ...line, topType: 'top' }))
+
+  it('carries everything: an editor made anew over it goes on, in the middle of a drag too', () => {
+    const store = memoryStore()
+    const anew = () => new TopoEditor(() => committed, store)
+
+    anew().topoId = 1
+    anew().beginStroke()
+    anew().dragPoint('p0', 0.5, 0.5)
+    anew().dragPoint('p0', 0.6, 0.6)
+    anew().endStroke()
+    expect(anew().lines(1)[0].points[0]).toMatchObject({ x: 0.6, y: 0.6 })
+
+    anew().undo()
+    expect(anew().lines(1)[0].points[0]).toMatchObject({ x: 0.1, y: 0.9 })
+    expect(anew().canUndo).toBe(false)
+    expect(anew().canRedo).toBe(true)
+  })
+
+  it('is left alone by a call that changes nothing', () => {
+    const store = memoryStore()
+    const editor = new TopoEditor(() => committed, store)
+    editor.topoId = 1
+    editor.selectRoute(1)
+    store.set.mockClear()
+
+    editor.topoId = 1
+    editor.selectRoute(1)
+    editor.selectPoint(undefined)
+    editor.endStroke()
+    editor.forget(1)
+    editor.discard()
+    editor.discardAll()
+
+    expect(store.set).not.toHaveBeenCalled()
+  })
+
+  it('never has its lines changed in place: an undo gives back the very lines of before', () => {
+    const store = memoryStore()
+    const editor = new TopoEditor(() => committed, store)
+    editor.topoId = 1
+    editor.movePointBy('p0', 0.1, 0)
+    const before = editor.lines(1)
+
+    editor.beginStroke()
+    editor.dragLine(1, 0.1, 0)
+    editor.dragLine(1, 0.1, 0)
+    editor.undo()
+
+    expect(editor.lines(1)).toBe(before)
+    expect(before[0].points[0].x).toBeCloseTo(0.2)
+    expect(committed[0].points[0].x).toBe(0.1)
   })
 })

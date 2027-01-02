@@ -252,12 +252,7 @@
         "count": 2
       },
       "crap_moderate": {
-        "count": 3
-      }
-    },
-    "apps/web/src/lib/entities/guidebook/topo/editor/editor.svelte.ts": {
-      "crap_moderate": {
-        "count": 1
+        "count": 2
       }
     },
     "apps/web/src/lib/entities/guidebook/topo/model/mapper.ts": {
@@ -751,7 +746,6 @@
     "apps/web/src/lib/ui/pwa/worker/zeroStorage.ts:high impact",
     "apps/web/src/routes/(landing)/auth/forgot-password/forgot-password.remote.test.ts:hidden coupling",
     "apps/web/src/lib/entities/guidebook/route/model/queries.ts:hidden coupling",
-    "apps/web/src/lib/entities/guidebook/topo/editor/editor.svelte.ts:high impact",
     "apps/web/src/lib/ui/navigation/search/searchHistory.ts:high impact",
     "apps/web/src/lib/entities/guidebook/file/media/viewer/chrome.svelte.ts:high impact",
     "apps/web/src/lib/infra/db/connection/secretKey.fixture.ts:high impact",

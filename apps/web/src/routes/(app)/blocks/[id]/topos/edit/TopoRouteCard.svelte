@@ -5,12 +5,12 @@
   import KbdTooltip from '$lib/components/overlay/KbdTooltip.svelte'
   import RouteGrade from '$lib/entities/guidebook/route/attributes/RouteGrade.svelte'
   import type { RouteListItem } from '$lib/entities/guidebook/route/model/dto'
-  import type { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
   import { m } from '$lib/paraglide/messages.js'
   import { getGlobalState } from '$lib/ui/context/global.svelte'
   import { motion } from '$lib/ui/context/motion.svelte'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
   import { getGradeBand } from '@grnyte/shared/theme/colors'
+  import type { TopoEditor } from '@grnyte/shared/topo/editor/session'
   import { fly, slide } from 'svelte/transition'
 
   interface Props {
