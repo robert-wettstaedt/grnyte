@@ -505,6 +505,235 @@ describe('TopoEditor changes', () => {
     ])
   })
 
+  it('keeps a line drawn meanwhile when a change is undone or redone after a refused save', () => {
+    const { editor, store } = setup([line(1)])
+    editor.movePointBy('1-0', 0.01, 0)
+    editor.beginStroke()
+    editor.movePointBy('1-0', 0.01, 0)
+    editor.endStroke()
+    editor.undo()
+    store[1] = [line(1), line(2)]
+    editor.rebase(1)
+
+    editor.redo()
+    expect(editor.touchedFor(1)).toEqual([1])
+    while (editor.canUndo) {
+      editor.undo()
+      expect(editor.touchedFor(1)).not.toContain(2)
+      expect(editor.savedLinesFor(1).map((saved) => saved.routeFk)).toEqual([1, 2])
+    }
+  })
+
+  it('gives their line, not the one before it, when my redraw is undone after a refused save', () => {
+    const { editor, store } = setup([line(1)])
+    editor.movePointBy('1-0', 0.01, 0)
+    editor.markSaved(1)
+    editor.removeLine(1)
+    store[1] = [line(1, 'M0.9,0.9 L0.9,0.1 Z')]
+    editor.rebase(1)
+
+    editor.undo()
+
+    expect(editor.changesFor(1)).toEqual([])
+    expect(editor.isDirty(1)).toBe(false)
+    expect(editor.savedLinesFor(1)[0].path).toBe('M0.9,0.9 L0.9,0.1 Z')
+  })
+
+  it('leaves a deleted route out of the save, and brings its redrawn line back for good when it is restored', () => {
+    const { editor, store } = setup([line(1), line(2)])
+    editor.beginStroke()
+    editor.movePointBy('2-0', 0.01, 0)
+    editor.endStroke()
+    editor.beginStroke()
+    editor.movePointBy('1-0', 0.01, 0)
+    editor.endStroke()
+    const before = editor.changesFor(1)
+
+    editor.removeRouteEverywhere(2)
+    store[1] = [line(1)]
+    expect(editor.touchedFor(1)).toEqual([1])
+
+    editor.restoreRouteEverywhere(2)
+    store[1] = [line(1), line(2)]
+    expect(editor.changesFor(1)).toEqual(before)
+    editor.undo()
+    editor.undo()
+    expect(editor.changesFor(1)).toEqual(before.filter((change) => change.routeFk === 2))
+  })
+
+  describe('between a route’s deletion and its undo', () => {
+    /** Line 1 moved twice, the second time undone, then line 2's route deleted on the device too. */
+    function deleted(redraw = false) {
+      const made = setup([line(1), line(2)])
+      const { editor, store } = made
+      const move = (pointId: string) => {
+        editor.beginStroke()
+        editor.movePointBy(pointId, 0.01, 0)
+        editor.endStroke()
+      }
+      if (redraw) move('2-0')
+      move('1-0')
+      move('1-0')
+      editor.undo()
+      editor.removeRouteEverywhere(2)
+      store[1] = [line(1)]
+      const restore = () => {
+        editor.restoreRouteEverywhere(2)
+        store[1] = [...store[1], line(2)]
+      }
+      return { ...made, restore }
+    }
+
+    /** Line 2 is drawn and in no save, now and after every undo and redo. */
+    function expectKept(editor: TopoEditor) {
+      const check = () => {
+        expect(editor.savedLinesFor(1).map((saved) => saved.routeFk)).toContain(2)
+        expect(editor.touchedFor(1)).not.toContain(2)
+      }
+      check()
+      for (; editor.canUndo; check()) editor.undo()
+      for (; editor.canRedo; check()) editor.redo()
+    }
+
+    it('keeps the line through an undo and a redo', () => {
+      for (const step of ['undo', 'redo'] as const) {
+        const { editor, restore } = deleted()
+        editor[step]()
+        restore()
+        expectKept(editor)
+      }
+    })
+
+    it('keeps the line through an edit and a save, and counts as synced once the device has both', () => {
+      const { editor, restore, store } = deleted()
+      editor.movePointBy('1-0', 0.01, 0)
+      editor.markSaved(1)
+      const [{ path }] = editor.savedLinesFor(1)
+      restore()
+      expect(editor.isDirty(1)).toBe(false)
+      store[1] = [line(1, path), line(2)]
+      expect(editor.syncedWithCommitted(1)).toBe(true)
+      expectKept(editor)
+    })
+
+    it('keeps the line through a refused save', () => {
+      const { editor, restore, store } = deleted()
+      store[1] = [line(1, 'M0.9,0.9 L0.9,0.1 Z'), line(3)]
+      editor.rebase(1)
+      restore()
+      expectKept(editor)
+    })
+
+    it('keeps its unsaved change when the device catches up with a save from before', () => {
+      const { editor, restore, store } = deleted(true)
+      editor.markSaved(1)
+      const [{ path }] = editor.savedLinesFor(1)
+      restore()
+      store[1] = [line(1, path), line(2)]
+
+      expect(editor.syncedWithCommitted(1)).toBe(false)
+      expect(editor.isDirty(1)).toBe(true)
+      expect(editor.touchedFor(1)).toEqual([2])
+    })
+
+    it('gives the line of the last deletion when the route was deleted twice', () => {
+      const { editor } = deleted()
+      editor.addLine(2)
+      editor.pointType = 'start'
+      editor.place(0.6, 0.9)
+      const drawn = editor.savedLinesFor(1)
+      editor.removeRouteEverywhere(2)
+
+      editor.restoreRouteEverywhere(2)
+
+      expect(editor.savedLinesFor(1)).toEqual(drawn)
+    })
+
+    it('leaves a line drawn for the route since then alone, whether or not it had one before', () => {
+      for (const before of [[line(1), line(2)], [line(1)]]) {
+        const { editor } = setup(before)
+        editor.movePointBy('1-0', 0.01, 0)
+        editor.removeRouteEverywhere(2)
+        editor.addLine(2)
+        editor.pointType = 'start'
+        editor.place(0.6, 0.9)
+        const drawn = editor.savedLinesFor(1)
+
+        editor.restoreRouteEverywhere(2)
+
+        expect(editor.savedLinesFor(1)).toEqual(drawn)
+      }
+    })
+
+    it('names the line it was drawn over, so a save over someone else’s redraw is refused', () => {
+      const { editor, store } = deleted()
+      store[1] = [line(1), line(2, NON_CANONICAL_PATH)]
+      editor.restoreRouteEverywhere(2)
+
+      editor.movePointBy('2-0', 0.01, 0)
+
+      expect(editor.changesFor(1).find((change) => change.routeFk === 2)?.was?.path).toBe(line(2).path)
+    })
+
+    it('leaves a line added but not drawn yet alone', () => {
+      const { editor } = setup([line(1)])
+      editor.movePointBy('1-0', 0.01, 0)
+      editor.removeRouteEverywhere(2)
+      editor.addLine(2)
+
+      editor.restoreRouteEverywhere(2)
+
+      expect(editor.currentLine).toMatchObject({ points: [], routeFk: 2 })
+    })
+
+    it('gives the stored line once the drawing has ended', () => {
+      const { editor, restore } = deleted(true)
+      editor.forget(1)
+      restore()
+      editor.movePointBy('1-0', 0.01, 0)
+
+      expect(editor.touchedFor(1)).toEqual([1])
+      expectKept(editor)
+    })
+  })
+
+  it('keeps a deleted route out of the step of a gesture that began before the first edit', () => {
+    const { editor, store } = setup([line(1), line(2)])
+    editor.beginStroke()
+    editor.removeRouteEverywhere(2)
+    store[1] = [line(1)]
+    editor.movePointBy('1-0', 0.01, 0)
+
+    editor.undo()
+
+    expect(editor.changesFor(1)).toEqual([])
+  })
+
+  it('counts as synced when a route is deleted after the save', () => {
+    const { editor, store } = setup([line(1), line(2)])
+    editor.movePointBy('1-0', 0.01, 0)
+    editor.markSaved(1)
+    const [{ path }] = editor.savedLinesFor(1)
+
+    editor.removeRouteEverywhere(2)
+    store[1] = [line(1, path)]
+
+    expect(editor.syncedWithCommitted(1)).toBe(true)
+  })
+
+  it('keeps a line added but not drawn yet through a refused save, in the steps too', () => {
+    const { editor, store } = setup([line(1)])
+    editor.addLine(4)
+    editor.pointType = 'start'
+    editor.place(0.6, 0.9)
+    store[1] = [line(1), line(2)]
+    editor.rebase(1)
+
+    editor.undo()
+
+    expect(editor.currentLine).toMatchObject({ points: [], routeFk: 4 })
+  })
+
   it('names as touched only the lines it redrew or erased, never an untouched non-canonical one', () => {
     const { editor } = setup([line(1), line(2, NON_CANONICAL_PATH), line(3)])
 

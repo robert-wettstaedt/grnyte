@@ -384,3 +384,26 @@ it('lays a kept save that names its routes by uuid on the device line, not besid
   const [[saved]] = saveTopoLines.mock.calls as [[{ changes: { line: null | { path: string }; routeFk: number }[] }]]
   expect(saved.changes.map((change) => [change.routeFk, change.line?.path])).toEqual([[1, 'M0.5,0.9 L0.5,0.1 Z']])
 })
+
+it('brings a deleted route’s line back on Undo, and the next save leaves it alone', async () => {
+  url.search = '?route=1'
+  const both = [view(9, [1, 'M0.1,0.9 L0.1,0.1 Z'], [2, 'M0.3,0.9 L0.3,0.1 Z'])]
+  device.topos = both
+  deleteRoute.mockResolvedValueOnce({ data: { mode: 'soft', routeId: 1 } } as never)
+  offerUndo.mockClear()
+  render(Page)
+  await settle()
+  await fireEvent.click(screen.getByRole('button', { name: 'Top out' }))
+  await fireEvent.click(screen.getByRole('button', { name: 'Delete route everywhere' }))
+  device.topos = [view(9, [2, 'M0.3,0.9 L0.3,0.1 Z'])]
+  await settle()
+  expect(saveButton()).toBeNull()
+
+  device.topos = both
+  await offerUndo.mock.calls[0][2].onUndo({ mode: 'soft', routeId: 1 })
+  await settle()
+  await save()
+
+  const [[saved]] = saveTopoLines.mock.calls as [[{ changes: { line: unknown; routeFk: number }[] }]]
+  expect(saved.changes).toEqual([expect.objectContaining({ line: expect.anything(), routeFk: 1 })])
+})

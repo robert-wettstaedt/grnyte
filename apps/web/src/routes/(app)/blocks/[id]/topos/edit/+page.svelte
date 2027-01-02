@@ -377,7 +377,10 @@
       editor.removeRouteEverywhere(id)
       await offerUndo(result.data, result.queued ? result.writeId : undefined, {
         message: m.routes_deleted(),
-        onUndo: restoreRoute,
+        onUndo: async (snapshot) => {
+          await restoreRoute(snapshot)
+          editor.restoreRouteEverywhere(id)
+        },
       })
     } catch (cause) {
       notifyError(cause)
