@@ -32,6 +32,13 @@ paths:
 - A section below the logbook is a part of the list's footer: hand it to `LogbookList` as one of `sections`, built like
   `useProjectSections` (`src/profile/projects/`), which derives nothing until the whole logbook is read
   (`useLogbook().whole`) and holds its rows while the next ones are read. Each part slides and fades by itself.
+- Every list of a profile behaves alike. Loading: the title with placeholder rows once the number of rows is known, nothing
+  before. Empty: no section, title included; only the sessions invite. Failed: the title stays over a card that says
+  "<List> didn’t load" with "Retry", which stays while it reads again. Not downloaded: no section. More than six rows end in
+  "Show all", which opens a page. A list waits for the sessions above it, and shows nothing below their notice of a failure. The project
+  sections still leave a failed list out (#2105).
+- "First ascents" is `useFirstAscentSection` (`src/profile/routes/firstAscents/`). It does not count over the logbook, so it
+  also shows below the invitation of a person without ascents, and it says so when it cannot be read (`shownOf`).
 - The order of the projects is `useProjectOrder()`, one for both sections and the page with all of them, and
   `ProjectOrderMenu` is its control (`src/profile/projects/order/`). That page is `ProjectListPage`. A list that counts
   over the whole logbook takes its state from `useLogbook().derived(count)`, never from `state`, which shows a part.

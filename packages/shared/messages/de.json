@@ -2069,6 +2069,7 @@
   "profile_firstAscentNudge": "Logge deine erste Begehung",
   "profile_firstAscentNudgeBody": "Finde die Route, die du geklettert hast, und logge sie.",
   "profile_firstAscents": "Erstbegehungen",
+  "profile_firstAscentsFailed": "Erstbegehungen wurden nicht geladen",
   "profile_flashes": "Flashes",
   "profile_gradePyramid": "Gradpyramide",
   "profile_hardest": "Schwerste",

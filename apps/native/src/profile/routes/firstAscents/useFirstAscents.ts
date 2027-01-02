@@ -1,10 +1,10 @@
 import { useStatus } from '@powersync/react'
-import { comparing } from '../../map/rows'
-import { useSignedIn } from '../../sync/collections'
-import { rowsState } from '../../sync/read/missing'
-import { isOffline } from '../../sync/read/offline'
-import { useRead } from '../../sync/read/useRead'
-import { useSynced } from '../../sync/read/useSynced'
+import { comparing } from '../../../map/rows'
+import { useSignedIn } from '../../../sync/collections'
+import { rowsState } from '../../../sync/read/missing'
+import { isOffline } from '../../../sync/read/offline'
+import { useRead } from '../../../sync/read/useRead'
+import { useSynced } from '../../../sync/read/useSynced'
 import { FIRST_ASCENTS_SQL, type FirstAscent } from './firstAscents'
 
 const SAME_ROWS = comparing<FirstAscent>('id', 'year')

@@ -95,3 +95,5 @@ const part = (label: string) => ({
   key: label,
 })
 export const FooterParts: Story = { args: { footer: [part('Show more'), part('Another part')] } }
+/** The notice takes only its own room, and the part follows. */
+export const NoticeAndPart: Story = { ...None, args: { ...None.args, footer: [part('A part below')] } }

@@ -2060,6 +2060,7 @@
   "profile_firstAscentNudge": "Log your first ascent",
   "profile_firstAscentNudgeBody": "Find the route you climbed and log it.",
   "profile_firstAscents": "First ascents",
+  "profile_firstAscentsFailed": "First ascents didn’t load",
   "profile_flashes": "Flashes",
   "profile_gradePyramid": "Grade pyramid",
   "profile_hardest": "Hardest",

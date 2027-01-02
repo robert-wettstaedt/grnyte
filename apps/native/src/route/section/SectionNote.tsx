@@ -16,7 +16,7 @@ export function SectionNote({ action, description, title }: Props) {
       {description != null && <ThemedText style={[styles.description, { color: muted }]}>{description}</ThemedText>}
       {action && (
         <View style={styles.action}>
-          <ActionButton inline outlined testID="sectionAction" {...action} />
+          <ActionButton capped inline outlined testID="sectionAction" {...action} />
         </View>
       )}
     </View>

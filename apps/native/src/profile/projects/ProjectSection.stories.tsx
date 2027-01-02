@@ -3,23 +3,13 @@ import { useState } from 'react'
 import { ScrollView } from 'react-native'
 import { withMedia } from '../../media/stories.fixture'
 import { gradesOf } from '../../route/gradesOf.fixture'
-import { ROW_TOPO } from '../../topo/drawing/stories.fixture'
 import { GroupPage } from '../../ui/group.fixture'
 import { SHOWN } from '../routes/RouteCard'
-import type { RouteRow } from '../routes/routes'
+import { ROUTES } from '../routes/routes.fixture'
 import { sortProjects, type ProjectOrder } from './order/order'
 import { ProjectSection } from './ProjectSection'
 import { sessionsLine } from './sections'
 
-const NAMES = ['Morning Traverse', 'Left Heel', 'Schattenkante', 'The long way around the roof', 'Slab', 'Riss', 'Dach']
-const ROUTES = Array.from({ length: 9 }, (_, id): RouteRow => ({
-  gradeFk: [19, 16, 21][id % 3],
-  id,
-  name: NAMES[id % NAMES.length],
-  places: ['North Forest', 'Block 4'],
-  rating: id % 4,
-  topo: id % 3 === 2 ? null : ROW_TOPO,
-}))
 /** The later a route, the earlier its last session, and every third has the most sessions. */
 const PROJECTS = ROUTES.map(({ id }) => ({
   lastSession: 100 - id,

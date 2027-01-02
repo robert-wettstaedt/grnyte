@@ -2,7 +2,7 @@ import { filterParameters } from '@grnyte/shared/map/explore/parameters'
 import { ROUTE_LIST_SQL } from '@grnyte/shared/powersync/sql'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { deviceDatabase } from '../../sync/deviceDatabase.harness'
+import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
 import { FIRST_ASCENTS_SQL, type FirstAscent } from './firstAscents'
 
 const SEED = [

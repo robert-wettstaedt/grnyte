@@ -116,5 +116,9 @@ function WithSections(args: Story['args']) {
 export const Sections: Story = { render: (args) => <WithSections {...args} /> }
 export const Loading: Story = { args: { days: [], header: header(), state: 'loading' } }
 export const NothingLogged: Story = { args: { ...none, state: 'empty' } }
+/** What the profile lists apart from the logbook follows the invitation, which then takes only its own room. */
+export const NothingLoggedWithSection: Story = {
+  args: { ...none, sections: [block('First ascents', 180)], state: 'empty' },
+}
 export const NotDownloaded: Story = { args: { ...none, state: 'notDownloaded' } }
 export const Failed: Story = { args: { ...none, state: 'failed' } }
