@@ -1,0 +1,13 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1863
+x-paths:
+  - apps/native/src/app/(tabs)/profile/list/**
+  - apps/native/src/profile/routes/**
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/.claude/rules/guidebook.md
+  - .agents/skills/ux-research/findings.md
+  - apps/native/src/favorites/useFavorites.ts
+  - packages/shared/messages/en.json
+  - packages/shared/messages/de.json

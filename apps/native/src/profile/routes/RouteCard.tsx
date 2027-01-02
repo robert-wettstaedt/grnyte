@@ -1,11 +1,10 @@
 import { StyleSheet, View } from 'react-native'
 import { UNSPOKEN } from '../../ascents/row/opening/ToggleRow'
 import { m } from '../../paraglide/messages'
-import { RouteMarks } from '../../route/row/RouteMarks'
 import { SeeAllRow } from '../../route/section/SeeAllRow'
-import type { CardLink } from '../../ui/kind/CardRow'
 import { LinkCard } from '../../ui/kind/LinkCard'
 import { cardLink, type CardOptions } from './cardLink'
+import { waitingLink } from './list/waitingLink'
 import type { RouteRow } from './routes'
 
 /** How many routes of a list its card shows. */
@@ -28,7 +27,7 @@ interface Props extends CardOptions {
 export function RouteCard({ count, loading, onAll, routes, testID, ...options }: Props) {
   const waits = loading && routes.length === 0
   const links = waits
-    ? Array.from({ length: Math.min(count, SHOWN) }, waiting)
+    ? Array.from({ length: Math.min(count, SHOWN) }, (_, index) => waitingLink(`waiting-${index}`))
     : routes.map((route) => cardLink(route, options))
   if (links.length === 0) return null
   return (
@@ -44,18 +43,4 @@ export function RouteCard({ count, loading, onAll, routes, testID, ...options }:
   )
 }
 
-const styles = StyleSheet.create({ card: { marginTop: 12 }, unseen: { opacity: 0 } })
-
-/** It keeps the room of a badge, a grade and stars, which make the row higher in large text. */
-const waiting = (_: unknown, index: number): CardLink => ({
-  detail: null,
-  end: (
-    <View style={styles.unseen}>
-      <RouteMarks grade="8A" gradeFk={21} rating={0} type="flash" />
-    </View>
-  ),
-  key: `waiting-${index}`,
-  kind: 'route',
-  name: undefined,
-  onPress: () => undefined,
-})
+const styles = StyleSheet.create({ card: { marginTop: 12 } })

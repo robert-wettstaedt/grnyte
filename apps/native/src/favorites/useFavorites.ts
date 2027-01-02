@@ -1,4 +1,3 @@
-// fallow-ignore-file unused-file -- the profile's section uses it (#1852)
 import { useStatus } from '@powersync/react'
 import { useMemo } from 'react'
 import { comparing } from '../map/rows'
@@ -15,7 +14,7 @@ const STREAMS = ['region_activity', 'map', 'guidebook']
 /** With `arrived`, or a block without a photo would keep its older record and wait for one for good. */
 const SAME_ROWS = comparing<FavoriteRecord>('id', 'arrived', 'entityId', 'entityType', 'object')
 
-/** The signed-in person's favorites, live from the device. `useRouteRows` gives the routes that show their rows. */
+/** The signed-in person's favorites, live from the device. `useRouteRows` gives the routes their rows. */
 export function useFavorites() {
   const { account } = useSignedIn()
   const status = useStatus()
@@ -26,6 +25,7 @@ export function useFavorites() {
   // By hand, as the compiler does not hold it.
   const { all, areas, blocks, routes } = useMemo(() => favoritesOf(data), [data])
   const shown = areas.length + blocks.length + routes.length
+  const list = { offline: isOffline(status), read, synced }
   return {
     /** For "Remove all". `undefined` until it is known: an object that may still come cannot be removed yet. */
     all: synced && read.answered ? all : undefined,
@@ -33,6 +33,8 @@ export function useFavorites() {
     blocks,
     retry,
     routes,
-    state: rowsState({ offline: isOffline(status), read, shown, synced }),
+    /** Of the routes alone: blocks that are there say nothing about them. */
+    routesState: rowsState({ ...list, shown: routes.length }),
+    state: rowsState({ ...list, shown }),
   }
 }
