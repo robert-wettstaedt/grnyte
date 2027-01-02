@@ -4,7 +4,7 @@ import { createAreaSchema, mergeAreasSchema, moveAreasSchema, updateAreaSchema }
 import * as z from '#forms/zod'
 import { deleteEntry, refreshDeviceAreaType, restoreEntry } from '#queue/deviceRemoval'
 import { callerUser, deviceNid, editedWords, rowWhere, writeEdit, type QueueEntry } from '#queue/queue'
-import { createEntry, editEntry, mergeEntry, moveEntry } from '#queue/subject'
+import { createEntry, editEntry, mergeEntry, moveEntry, onDevice } from '#queue/subject'
 
 type Args = z.input<typeof updateAreaSchema>
 
@@ -20,7 +20,8 @@ export const areaQueue: QueueEntry<Args> = {
 
 type Create = z.input<typeof createAreaSchema>
 
-/** Adding an area joins the device queue under its device id: it shows at once under its parent, marked. */
+/** Adding an area joins the device queue under its device id: it shows at once under its parent, marked.
+ *  The native app calls `areas.create` since the build that brought its add form. */
 export const areaCreateQueue: QueueEntry<Create> = {
   apply: async (tx, args, account) => {
     const value = z.parse(createAreaSchema, args)
@@ -50,9 +51,11 @@ export const areaCreateQueue: QueueEntry<Create> = {
     if (parent != null) await refreshDeviceAreaType(tx, parent.nid)
   },
   ...createEntry('areas', 'parentFk'),
-  // Refused, it is saved again from its add form, with what waits on it.
-  reopen: async (args, _db, field) =>
-    args.parentFk && field !== 'parentFk' ? `/areas/${args.parentFk}/add` : `/areas/add?regionFk=${args.regionFk}`,
+  // Refused, it is saved again from its add form, with what waits on it. Under a parent only while the device has that.
+  reopen: async (args, db, field) => {
+    if (!args.parentFk || field === 'parentFk') return `/areas/add?regionFk=${args.regionFk}`
+    return (await onDevice(db, 'areas', args.parentFk)) ? `/areas/${args.parentFk}/add` : undefined
+  },
 }
 
 export const areaDeleteQueue = deleteEntry('areas')

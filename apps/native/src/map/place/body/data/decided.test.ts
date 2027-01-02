@@ -20,3 +20,9 @@ it('keeps a place while it is read again or that failed, and never shows it for 
   expect(decided('block-1', reading, 'Wall', wall)).toBe('Wall')
   expect(decided('block-2', reading, 'Wall', wall)).toBeUndefined()
 })
+
+it('keeps a place whose row is on the device under another number, while the read by the old one finds nothing', () => {
+  expect(decided('block-1', { ...settled, held: true }, undefined, wall)).toBe('Wall')
+  expect(decided('block-1', { ...settled, held: true }, undefined)).toBeNull()
+  expect(decided('block-2', { ...settled, held: true }, undefined, wall)).toBeNull()
+})

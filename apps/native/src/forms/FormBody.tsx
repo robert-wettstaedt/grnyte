@@ -15,6 +15,7 @@ import { KeyboardAvoidingView, PlatformColor, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReducedMotion } from '../loading/reducedMotion'
 import { useTheme } from '../theme/useTheme'
+import { GROUP } from '../ui/group'
 import type { Body } from './actions/bar'
 import { scrollToRow } from './fields/check/scrollToRow'
 import { useMargin } from './fields/group/useMargin'
@@ -25,7 +26,7 @@ const WIDE = { alignSelf: 'center', maxWidth: 672, width: '100%' } as const
 const SPRING = Animation.spring({ dampingFraction: 1, response: 0.4 })
 
 /** The system's grouped form. It scrolls, and keeps the focused field clear of the keyboard, by itself. */
-export function FormBody({ about, busy, children, footer, moves = 0, pinned, subtitle, target, title }: Body) {
+export function FormBody({ about, above, busy, children, footer, moves = 0, pinned, subtitle, target, title }: Body) {
   const colors = useTheme()
   const insets = useSafeAreaInsets()
   const margin = useMargin()
@@ -72,6 +73,17 @@ export function FormBody({ about, busy, children, footer, moves = 0, pinned, sub
               modifiers={[headerProminence('increased')]}
             >
               {null}
+            </Section>
+          )}
+          {above != null && (
+            <Section
+              modifiers={[
+                listRowBackground('clear'),
+                // The form has the margin already.
+                listRowInsets({ bottom: 0, leading: -GROUP.margin, top: 0, trailing: -GROUP.margin }),
+              ]}
+            >
+              <RNHostView matchContents={{ vertical: true }}>{above}</RNHostView>
             </Section>
           )}
           {about != null && (

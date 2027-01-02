@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { RESULTS } from '../../place/history'
+import { RESULTS } from '../../place/history/history'
 import { spokenOf } from './spoken'
 
 const RESULT = { id: 1, kind: 'area', name: 'Egg', score: 100, where: '' } as const

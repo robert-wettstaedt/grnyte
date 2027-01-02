@@ -1608,6 +1608,7 @@
   "forecast_today": "Today",
   "forecast_unavailable": "not available",
   "forecast_wind": "Wind",
+  "form_addTo": "Add to",
   "form_belongsTo": "Belongs to",
   "form_boundsInvalid": "Enter west, south, east, north in degrees, with west below east and south below north",
   "form_charsMax": [

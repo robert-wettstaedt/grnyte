@@ -11,7 +11,7 @@ import type { Edited } from './edited'
 import type { Versions } from './state/taken'
 
 /** What differs in the name's field from one kind of row to the next. */
-export type NameField = Pick<TextFieldProps, 'check' | 'hint' | 'label' | 'optional'>
+export type NameField = Pick<TextFieldProps, 'autoFocus' | 'check' | 'hint' | 'label' | 'optional'>
 
 interface Props {
   conflicts?: FieldConflicts<Edited>

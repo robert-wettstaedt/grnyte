@@ -9,6 +9,7 @@ import { useFormCheck } from './useFormCheck'
 /** A form in the `(modals)` group, or one step of it: the platform's top bar over a group of fields. */
 export function FormScreen({
   about,
+  above,
   action,
   children,
   moves,
@@ -19,6 +20,8 @@ export function FormScreen({
 }: {
   /** As in `Body`. */
   about?: ReactElement
+  /** As in `Body`. */
+  above?: ReactElement
   /** Left out on a page that only says something. */
   action?: Action
   /** Fields from `fields/`. */
@@ -39,6 +42,7 @@ export function FormScreen({
     <>
       <FormBody
         about={about}
+        above={above}
         busy={action?.busy ?? false}
         moves={moves}
         subtitle={subtitle}

@@ -73,12 +73,13 @@ export function useLeaveGuard(dirty: boolean) {
   }, [release])
   return {
     cancel: () => leave(),
-    /** After a save: closes the form, onto `to` if given. */
-    finish: (to?: Href) => {
+    /** After a save: closes the form, onto `to` if given. A function leaves by itself, in place of going back. */
+    finish: (to?: (() => void) | Href) => {
       const close = () => {
         setLeaving(true)
         release()
-        leave(to)
+        if (typeof to === 'function') to()
+        else leave(to)
       }
       // Discarded while the save ran: the person has moved on.
       if (gone.current) return

@@ -29,6 +29,7 @@ describe('openPlace', () => {
 it('entityOf names what a narrowed map keeps, and never parking', () => {
   expect(entityOf('area-3')).toEqual({ id: 3, kind: 'areas' })
   expect(entityOf('block-12')).toEqual({ id: 12, kind: 'blocks' })
+  expect(entityOf('area--5')).toEqual({ id: -5, kind: 'areas' })
   expect(entityOf('parking-1')).toBeNull()
   expect(entityOf()).toBeNull()
 })

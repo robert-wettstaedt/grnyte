@@ -4,7 +4,7 @@ import { useEffect, useEffectEvent, useRef, useState, type RefObject } from 'rea
 import { Platform } from 'react-native'
 import type { SearchFieldRef } from '../../../ui/search/SearchFieldRef'
 import type { Place } from '../../markers/places/places'
-import { RESULTS } from '../../place/history'
+import { RESULTS } from '../../place/history/history'
 import { usePlacesOpen } from '../../place/places'
 import type { Matches } from '../match/useMatches'
 import { placeKey } from '../results/find'

@@ -16,11 +16,13 @@ const announce = (waiting: boolean) =>
 /**
  * A form's save through `saveQueued`, its way out and what it says. `changed`: leaving would lose something. `save`
  * answers nothing when there is nothing to save yet. `onConflicts`: the form shows them at their fields, in place of the refusal.
+ * `leave`: asked after a save while the form is open, it answers the way out where that is not the way back.
  */
 export function useQueuedSave(
   changed: boolean,
   save: (form: SavingForm) => Promise<Saved | undefined>,
   onConflicts?: (conflicts: readonly Conflict[]) => void,
+  leave?: () => Promise<(() => void) | undefined>,
 ) {
   const [stored, setStored] = useState(false)
   const isOpen = useStillOpen()
@@ -40,7 +42,7 @@ export function useQueuedSave(
         return
       }
       announce(saved.waiting)
-      finish()
+      finish(isOpen() ? await leave?.() : undefined)
     } finally {
       setStored(false)
     }

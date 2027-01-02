@@ -12,6 +12,12 @@ import { keptOutline } from './outlines'
 export const markerKey = (kind: Exclude<KindName, 'route'>, id: number) =>
   `${kind === 'block' ? 'block' : 'area'}-${id}`
 
+/** The kind in a key, before its first dash. */
+export const keyKind = (key: string) => key.slice(0, key.indexOf('-'))
+
+/** The number in a key, after its first dash: a row made on this device has a negative one. */
+export const idOf = (key: string) => Number(key.slice(key.indexOf('-') + 1))
+
 /** A row of `AREA_MAP_SQL`, as far as the map reads it. */
 export interface AreaRow {
   description?: null | string

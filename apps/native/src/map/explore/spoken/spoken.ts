@@ -1,5 +1,5 @@
 import { m } from '../../../paraglide/messages'
-import { RESULTS, type History } from '../../place/history'
+import { RESULTS, type History } from '../../place/history/history'
 import type { useResults } from '../results/useResults'
 
 /** What a screen reader hears of the search: '' while there is nothing to say, `undefined` once the search is over. */

@@ -32,6 +32,8 @@ export type Bar = {
 export type Body = {
   /** What the fields are about, such as a route: React Native content in a card above them. */
   about?: ReactElement
+  /** Above the fields, with a page's own margin and ground: the card that names a parent. */
+  above?: ReactElement
   busy: boolean
   children: ReactNode
   /** React Native content below everything else, such as a line of text with links. */

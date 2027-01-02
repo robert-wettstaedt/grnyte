@@ -34,6 +34,12 @@ describe('the area create entry', () => {
     expect(await entry.reopen(args('3'), db, 'parentFk')).toBe('/areas/add?regionFk=1')
   })
 
+  it('opens no form under a parent that has left the device, unless it was refused for that parent', async () => {
+    await db.execute(`delete from areas where nid = 3`)
+    expect(await entry.reopen(args('3'), db)).toBeUndefined()
+    expect(await entry.reopen(args('3'), db, 'parentFk')).toBe('/areas/add?regionFk=1')
+  })
+
   it('shows the area at once under its parent, marked, under its device id', async () => {
     await enqueue(db, 'areas.create', entry, args('3'), 'account')
 

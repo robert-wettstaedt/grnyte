@@ -48,6 +48,9 @@ const NO_LOOK = [
 
 // They draw with Expo Router's stack, which needs a route file: the app shows their states instead.
 const ROUTE_ONLY = [
+  join('areas', 'form', 'add', 'NewAreaDescription.tsx'),
+  join('areas', 'form', 'add', 'NewAreaScreen.tsx'),
+  join('areas', 'form', 'add', 'NewAreaSteps.tsx'),
   join('areas', 'form', 'AreaScreen.tsx'),
   join('areas', 'form', 'AreaSteps.tsx'),
   join('areas', 'parking', 'ParkingSteps.tsx'),

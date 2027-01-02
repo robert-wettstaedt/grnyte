@@ -76,7 +76,7 @@ An exception needs their approval first.
   draft calls `useEntering`, so that its field waits until the draft is done.
 - For a form that opens a refused write, `openHref` (`src/ui/refusals/`) has to name the write; the form gets its id
   as `restore`. An edit form wraps its read in `withRefused` and hands the `refused` it answers to `useEditForm`. A
-  form for something new does that itself with `keptRefusal`, `reasonOf`, `useReopened` and `saveAgain`.
+  form for something new reads it with `readRefused` and holds its values and save in `useNewForm` (`add/`).
 
 ## Text, focus and the keyboard
 

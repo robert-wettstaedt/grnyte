@@ -31,9 +31,9 @@ export function offlineDevice(fill: (db: PowerSyncDatabase) => Promise<unknown>)
   return {
     device,
     notices: () => device.db.getAll('select id from write_outcomes'),
-    /** Has the server refuse what is queued. */
-    refuse: async (conflicts?: Conflict[]) => {
-      const send: Sender = async () => ({ json: { conflicts, message: 'Nope.' }, ok: false, status: 400 })
+    /** Has the server refuse what is queued, at `field` if given. */
+    refuse: async (conflicts?: Conflict[], field?: string) => {
+      const send: Sender = async () => ({ json: { conflicts, field, message: 'Nope.' }, ok: false, status: 400 })
       await createUploader({ entries: nativeQueueable, send })(device.db)
     },
     /** Saves a form that opened with `refused` as `useEditForm` does, after `change`. Answers what is queued then. */

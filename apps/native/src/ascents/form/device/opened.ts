@@ -1,6 +1,5 @@
 import type { AbstractPowerSyncDatabase } from '@powersync/common'
-import { keptRefusal } from '../../../forms/refused/keptRefusal'
-import { reasonOf } from '../../../forms/refused/reason'
+import { readRefused } from '../../../forms/add/readRefused'
 import { withRefused } from '../../../forms/refused/withRefused'
 import { readAscentRoute } from './ascentRoute'
 import { FIELDS, readEditedAscent } from './editedAscent'
@@ -10,8 +9,8 @@ import { refusedAscent, writeOf } from './refusedAscent'
 export const readNewAscent = (restore: string | undefined) => async (db: AbstractPowerSyncDatabase, key: string) => {
   const route = await readAscentRoute(db, key)
   if (route == null) return null
-  const refusal = restore == null ? undefined : await keptRefusal(db, restore, 'ascents.create')
-  return { refused: refusal && { ...refusedAscent(refusal), reason: reasonOf(refusal, FIELDS), refusal }, route }
+  const refused = await readRefused(db, restore, { fields: FIELDS, name: 'ascents.create', parse: refusedAscent })
+  return { refused, route }
 }
 
 /** Reads an ascent, and its refused edit that the form opens with: the one named by `restore`, else the first. */
