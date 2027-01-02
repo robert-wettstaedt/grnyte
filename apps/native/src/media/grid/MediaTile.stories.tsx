@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { View } from 'react-native'
 import { aFile, withMedia, withMediaOffline } from '../stories.fixture'
 import { MediaTile } from './MediaTile'
 
@@ -27,3 +28,26 @@ export const VideoUnavailable: Story = { args: { file: aFile({ ...video, guid: '
 export const CompactPreparing: Story = {
   args: { compact: true, file: aFile({ ...video, guid: 'p', readiness: 'pending' }), height: 104 },
 }
+/** In a view that gives it its size, as in a card of the feed. */
+export const Filling: Story = {
+  args: { file: aFile({ aspect: 3 / 4 }), fill: true, height: 200, square: true },
+  decorators: [
+    (Story) => (
+      <View style={{ height: 200, width: 300 }}>
+        <Story />
+      </View>
+    ),
+  ],
+}
+export const FillingLoading: Story = { ...Filling, args: { ...Filling.args, file: aFile({ path: '/wait.jpg' }) } }
+export const FillingFailed: Story = { ...Filling, args: { ...Filling.args, file: aFile({ path: '/fail.jpg' }) } }
+export const FillingVideo: Story = { ...Filling, args: { ...Filling.args, file: aFile({ ...video, guid: 'v' }) } }
+export const FillingVideoPreparing: Story = {
+  ...Filling,
+  args: { ...Filling.args, file: aFile({ ...video, guid: 'p', readiness: 'pending' }) },
+}
+export const FillingVideoUnavailable: Story = {
+  ...Filling,
+  args: { ...Filling.args, file: aFile({ ...video, guid: 'u', readiness: 'failed' }) },
+}
+export const Square: Story = { args: { square: true } }

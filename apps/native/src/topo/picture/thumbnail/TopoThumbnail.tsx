@@ -2,7 +2,7 @@ import { canEditPoints } from '@grnyte/shared/topo/path'
 import type { ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { ShownContext } from '../../../loading/screen/LoadingScreen'
+import { quiet, ShownContext } from '../../../loading/screen/LoadingScreen'
 import { MediaImage } from '../../../media/image/MediaImage'
 import { SWAP } from '../../../ui/motion/useLayoutMotion'
 import { drawingOf, spaceOf, type LineInput } from '../../drawing/draw'
@@ -24,7 +24,6 @@ const FADE = 200
 const PIXELS = 256
 /** Of a stroke's width in the viewer, which would cover the rock at this size. */
 const THIN = 0.6
-const quiet = () => undefined
 
 /** A topo as the small picture at the start of a row. A screen reader does not hear it: the row says what it is. Keyed by the photo's path. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories

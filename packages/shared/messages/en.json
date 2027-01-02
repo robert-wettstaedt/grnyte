@@ -1806,6 +1806,7 @@
   "media_pause": "Pause",
   "media_photo": "Photo",
   "media_photoFailed": "Photo, not loaded",
+  "media_photoNotLoaded": "Photo not loaded",
   "media_play": "Play",
   "media_playFailedHint": "This video could not be played. It loads again once the connection is back.",
   "media_preparing": "Preparing",

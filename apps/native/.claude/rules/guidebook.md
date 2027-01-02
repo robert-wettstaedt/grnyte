@@ -37,4 +37,7 @@ paths:
 - A hosted SwiftUI control inside a scrolling page takes `ignoreSafeArea="all"`, or it moves down inside its host under a bar.
 - `EntryCard` is the card around the whole of a feed entry, so nothing inside has a ground, corners or a margin of its
   own: a row is parted by `RowLine`, and an `OpeningRow` without a `ground` stands in a card.
+- Photos, maps and topos run to the edge of what they are in, without corners of their own: in the feed that is the
+  card, which cuts them. `feed/rows/photos/sizes.ts` holds the sizes of an entry's photos, and a tile that fills its place
+  is a `MediaTile` with `fill`.
 - Two changed texts are compared in the open sheet (`changeOf`), never for the list, since that takes time.
