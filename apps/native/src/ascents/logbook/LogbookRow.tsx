@@ -15,6 +15,9 @@ import type { LogbookAscent } from './ascent'
 import { Opinion } from './Opinion'
 import { opinionOf, spokenLogbook } from './spoken'
 
+/** What a row shows and does, except for its place and whether it is open. */
+export type RowContent = Omit<Props, 'expanded' | 'first' | 'last' | 'onToggle'>
+
 interface Props {
   /** What the reader may do with it, shown while open. */
   actions: AscentAction[]

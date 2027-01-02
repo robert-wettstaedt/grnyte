@@ -4,18 +4,16 @@ import { StyleSheet, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { UNSPOKEN } from '../../../ascents/row/opening/ToggleRow'
-import { LoadingText } from '../../../loading/LoadingText'
 import { cellsOf, type Cell } from '../../../map/place/list/cells'
 import { useArrivals } from '../../../map/place/list/motion/useArrivals'
 import { useSlide } from '../../../map/place/list/motion/useSlide'
 import { CellsContext, PlaceCell } from '../../../map/place/list/PlaceCell'
 import { m } from '../../../paraglide/messages'
-import { useTheme } from '../../../theme/useTheme'
-import { MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'
 import { COLUMN } from '../../../ui/column'
 import { GROUP, groupRow, SEPARATOR, useGroupColors } from '../../../ui/group'
 import { CardRow, type CardLink } from '../../../ui/kind/CardRow'
 import { useRowGround } from '../../../ui/kind/rowGround'
+import { CountLine } from './CountLine'
 
 interface Props {
   /** The room below the last row, for the bar. */
@@ -33,16 +31,16 @@ const SPOKEN = { accessibilityElementsHidden: false, importantForAccessibility: 
 /** All routes of a list as the rows of one card, below how many there are. It draws only the rows in reach. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function RouteList({ bottom, control, links, loading = false }: Props) {
-  const { muted } = useTheme()
   const { page } = useGroupColors()
   const bars = useSafeAreaInsets()
   const ground = useRowGround()
   const ref = useRef<FlashListRef<Cell>>(null)
   const cells = cellsOf(links)
+  const keys = links.map(({ key }) => key)
   // Another list while it loads: the rows that take the placeholders' place did not arrive among others.
   const arrived = useArrivals(
     loading ? 0 : 1,
-    links.map(({ key }) => key),
+    keys,
     // Or FlashList scrolls to keep the visible rows where they were.
     () => ref.current?.prepareForLayoutAnimationRender(),
   )
@@ -52,7 +50,7 @@ export function RouteList({ bottom, control, links, loading = false }: Props) {
     // The rows of a page that goes go with it at once.
     <LayoutAnimationConfig skipExiting>
       <View style={[styles.page, { backgroundColor: page }]}>
-        <CellsContext value={{ arrived, cells }}>
+        <CellsContext value={{ arrived, keys }}>
           <FlashList
             CellRendererComponent={PlaceCell}
             contentContainerStyle={{
@@ -67,18 +65,11 @@ export function RouteList({ bottom, control, links, loading = false }: Props) {
             keyExtractor={({ link }) => link.key}
             ListHeaderComponent={
               <View>
-                <View style={styles.head}>
-                  {/* The bar takes no room by itself: in large text the control would stand on it. */}
-                  <View style={[styles.count, loading && styles.waiting]}>
-                    <LoadingText
-                      maxFontSizeMultiplier={MAX_TEXT_SCALE}
-                      style={[styles.countText, { color: muted }]}
-                      value={loading ? undefined : m.routes_routesCount({ count: links.length })}
-                      width="100%"
-                    />
-                  </View>
-                  {control}
-                </View>
+                <CountLine
+                  control={control}
+                  style={styles.head}
+                  value={loading ? undefined : m.routes_routesCount({ count: links.length })}
+                />
                 {/* On iOS one card behind the rows, or the page shows between two of them while they close up. */}
                 {SEPARATOR && <Animated.View style={[styles.card, groupRow(true, true), ground, { height }, slide]} />}
               </View>
@@ -103,20 +94,7 @@ export function RouteList({ bottom, control, links, loading = false }: Props) {
 
 const styles = StyleSheet.create({
   card: { left: 0, position: 'absolute', right: 0, top: '100%' },
-  count: { flexShrink: 1 },
-  countText: { fontSize: 13, lineHeight: 18 },
-  head: {
-    alignItems: 'center',
-    flexDirection: 'row',
-    flexWrap: 'wrap',
-    gap: 12,
-    justifyContent: 'space-between',
-    minHeight: 18,
-    paddingBottom: 8,
-    paddingHorizontal: GROUP.margin + GROUP.padding,
-    paddingTop: 12,
-  },
+  head: { paddingBottom: 8 },
   hidden: { opacity: 0 },
   page: { flex: 1 },
-  waiting: { width: 80 },
 })

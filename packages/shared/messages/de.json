@@ -2099,6 +2099,7 @@
     }
   ],
   "profile_sends": "Begehungen",
+  "profile_sessions": "Sessions",
   "profile_sessionsCount": [
     {
       "declarations": ["input count", "local countPlural = count: plural"],

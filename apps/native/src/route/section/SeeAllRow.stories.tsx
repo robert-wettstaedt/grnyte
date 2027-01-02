@@ -18,5 +18,6 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Row: Story = {}
+export const Alone: Story = { args: { alone: true, label: 'Show all 200' } }
 /** The words wrap, the arrow stays at the end. */
 export const Long: Story = { args: { label: 'Alle 1.284 Begehungen dieser Route anzeigen' } }

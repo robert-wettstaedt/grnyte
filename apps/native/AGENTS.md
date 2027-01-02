@@ -139,8 +139,8 @@ From the repo root:
 - **Long lists.** A list that can get long is a FlashList; one with a small limit, like the 50 results of the search,
   builds its rows a few at a time with `useBuildSteps`; a short one is an Expo UI list. ESLint refuses a new
   `FlatList` or `SectionList`, and a `LinkCard` of more than 20 rows warns in development. Nothing catches a `.map()`
-  of your own. `AscentList` stays a `FlatList`: the profile's grows only with "Show more", and its rows move without
-  code of their own. Copy `src/map/place/list/`: a FlashList hands the component of a row to another one, so a row
+  of your own. `AscentList` stays a `FlatList`: the profile's shows six days, and its rows move without code of their
+  own; all days are a `SessionList`. Copy `src/map/place/list/`: a FlashList hands the component of a row to another one, so a row
   with a photo or a fade is keyed by its item, and what a row shows of its neighbours is part of its item. Before its
   rows change it needs `prepareForLayoutAnimationRender`, or it scrolls to keep the visible ones in place. The place
   of a row moves by a Reanimated transition (`useSlide`), since an animated style would be a frame late.

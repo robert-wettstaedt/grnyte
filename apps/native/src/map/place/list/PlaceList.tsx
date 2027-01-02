@@ -70,7 +70,7 @@ export function PlaceList({ children, end, foot, id, inside, onLayout, scrolls, 
     // The rows of a page that goes go with it at once.
     <LayoutAnimationConfig skipExiting>
       <View style={{ flex: 1 }}>
-        <CellsContext value={{ arrived, cells }}>
+        <CellsContext value={{ arrived, keys }}>
           <FlashList
             {...scroll}
             CellRendererComponent={PlaceCell}

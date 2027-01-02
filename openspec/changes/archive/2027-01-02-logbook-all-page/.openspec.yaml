@@ -1,0 +1,20 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1894
+x-paths:
+  - apps/native/src/app/(tabs)/profile/**
+  - apps/native/src/ascents/logbook/page/**
+  - apps/native/src/map/place/list/**
+  - apps/native/src/ascents/logbook/LogbookRow.tsx
+  - apps/native/src/profile/routes/list/RouteList.tsx
+  - apps/native/src/profile/routes/list/CountLine.tsx
+  - apps/native/src/profile/routes/list/CountLine.stories.tsx
+  - apps/native/src/route/section/SeeAllRow.tsx
+  - apps/native/src/route/section/SeeAllRow.stories.tsx
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/AGENTS.md
+  - apps/native/.claude/rules/guidebook.md
+  - .agents/skills/ux-research/findings/1894-all-sessions-page.md
+  - packages/shared/messages/en.json
+  - packages/shared/messages/de.json
