@@ -6,7 +6,7 @@ import { useTheme } from '../../theme/useTheme'
 
 export type ActionButtonProps = Pick<
   FormButtonProps,
-  'busy' | 'disabled' | 'inline' | 'label' | 'neutral' | 'onPress' | 'outlined' | 'small' | 'testID'
+  'busy' | 'disabled' | 'inline' | 'label' | 'neutral' | 'onPress' | 'outlined' | 'said' | 'small' | 'testID'
 > & {
   /** Over a page it must not cover: its text grows to about twice its size and no further, as far as Android's goes. */
   capped?: boolean

@@ -4,7 +4,7 @@ import { EntryCard } from '../../feed/card/EntryCard'
 import { EntryHead } from '../../feed/entry/sentence/EntryHead'
 import { useReducedMotion } from '../../loading/reducedMotion'
 import type { GradeOf } from '../../settings/useGradeOf'
-import { mixed } from '../../theme/roles'
+import { mixed, TINT_WASH } from '../../theme/roles'
 import { useTheme } from '../../theme/useTheme'
 import { useCardColors } from '../../ui/group'
 import { FADE } from '../../ui/motion/useLayoutMotion'
@@ -33,7 +33,7 @@ export function InboxRow({ gradeOf, now, onAbout, onOpen, view }: Props) {
   const parts = inboxParts(view)
   const detail = inboxDetail(view, now)
   return (
-    <EntryCard ground={view.unread ? mixed(card, tint, UNREAD_WASH) : undefined}>
+    <EntryCard ground={view.unread ? mixed(card, tint, TINT_WASH) : undefined}>
       <EntryHead
         detail={detail}
         lead={<InboxLead lead={view.lead} />}
@@ -55,8 +55,5 @@ export function InboxRow({ gradeOf, now, onAbout, onOpen, view }: Props) {
     </EntryCard>
   )
 }
-
-/** The tint's share of an unread card's ground: the gray line keeps its contrast to within a tenth. */
-const UNREAD_WASH = 0.1
 
 const styles = StyleSheet.create({ dot: { borderRadius: 5, height: 10, width: 10 } })

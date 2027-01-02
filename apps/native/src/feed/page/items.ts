@@ -1,18 +1,23 @@
-import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
 import { dayAgo } from '../../i18n/ago'
 import type { FeedState } from '../data/feed'
 import type { useOlder } from '../data/older/useOlder'
-import type { FeedEntity } from '../rows/entity'
 
-export type Item = { day: number; key: string } | { key: string; view: EventCardView<FeedEntity> }
+/** What the list needs to know of a view: an entry of the feed or a notification. */
+export interface Dated {
+  /** Epoch ms. */
+  createdAt: number
+  id: number | string
+}
+
+export type Item<View extends Dated> = { day: number; key: string } | { key: string; view: View }
 
 /** The list's lines: a heading above the first entry of each day. */
-export function listItems(views: readonly EventCardView<FeedEntity>[]): Item[] {
+export function listItems<View extends Dated>(views: readonly View[]): Item<View>[] {
   const days = views.map(({ createdAt }) => calendarDay(createdAt))
-  return views.flatMap((view, index): Item[] => {
+  return views.flatMap((view, index): Item<View>[] => {
     const day = days[index]
-    const entry = { key: view.id, view }
+    const entry = { key: String(view.id), view }
     return days[index - 1] === day ? [entry] : [{ day, key: String(day) }, entry]
   })
 }

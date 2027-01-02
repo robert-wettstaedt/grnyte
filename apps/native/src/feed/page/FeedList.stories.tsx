@@ -1,3 +1,4 @@
+import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState, type ComponentProps } from 'react'
@@ -11,6 +12,7 @@ import { readNotice } from '../../ui/notice/readNotice'
 import { FeedCard } from '../card/FeedCard'
 import { cardOf, FEED_NOW } from '../entry/stories.fixture'
 import type { FeedEntity } from '../rows/entity'
+import { FeedEnd } from './FeedEnd'
 import { FeedList } from './FeedList'
 import { useTop } from './useTop'
 
@@ -77,7 +79,13 @@ const photo = (objectId: string, id: number) => ({
   verb: 'add' as const,
 })
 
-interface Props extends Omit<ComponentProps<typeof FeedList>, 'list' | 'renderEntry'> {
+const endAt = (end: ComponentProps<typeof FeedEnd>['end']): ComponentProps<typeof FeedEnd> => ({
+  end,
+  onOlder: nothing,
+  onRetry: nothing,
+})
+
+interface Props extends Omit<ComponentProps<typeof FeedList<EventCardView<FeedEntity>>>, 'list' | 'renderEntry'> {
   /** What the first entry becomes, in place of a new one above it. */
   grown?: (typeof VIEWS)[number]
 }
@@ -118,7 +126,7 @@ function Page({ grown, views: first, ...props }: Props) {
 }
 
 const meta = {
-  args: { end: undefined, now: FEED_NOW, onOlder: nothing, onRetry: nothing, views: VIEWS },
+  args: { now: FEED_NOW, views: VIEWS },
   component: Page,
   decorators: [
     withMedia,
@@ -210,7 +218,7 @@ export const Empty: Story = {
 export const Loading: Story = { args: { loading: true, views: [] } }
 export const Failed: Story = { args: { notice: readNotice('failed', nothing), views: [] } }
 export const NotDownloaded: Story = { args: { notice: readNotice('notDownloaded', nothing), views: [] } }
-export const Older: Story = { args: { end: 'older', views: VIEWS.slice(0, 2) } }
-export const Reading: Story = { args: { end: 'reading', views: VIEWS.slice(0, 2) } }
-export const NoConnection: Story = { args: { end: 'offline', views: VIEWS.slice(0, 2) } }
-export const FailedAtTheEnd: Story = { args: { end: 'failed', views: VIEWS.slice(0, 2) } }
+export const Older: Story = { args: { end: endAt('older'), views: VIEWS.slice(0, 2) } }
+export const Reading: Story = { args: { end: endAt('reading'), views: VIEWS.slice(0, 2) } }
+export const NoConnection: Story = { args: { end: endAt('offline'), views: VIEWS.slice(0, 2) } }
+export const FailedAtTheEnd: Story = { args: { end: endAt('failed'), views: VIEWS.slice(0, 2) } }

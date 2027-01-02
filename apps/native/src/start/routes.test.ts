@@ -3,7 +3,8 @@ import { join } from 'node:path'
 import { expect, test, vi } from 'vitest'
 import { SIGNED_IN_ROUTES } from './routes'
 
-vi.mock('expo-router', () => ({ router: { push: vi.fn() } }))
+const dismissTo = vi.hoisted(() => vi.fn())
+vi.mock('expo-router', () => ({ router: { dismissTo, push: vi.fn() } }))
 
 const { redirectSystemPath } = await import('../app/+native-intent')
 
@@ -39,6 +40,19 @@ test('a link to the sign-in pages or to no page starts the app as any launch doe
   }
   for (const path of ['/areas/1', '/signed-outing', 'rocks.grnyte.dev:///map-filter'])
     expect(redirectSystemPath({ initial: false, path })).toBe(path)
+})
+
+test('opens the inbox on the feed, where the web has it on its own', () => {
+  const paths = ['/notifications', 'rocks.grnyte.app://notifications', 'rocks.grnyte.app:///notifications/?a=1']
+  for (const path of paths)
+    expect(redirectSystemPath({ initial: true, path })).toMatch(/^\/feed\/notifications(\?a=1)?$/)
+  expect(dismissTo).not.toHaveBeenCalled()
+  for (const path of paths) {
+    dismissTo.mockClear()
+    expect(redirectSystemPath({ initial: false, path })).toBeNull()
+    expect(dismissTo).toHaveBeenCalledExactlyOnceWith('/feed/notifications', { withAnchor: true })
+  }
+  expect(redirectSystemPath({ initial: true, path: '/notifications/settings' })).toBe('/notifications/settings')
 })
 
 test.each([true, false])('opens a link to a later page of a form at its first one (cold: %s)', (initial) => {

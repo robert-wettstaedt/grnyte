@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react'
 import { Animated, Pressable, StyleSheet, Text, View, type PressableProps, type ViewStyle } from 'react-native'
+import Reanimated from 'react-native-reanimated'
+import { withUnread } from '../inbox/way/count'
 import { useTheme } from '../theme/useTheme'
+import { useLayoutMotion } from '../ui/motion/useLayoutMotion'
 import { useSpring } from '../ui/motion/useSpring'
 import { useRipple } from '../ui/useRipple'
 
@@ -12,17 +15,20 @@ type Props = Omit<PressableProps, 'android_ripple' | 'children' | 'onPressIn' | 
   isFocused?: boolean
   label: string
   shape: 'pill' | 'rail'
+  /** How many things wait behind this tab: a dot on its icon until it is open. */
+  unread?: number
 }
 
 /** The width the indicator grows from, as Material's own does. */
 const NARROW = 0.4
 
 /** One tab of the Android bar. Pill: the indicator holds icon and label. Rail: it holds the icon, the label sits below. */
-export function TabItem({ icon, isFocused = false, label, shape, ...pressable }: Props) {
+export function TabItem({ icon, isFocused = false, label, shape, unread = 0, ...pressable }: Props) {
   const theme = useTheme()
   const open = useSpring(isFocused ? 1 : 0)
   const { onLayout, press, ripple } = useRipple(`${theme.onSelected.slice(0, 7)}1a`)
   const look = LOOKS[shape]
+  const { fadeIn, fadeOut } = useLayoutMotion()
 
   // The bar has a fixed height, so its labels grow only a little with the system text.
   const text = ({ color, filled }: Look) => (
@@ -58,7 +64,7 @@ export function TabItem({ icon, isFocused = false, label, shape, ...pressable }:
     <Pressable
       {...pressable}
       {...press}
-      accessibilityLabel={label}
+      accessibilityLabel={isFocused ? label : withUnread(label, unread)}
       accessibilityRole="tab"
       accessibilityState={{ selected: isFocused }}
       style={look.item}
@@ -69,7 +75,16 @@ export function TabItem({ icon, isFocused = false, label, shape, ...pressable }:
         <View {...ripple} style={StyleSheet.absoluteFill} />
         {both((face) => (
           <>
-            {icon(face)}
+            <View>
+              {icon(face)}
+              {!face.filled && unread > 0 && (
+                <Reanimated.View
+                  entering={fadeIn}
+                  exiting={fadeOut}
+                  style={[styles.dot, { backgroundColor: theme.error }]}
+                />
+              )}
+            </View>
             {shape === 'pill' && text(face)}
           </>
         ))}
@@ -80,6 +95,8 @@ export function TabItem({ icon, isFocused = false, label, shape, ...pressable }:
 }
 
 const styles = StyleSheet.create({
+  // Material's small badge.
+  dot: { borderRadius: 3, height: 6, position: 'absolute', right: 0, top: 0, width: 6 },
   face: { alignItems: 'center', gap: 2, justifyContent: 'center' },
   pillCorners: { borderRadius: 24 },
   pillIndicator: {

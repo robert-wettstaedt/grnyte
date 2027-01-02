@@ -1,4 +1,5 @@
 import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
+import { thingTarget, type Target } from '../../pages/target'
 import type { EntryRow, FeedEntity } from '../rows/entity'
 
 type View = Pick<EventCardView<FeedEntity>, 'headline' | 'rows'>
@@ -19,14 +20,10 @@ export const isPlaces = (view: Pick<EventCardView<FeedEntity>, 'accolade'> & Vie
 const isPlace = ({ entity, ref }: EntryRow) =>
   (ref.type === 'area' || ref.type === 'block' || ref.type === 'route') && entity?.places != null
 
-/** A place on the map, a page, or one that is not built yet. */
-export type Target = { gap: 'user-page' } | { page: string } | { place: string }
-
 export function leadsTo(row: EntryRow): Target | undefined {
   const { ref, state } = row
   if (ref.type === 'user') return state === 'entity' ? { gap: 'user-page' } : undefined
-  if (!isPlace(row)) return undefined
-  return ref.type === 'route' ? { page: `/routes/${ref.id}` } : { place: `${ref.type}-${ref.id}` }
+  return isPlace(row) ? thingTarget(ref) : undefined
 }
 
 /** Where an entry about one thing leads. */

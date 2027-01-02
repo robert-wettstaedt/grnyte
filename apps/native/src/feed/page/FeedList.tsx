@@ -1,6 +1,5 @@
-import type { EventCardView } from '@grnyte/shared/entities/feed/event/card/card'
 import { calendarDay } from '@grnyte/shared/i18n/relativeTime'
-import { useState, type ComponentProps, type ReactNode } from 'react'
+import { useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -13,27 +12,43 @@ import { ContentNotice } from '../../ui/notice/ContentNotice'
 import type { ContentNoticeProps } from '../../ui/notice/props'
 import { useNoticeRoom } from '../../ui/notice/useNoticeRoom'
 import { EntryCard } from '../card/EntryCard'
-import type { FeedEntity } from '../rows/entity'
 import { DayHeading } from './DayHeading'
 import { FeedEnd } from './FeedEnd'
-import { listItems } from './items'
+import { listItems, type Dated } from './items'
 import type { useTop } from './useTop'
 
-interface Props extends ComponentProps<typeof FeedEnd> {
+interface Props<View extends Dated> {
   /** The room the content leaves free at its end, for the bar. */
   bottom?: number
-  list: ReturnType<typeof useTop>['list']
+  /** What stands below the last entry. */
+  end?: ComponentProps<typeof FeedEnd>
+  /** Above the entries, or above what stands in their place. */
+  header?: ReactElement
+  /** Whether entries that come in above leave what one looks at in place. */
+  keepsPlace?: boolean
+  list?: ReturnType<typeof useTop>['list']
   loading?: boolean
   /** Why there are no entries, in their place. */
   notice?: ContentNoticeProps
   now: number
-  renderEntry: (view: EventCardView<FeedEntity>) => ReactNode
-  views: readonly EventCardView<FeedEntity>[]
+  renderEntry: (view: View) => ReactNode
+  views: readonly View[]
 }
 
-/** The entries of the feed under a heading for each day, or why there are none. */
+/** The entries of the feed or the inbox under a heading for each day, or why there are none. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function FeedList({ bottom = 0, list, loading = false, notice, now, renderEntry, views, ...end }: Props) {
+export function FeedList<View extends Dated>({
+  bottom = 0,
+  end,
+  header,
+  keepsPlace = false,
+  list,
+  loading = false,
+  notice,
+  now,
+  renderEntry,
+  views,
+}: Props<View>) {
   const { page } = useCardColors()
   const room = useNoticeRoom()
   // Inside the list: around it, iOS would end the blur of the header at these edges too.
@@ -54,7 +69,8 @@ export function FeedList({ bottom = 0, list, loading = false, notice, now, rende
           ]}
           contentInsetAdjustmentBehavior="automatic"
           data={loading || notice ? [] : listItems(views)}
-          itemLayoutAnimation={spring}
+          // Android would let every entry jump and spring back to its place.
+          itemLayoutAnimation={keepsPlace ? undefined : spring}
           // A list of its own while it loads: the first entries then take the placeholders' place at once.
           key={String(loading)}
           keyExtractor={(item) => item.key}
@@ -74,7 +90,9 @@ export function FeedList({ bottom = 0, list, loading = false, notice, now, rende
               notice && <ContentNotice {...notice} />
             )
           }
-          ListFooterComponent={<FeedEnd {...end} />}
+          ListFooterComponent={end && <FeedEnd {...end} />}
+          ListHeaderComponent={header}
+          maintainVisibleContentPosition={keepsPlace ? KEPT : undefined}
           // Android would cut off entries below a new, shorter end at once, before they have moved up.
           removeClippedSubviews={false}
           renderItem={({ item }) => {
@@ -90,6 +108,8 @@ export function FeedList({ bottom = 0, list, loading = false, notice, now, rende
     </LoadingScreen>
   )
 }
+
+const KEPT = { minIndexForVisible: 0 }
 
 const styles = StyleSheet.create({
   // With the room of a row as high as the head of an entry.

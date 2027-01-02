@@ -21,9 +21,11 @@ describe.each(['dark', 'light'] as const)('the iOS roles in %s', (scheme) => {
     expect(contrast(roles.onTintWash, mixed(roles.surface, roles.tint, TINT_WASH))).toBeGreaterThanOrEqual(4.5)
   })
 
-  it('keeps the dot of an unread card visible on its tinted ground', () => {
-    const card = scheme === 'dark' ? roles.surface : roles.background
-    expect(contrast(roles.tint, mixed(card, roles.tint, 0.1))).toBeGreaterThanOrEqual(3)
+  it('sets an unread card off from the page, and its dot from the card', () => {
+    const [card, page] = scheme === 'dark' ? [roles.surface, roles.background] : [roles.background, roles.surface]
+    const unread = mixed(card, roles.tint, TINT_WASH)
+    expect(contrast(unread, page)).toBeGreaterThanOrEqual(1.1)
+    expect(contrast(roles.tint, unread)).toBeGreaterThanOrEqual(3)
   })
 })
 

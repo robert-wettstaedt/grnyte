@@ -159,17 +159,20 @@ export function createPush(deps: PushDeps) {
     await forget(token)
   }
 
+  const dismiss = () => {
+    show({ dismissed: true })
+    return storage.setItem(DISMISSED, '1').catch(() => undefined)
+  }
+
   return {
     /** Hides the soft ask on this phone for good. */
-    dismiss: () => {
-      show({ dismissed: true })
-      return storage.setItem(DISMISSED, '1').catch(() => undefined)
-    },
+    dismiss,
 
     /** Asks the system and registers. Only ever from a press on the app's own ask. */
     enable: async () => {
       // Not in turn: the prompt must not wait for a request that is on its way.
-      await deps.request().catch(() => undefined)
+      // Any answer retires the ask: the permission alone cannot tell, Android would often ask again.
+      await deps.request().then(dismiss, () => undefined)
       return inTurn(() => register())
     },
 

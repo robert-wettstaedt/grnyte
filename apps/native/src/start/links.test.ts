@@ -69,6 +69,7 @@ test.each(['android', 'ios'] as const)('a page opened by a link has a page behin
     '*(tabs)(explore(*index) *profile(index *list/completed-projects))',
   ])
   expect(start('/feed/1', platform)).toEqual(['*(tabs)(explore(*index) *feed(index *[id]))'])
+  expect(start('/feed/notifications', platform)).toEqual(['*(tabs)(explore(*index) *feed(index *notifications))'])
   expect(start('/feed/routes/7', platform)).toEqual(['*(tabs)(explore(*index) *feed(index *routes/[id]/index))'])
   expect(start('/explore/place', platform)).toEqual(['*(tabs)(*explore(index *place))'])
 })

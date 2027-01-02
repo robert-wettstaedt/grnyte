@@ -6,5 +6,10 @@ import { pillScreen } from '../../../ui/pill/screen/pillScreen'
 export const unstable_settings = { anchor: 'index' }
 
 export default function TabStack() {
-  return <Stack screenLayout={pillScreen} screenOptions={backBar} />
+  return (
+    <Stack screenLayout={pillScreen} screenOptions={backBar}>
+      {/* A link to it takes the place of the page in front. */}
+      <Stack.Screen name="notifications" unstable_requiredScreensBelow={['index']} />
+    </Stack>
+  )
 }

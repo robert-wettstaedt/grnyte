@@ -24,4 +24,8 @@ export const GAPS = [
   // Moderation (#1318)
   'report',
   'audit-log',
+  'moderation',
+  'notice',
+  // Comments (#2000)
+  'event-page',
 ] as const

@@ -30,6 +30,8 @@ type Story = StoryObj<typeof meta>
 
 export const Pill: Story = {}
 export const PillSelected: Story = { args: { isFocused: true } }
+export const PillUnread: Story = { args: { unread: 3 } }
 export const PillLongLabel: Story = { args: { label: 'Entdecken und mehr' } }
 export const Rail: Story = { args: { shape: 'rail' } }
+export const RailUnread: Story = { args: { shape: 'rail', unread: 3 } }
 export const RailSelected: Story = { args: { isFocused: true, shape: 'rail' } }

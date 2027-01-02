@@ -42,7 +42,8 @@ By concern, no barrels. What a module does stands in its own comments; this is w
   the guidebook or logbook each, with its reads, rows, pages and `form/`. `profile/Avatar` is every
   climber's letter on a disc; `null` is someone who can no longer be named.
 - `src/inbox/`: the notification inbox. `row/InboxRow` draws one notification from an `InboxRowView`, on the feed's
-  card and head (`feed/entry/sentence/EntryHead`).
+  card and head (`feed/entry/sentence/EntryHead`). `page/` is the feed's list with them, and `page/leads.ts` says where
+  each one leads: a page the app gets takes the place of its gap there. `way/` is the bell on the feed.
 - `src/merge/`: the form that folds an area, a block or a route into the one that stays, one for all three.
 - `src/actions/`: the action row and more menu of every place and route screen, and who sees what in them.
 - `src/topo/`, `src/media/`: topos, whose `RowTopo` stands for a block or a route in its row; photos and videos.

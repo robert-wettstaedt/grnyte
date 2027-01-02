@@ -2139,6 +2139,7 @@
   "push_signupTitle": "{username} hat sich registriert",
   "push_testBody": "Push funktioniert auf diesem Gerät.",
   "push_testTitle": "Testbenachrichtigung",
+  "push_turnOn": "Aktivieren",
   "push_unavailable": "Hintergrund-Benachrichtigungen sind auf diesem Handy nicht verfügbar. Neue Benachrichtigungen erscheinen, wenn du die App öffnest.",
   "push_unsupported": "Dieser Browser kann keine Benachrichtigungen empfangen.",
   "queryState_empty": "Hier gibt es noch nichts.",
