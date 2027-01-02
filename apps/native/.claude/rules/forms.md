@@ -58,7 +58,11 @@ An exception needs their approval first.
   fields.
 - An edit form has `values` only once its `state` is `ready`. Before that there are none: never stand in an empty one,
   which reads as a row that is empty. Its later pages draw nothing without them.
-- It saves through `useQueuedSave` and `saveQueued`.
+- It saves through `useQueuedSave` and `saveQueued`. Only a write that the PWA sends online only too takes
+  `useServerSave` (`server/`) with `useSignedIn().write`: it waits for the server, answers "no connection" at once and
+  keeps nothing on the device. `save` passes on what `write` answered; `onSaved` gets the server's data and closes the
+  form. A key in the args, such as a `uuid`, is made once per form, never per press: a press after no answer is then
+  the same write and applies once.
 - Fields come from `fields/`. `ChoiceField` is for two or three short options side by side, `MenuField` for every
   other choice. Rows that are chosen beside others take `selectable` (`tags/`), in the map's filter too. Related
   fields that share a card until one of them has a conflict go into `FieldCards`.

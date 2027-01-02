@@ -10,7 +10,10 @@ import {
   type Schema,
   type SyncOptions,
 } from '@powersync/common'
-import { createSend } from './send'
+import { isOffline } from './read/offline'
+import { caughtUp } from './write/caughtUp'
+import { createDirect, type Write } from './write/direct'
+import { createSend } from './write/send'
 
 /** Median first sync on 2026-12-22, HTTP against WebSocket: 5.4 s against 10.0 s on Android, 2.5 s against 6.8 s on iOS. */
 export const TRANSPORT = SyncStreamConnectionMethod.HTTP
@@ -32,6 +35,8 @@ export interface StartDeps {
   /** Tells `listener` when the app comes to the foreground (`true`) or leaves it. Answers how to stop. */
   appState: (listener: (active: boolean) => void) => () => void
   auth: SessionAuth<StoredSession> & { onAuthStateChange(listener: (event: string) => void): unknown }
+  /** How long a saved direct write waits for the sync. */
+  catchUpMs?: number
   checkMs?: number
   /** Deletes every cached image. */
   clearImages: () => Promise<void>
@@ -51,6 +56,8 @@ export interface StartDeps {
   fetch: typeof globalThis.fetch
   /** A renewal of the session that failed on the old network must not hold up the next. */
   forgetFailedRenewal: () => Promise<void>
+  /** The app's language now, sent with every write. */
+  language: () => string
   leaveMs?: number
   /** The account's database is about to close: the signed-in screens must go. */
   leaving: () => void
@@ -87,6 +94,7 @@ export function createStart(deps: StartDeps) {
         stop: () => void
         /** The upload in flight, settled once it has told what it left. */
         uploading?: Promise<void>
+        write: Write
       }
   let transport = deps.transport ?? TRANSPORT
   let wiping: Promise<void> | undefined
@@ -201,18 +209,29 @@ export function createStart(deps: StartDeps) {
     if (open?.account === account) return open.db
     cleared = false
     const db = deps.database.open(account, deviceSchema)
+    const send = createSend({
+      account,
+      apiOrigin: deps.apiOrigin,
+      check: (refused) => checkSession(deps.auth, { refused, userId: account }),
+      fetch: deps.fetch,
+      language: deps.language,
+      readSession: session,
+      version: deps.version,
+    })
     const upload = createUploader({
       entries: nativeQueueable,
       outdated: deps.outdated,
       refused: (...told) => deps.refused(db, ...told),
-      send: createSend({
-        account,
-        apiOrigin: deps.apiOrigin,
-        check: (refused) => checkSession(deps.auth, { refused, userId: account }),
-        fetch: deps.fetch,
-        readSession: session,
-        version: deps.version,
-      }),
+      send,
+    })
+    const write = createDirect({
+      caughtUp: () => caughtUp(db, deps.catchUpMs),
+      dropped: () => stream,
+      now: deps.now,
+      offline: () => isOffline(db.currentStatus),
+      outdated: deps.outdated,
+      send,
+      uuid: () => crypto.randomUUID(),
     })
     // Read marks are not worth a reminder either.
     const queued = () => queuedChanges(db, READ_STATE)
@@ -293,6 +312,7 @@ export function createStart(deps: StartDeps) {
       openedAt: Math.floor(deps.now() / 1000) * 1000,
       reconnect,
       stop: stopListening,
+      write,
     }
     upload.resume()
     void connect()
@@ -367,5 +387,8 @@ export function createStart(deps: StartDeps) {
     },
 
     wipe,
+
+    /** The open account's own direct write: called after its account closed, it sends nothing. */
+    write: () => open?.write,
   }
 }

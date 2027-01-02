@@ -32,6 +32,8 @@ let calls: string[]
 /** The last sign-out request's address: it says which devices the service signs out. */
 let logoutUrl = ''
 let replies: { logout: Reply; mutate: Reply; renew: Reply }
+/** What each write was sent with. */
+let mutations: RequestInit[]
 let held: Map<string, string>
 let now: number
 let appState: (active: boolean) => void
@@ -91,7 +93,10 @@ const fetch = ((input: string, init?: RequestInit) => {
     logoutUrl = url
     return reply('logout', init)
   }
-  if (url === `${API}/api/sync/mutate`) return reply('mutate', init)
+  if (url === `${API}/api/sync/mutate`) {
+    mutations.push(init ?? {})
+    return reply('mutate', init)
+  }
   return Promise.reject(new Error(`unexpected ${url}`))
 }) as typeof globalThis.fetch
 
@@ -132,6 +137,7 @@ const create = (storage: KeyValueStore = memory()) => {
       return () => {}
     },
     auth,
+    catchUpMs: 300,
     checkMs: 300,
     clearImages,
     confirmMs: WAIT,
@@ -152,6 +158,7 @@ const create = (storage: KeyValueStore = memory()) => {
     endpoint: `http://127.0.0.1:${(sync.address() as AddressInfo).port}`,
     fetch: answered,
     forgetFailedRenewal,
+    language: () => 'en',
     leaveMs: 500,
     leaving: () => {
       if (!signal.aborted) leave()
@@ -178,6 +185,7 @@ beforeEach(async () => {
   dir = mkdtempSync(join(tmpdir(), 'grnyte-native-'))
   streams = []
   calls = []
+  mutations = []
   aborted = []
   leave = () => {}
   replies = { logout: { status: 204 }, mutate: { body: { data: null }, status: 200 }, renew: 'network' }
@@ -277,6 +285,68 @@ describe('start', () => {
     await expect.poll(() => queuedWrites(app.database()!)).toBe(0)
     await new Promise((resolve) => setTimeout(resolve, 200))
     expect(count('mutate')).toBe(1)
+  })
+})
+
+describe('write', () => {
+  it('sends a write that no queue knows as the open account, and answers the server’s data', async () => {
+    store('a', 'token-a')
+    replies.mutate = { body: { data: { id: 7 } }, status: 200 }
+    create()
+    app.start('a')
+
+    expect(await app.write()!('areas.deleteParking', { id: 7 })).toEqual({ data: { id: 7 }, status: 'saved' })
+
+    const [{ body, headers }] = mutations
+    expect(JSON.parse(String(body))).toMatchObject({ args: { id: 7 }, name: 'areas.deleteParking' })
+    expect(headers).toMatchObject({
+      'accept-language': 'en',
+      authorization: 'Bearer token-a',
+      'x-app-version': '1.0.0',
+    })
+    expect(await queuedWrites(app.database()!)).toBe(0)
+  })
+
+  it('answers a refusal', async () => {
+    store('a')
+    replies.mutate = { body: { field: null, message: 'areas_notFound' }, status: 404 }
+    create()
+    app.start('a')
+
+    expect(await app.write()!('areas.deleteParking', { id: 7 })).toEqual({
+      message: 'areas_notFound',
+      status: 'refused',
+    })
+  })
+
+  it('answers offline and sends nothing once a connection attempt has failed', async () => {
+    store('a')
+    down = true
+    create()
+    app.start('a')
+    await expect.poll(() => app.database()!.currentStatus.dataFlowStatus.downloadError).toBeDefined()
+
+    expect(await app.write()!('areas.deleteParking', { id: 7 })).toEqual({ status: 'offline' })
+    expect(count('mutate')).toBe(0)
+  })
+
+  it('sends nothing for the account before once another one is open', async () => {
+    store('a', 'token-a')
+    create()
+    app.start('a')
+    const write = app.write()!
+    await app.stop()
+    store('b', 'token-b')
+    app.start('b')
+
+    expect((await write('areas.deleteParking', { id: 7 })).status).not.toBe('saved')
+    expect(count('mutate')).toBe(0)
+  })
+
+  it('has no write with no account open', () => {
+    create()
+
+    expect(app.write()).toBeUndefined()
   })
 })
 
