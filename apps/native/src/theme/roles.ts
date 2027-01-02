@@ -1,4 +1,4 @@
-import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
+import { ASCENT_STATUS_COLORS, BRAND_COLORS } from '@grnyte/shared/theme/colors'
 
 /** Every colour a screen draws in JavaScript, as hex: React Native parses no `oklch()`. */
 export type Roles = {
@@ -19,6 +19,12 @@ export type Roles = {
   text: string
   tint: string
 }
+
+/** The kinds of point of a topo line, on a photo in both appearances. As in the PWA. */
+export const POINT_COLORS = { middle: '#fafafa', start: BRAND_COLORS.light.tint, top: ASCENT_STATUS_COLORS.redpoint }
+
+/** A notice that asks for attention, in both appearances. */
+export const NOTICE = { ground: '#f5bf45', ink: '#452b00' }
 
 /** How strong `tint` lies over the ground of a part that stands out. */
 export const TINT_WASH = 0.15

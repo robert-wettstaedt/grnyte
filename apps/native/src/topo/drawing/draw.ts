@@ -1,5 +1,6 @@
 import { getGradeBand, getGradeColor, GRADE_TEXT_COLORS, UNGRADED_TEXT_COLOR } from '@grnyte/shared/theme/colors'
 import { buildLine, topMarkerD, type TopoPoint } from '@grnyte/shared/topo/path'
+import type { Size } from '../../media/viewer/page/zoom'
 
 /** Everything of a topo's lines, in the photo's own coordinates. */
 export interface Drawing {
@@ -47,11 +48,6 @@ export interface LineInput {
   number?: number
   points: TopoPoint[]
   topType: 'top' | 'topout'
-}
-
-export interface Size {
-  height: number
-  width: number
 }
 
 /** For a photo that just fits `box`. */
@@ -107,6 +103,9 @@ export function spaceOf(stored: Partial<Size>, aspect: number | undefined): Size
   if (stored.width && stored.height) return { height: stored.height, width: stored.width }
   return aspect ? { height: 1000, width: 1000 * aspect } : undefined
 }
+
+/** How much finer the lines are drawn once the photo is enlarged. More costs memory: the drawing is a picture. */
+export const DETAIL = 2
 
 /**
  * What the stage shows of a topo: nothing drawn until the photo's shape is known, stored or as `loaded`. Above a sheet

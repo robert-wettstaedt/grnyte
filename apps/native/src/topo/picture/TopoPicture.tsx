@@ -4,13 +4,14 @@ import { Icon } from '../../icons/Icon'
 import { useReducedMotion } from '../../loading/reducedMotion'
 import { useMedia } from '../../media/access'
 import { MediaImage } from '../../media/image/MediaImage'
+import type { Size } from '../../media/viewer/page/zoom'
 import { m } from '../../paraglide/messages'
 import { PressableButton } from '../../ui/press/PressableButton'
 import { ON_PHOTO } from '../../ui/press/usePressEffect'
-import { drawingOf, spaceOf, type LineInput, type Size } from '../drawing/draw'
+import { drawingOf, spaceOf, type LineInput } from '../drawing/draw'
 import { TopoDrawing } from '../drawing/TopoDrawing'
 import { PhotoGround } from './PhotoGround'
-import { usePhotoLoad } from './usePhotoLoad'
+import { missingWords, usePhotoLoad } from './usePhotoLoad'
 
 type Props = {
   lines: LineInput[]
@@ -88,8 +89,6 @@ export function TopoPicture({ lines, marked, onOpen, topo }: Props) {
     </PressableButton>
   )
 }
-
-const missingWords = (online: boolean) => (online ? m.topos_photoMissing() : m.topos_photoOffline())
 
 const styles = StyleSheet.create({
   // On a photo, whatever the appearance.

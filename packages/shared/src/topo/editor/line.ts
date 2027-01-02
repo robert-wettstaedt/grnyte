@@ -30,7 +30,7 @@ export interface SavedLine {
   topType: TopType
 }
 
-const MAX_STARTS = 2
+export const MAX_STARTS = 2
 
 /** Lives as long as the editor is open, never stored. */
 export const newPointId = (): string => String(Math.random())

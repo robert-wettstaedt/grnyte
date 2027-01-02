@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useMedia } from '../../media/access'
+import { m } from '../../paraglide/messages'
 
 interface Load {
   arrived: boolean
@@ -34,3 +35,6 @@ export function usePhotoLoad(path: string, pixels: 256 | 1024) {
     source: photo(path, pixels),
   }
 }
+
+/** Why there is no photo. */
+export const missingWords = (online: boolean) => (online ? m.topos_photoMissing() : m.topos_photoOffline())

@@ -1,7 +1,4 @@
-export interface Point {
-  x: number
-  y: number
-}
+import type { Point } from '../../media/viewer/page/zoom'
 
 const numbers = (text: string) => text.match(/-?\d+(\.\d+)?(e-?\d+)?/g)?.map(Number) ?? []
 
@@ -36,3 +33,13 @@ export const lengthOf = (d: string) =>
     (sum, { x, y }, index, points) => sum + (index ? Math.hypot(x - points[index - 1].x, y - points[index - 1].y) : 0),
     0,
   )
+
+/** How far `point` is from the line between `a` and `b`. Gestures ask it on the UI thread. */
+export const toSegment = (point: Point, a: Point, b: Point) => {
+  'worklet'
+  const dx = b.x - a.x
+  const dy = b.y - a.y
+  const length = dx * dx + dy * dy
+  const t = length === 0 ? 0 : Math.max(0, Math.min(1, ((point.x - a.x) * dx + (point.y - a.y) * dy) / length))
+  return Math.hypot(point.x - a.x - t * dx, point.y - a.y - t * dy)
+}

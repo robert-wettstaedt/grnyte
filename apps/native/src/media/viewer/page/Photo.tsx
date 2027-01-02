@@ -19,14 +19,18 @@ const MOST_PIXELS = Platform.select({
 export function Photo({
   aspect,
   box,
+  fade = 300,
   onAspect,
   onTried,
   original,
   path,
   pixels,
+  plain = false,
 }: {
   aspect: number | undefined
   box: Size
+  /** How long the 1024 takes to fade in, in ms. */
+  fade?: number
   onAspect: (aspect: number) => void
   onTried: (size: 'large' | 'small', missed: boolean) => void
   /** Asked for: while it is zoomed in. Without a stored size it stays at the 1024. */
@@ -34,6 +38,8 @@ export function Photo({
   path: string
   /** Of the original. */
   pixels: number | undefined
+  /** Neither spinner nor icon: what is around it says that it loads or is missing. */
+  plain?: boolean
 }) {
   const { online, photo } = useMedia()
   const [loading, setLoading] = useState(true)
@@ -44,7 +50,7 @@ export function Photo({
     <>
       <MediaImage
         fit="contain"
-        missing={<CenterIcon name={online ? 'image-off' : 'cloud-off'} />}
+        missing={plain ? undefined : <CenterIcon name={online ? 'image-off' : 'cloud-off'} />}
         onFailed={() => onTried('small', true)}
         onLoaded={() => onTried('small', false)}
         source={photo(path, 256)}
@@ -63,7 +69,7 @@ export function Photo({
         }}
         source={photo(path, 1024)}
         style={StyleSheet.absoluteFill}
-        transition={300}
+        transition={fade}
       />
       {original && pixels != null && pixels <= MOST_PIXELS && (
         <MediaImage
@@ -81,7 +87,7 @@ export function Photo({
           }}
         />
       )}
-      {loading && (
+      {loading && !plain && (
         <ActivityIndicator
           accessibilityLabel={m.media_loading()}
           color="#fff"
