@@ -14,6 +14,7 @@ import { figureText } from '../../../profile/header/figureText'
 import { ProfileHeader } from '../../../profile/header/ProfileHeader'
 import { useNumbers } from '../../../profile/numbers/useNumbers'
 import { useProjectSections } from '../../../profile/projects/useProjectSections'
+import { useFirstAscentSection } from '../../../profile/routes/firstAscents/useFirstAscentSection'
 import { SettingsButton } from '../../../settings/SettingsButton'
 import { useGradeOf } from '../../../settings/useGradeOf'
 import { useBarInset } from '../../../shell/barInset'
@@ -34,6 +35,12 @@ export default function Profile() {
   const sections = useProjectSections({
     days: logbook.days,
     onAll: (list) => router.push(`/profile/list/${list}-projects`),
+    onOpen: (id) => openPage(`/routes/${id}`),
+    whole: logbook.whole,
+  })
+  const firstAscents = useFirstAscentSection({
+    logbook: logbook.state,
+    onAll: () => router.push('/profile/list/first-ascents'),
     onOpen: (id) => openPage(`/routes/${id}`),
     whole: logbook.whole,
   })
@@ -68,8 +75,9 @@ export default function Profile() {
             ...rowOf(ascent, ascent.route.name),
             onRoute: () => openPage(`/routes/${ascent.route.id}`),
           })}
-          sections={sections}
-          state={logbook.state}
+          // A project section holds its routes for a moment after the last ascent is gone.
+          sections={[...(logbook.state === 'rows' ? sections : []), ...firstAscents.sections]}
+          state={firstAscents.pending ? 'loading' : logbook.state}
         />
       </SafeAreaProvider>
     </>

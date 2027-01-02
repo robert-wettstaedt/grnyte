@@ -46,3 +46,6 @@ export function routeRowsOf(ids: readonly number[], records: readonly RouteRecor
     }
   })
 }
+
+/** Where a route lies, as one line. Every route lies in a block: without one, it is on its way. */
+export const placeOf = (route: Pick<RouteRow, 'places'>) => route.places.join(', ') || null

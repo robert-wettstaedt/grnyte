@@ -2,11 +2,11 @@ import type { AscentType } from '../../ascents/types'
 import { routeLink } from '../../route/row/routeLink'
 import type { GradeOf } from '../../settings/useGradeOf'
 import type { CardLink } from '../../ui/kind/CardRow'
-import type { RouteRow } from './routes'
+import { placeOf, type RouteRow } from './routes'
 
 export interface CardOptions {
   /** The line below the name. Left out, where the route lies. */
-  detailOf?: (route: RouteRow) => string
+  detailOf?: (route: RouteRow) => null | string
   gradeOf: GradeOf
   onOpen: (id: number) => void
   /** How the climber did on each, by the route's id. */
@@ -15,8 +15,7 @@ export interface CardOptions {
 
 /** A route of a list on a climber's profile as a row of its card. */
 export function cardLink(route: RouteRow, { detailOf, gradeOf, onOpen, types }: CardOptions): CardLink {
-  // Every route lies in a block: without one, it is on its way.
-  const detail = detailOf ? detailOf(route) : route.places.join(', ') || null
+  const detail = (detailOf ?? placeOf)(route)
   return routeLink(
     { ...route, rating: route.rating ?? 0, topo: route.topo ?? undefined },
     {

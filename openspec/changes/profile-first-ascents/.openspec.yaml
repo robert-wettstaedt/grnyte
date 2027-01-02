@@ -1,0 +1,14 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1851
+x-paths:
+  - apps/native/src/route/section/SectionNote.tsx
+  - apps/native/src/profile/**
+  - apps/native/src/ascents/list/**
+  - apps/native/src/ascents/logbook/page/**
+  - apps/native/src/app/(tabs)/profile/index.tsx
+  - apps/native/src/app/(tabs)/profile/list/first-ascents.tsx
+  - apps/native/src/ui/README.md
+  - apps/native/.claude/rules/guidebook.md
+  - packages/shared/messages/**
+  - .agents/skills/ux-research/findings/**

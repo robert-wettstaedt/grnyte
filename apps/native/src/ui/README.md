@@ -29,7 +29,7 @@ Pairs to copy: `confirm/ConfirmDialog.tsx`, `toast/surface.tsx` and `toast/useBo
   content a page does not have: an empty list, a filter or search without a match, an entry that is gone, a read that
   failed. One sentence that helps, and a button only where there is a way on. Leave the title out where the header says it.
   It stands in the middle of the room the page gives it, so the scroll content is at least as high as what shows of it:
-  `useNoticeRoom()` gives it. In a sheet it stands at the top, in a `View` of its own height.
+  `useNoticeRoom()` gives it. With parts of the page below it, as on the profile, it stands at the top at its own height. In a sheet it stands at the top, in a `View` of its own height.
   `<SearchNotice query>` is the one for a search without a match. Either is read out by
   itself only with `announce`, which a page sets while it is in front.
 - **Sheet**: `<Sheet title open onClose>` from `sheet/Sheet.tsx` is the system's bottom sheet over a part of a page that keeps its `open`

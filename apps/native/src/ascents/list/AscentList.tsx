@@ -1,4 +1,4 @@
-import type { ReactElement, ReactNode } from 'react'
+import { useState, type ReactElement, type ReactNode } from 'react'
 import { Platform, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -26,7 +26,7 @@ export interface FooterPart {
 interface Props<A extends Ascent> {
   /** The room the content leaves free at its end, for the bar. */
   bottom?: number
-  /** Below the rows, each moving with them by itself. Another `key` is another part, which fades in at its place. */
+  /** Below the rows or what stands in for them, each moving with them by itself. Another `key` is another part, which fades in at its place. */
   footer?: readonly FooterPart[]
   /** Above the rows and scrolling with them. */
   header?: ReactElement
@@ -60,6 +60,9 @@ export function AscentList<A extends Ascent>({
 }: Props<A>) {
   const { group, heading, page } = useGroupColors()
   const room = useNoticeRoom()
+  const [measured, setMeasured] = useState(false)
+  // The next notice starts without a height again.
+  if (!notice && measured) setMeasured(false)
   // Inside the list: around it, iOS would end the blur of the header at the side edges too.
   const bars = useSafeAreaInsets()
   const { closeUp, fadeIn, fadeOut, spring } = useLayoutMotion()
@@ -81,7 +84,8 @@ export function AscentList<A extends Ascent>({
               paddingLeft: bars.left,
               paddingRight: bars.right,
             },
-            notice && room,
+            // With parts below it, the notice takes only its own room.
+            notice && !footer?.length && room,
           ]}
           contentInsetAdjustmentBehavior="automatic"
           data={items}
@@ -100,16 +104,26 @@ export function AscentList<A extends Ascent>({
                 </View>
               </>
             ) : (
-              notice && <ContentNotice {...notice} />
+              notice && (
+                // A hosted notice has no height at first: parts below it wait, or they would start on top of it.
+                <View onLayout={(event) => setMeasured(event.nativeEvent.layout.height > 0)} style={styles.notice}>
+                  <ContentNotice {...notice} />
+                </View>
+              )
             )
           }
           ListFooterComponent={
             // No cell, so `itemLayoutAnimation` leaves it out: it would jump over the rows that still move.
-            footer?.length && !loading && !notice ? (
+            footer?.length && !loading && (!notice || measured) ? (
               // No style or name: as a view of its own it would carry its parts along at once, before they slide.
               <View>
                 {footer.map(({ element, key, leaves }) => (
-                  <Animated.View entering={fadeIn} exiting={leaves ? fadeOut : undefined} key={key} layout={spring}>
+                  <Animated.View
+                    entering={fadeIn}
+                    exiting={leaves ? fadeOut : undefined}
+                    key={key}
+                    layout={notice ? undefined : spring}
+                  >
                     {element}
                   </Animated.View>
                 ))}
@@ -150,6 +164,7 @@ export function AscentList<A extends Ascent>({
 const styles = StyleSheet.create({
   heading: { paddingBottom: 8, paddingHorizontal: GROUP.margin + GROUP.padding, paddingTop: 24 },
   loading: { paddingHorizontal: GROUP.padding, paddingVertical: 4 },
+  notice: { flexGrow: 1 },
   page: { flex: 1 },
   row: { overflow: 'hidden' },
 })
