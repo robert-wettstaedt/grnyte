@@ -42,3 +42,6 @@ paths:
   card, which cuts them. `feed/rows/photos/sizes.ts` holds the sizes of an entry's photos, and a tile that fills its place
   is a `MediaTile` with `fill`.
 - Two changed texts are compared in the open sheet (`changeOf`), never for the list, since that takes time.
+- The view around a list that fills a page takes `collapsable={false}` if it sets only a background: collapsed, it stays as
+  an empty first child beside the list, and iOS no longer finds the list for the large title, the bar and the second tap
+  on a tab.

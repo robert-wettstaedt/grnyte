@@ -1,0 +1,8 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2102
+x-paths:
+  - apps/native/src/feed/page/FeedList.tsx
+  - apps/native/src/ascents/list/AscentList.tsx
+  - apps/native/src/profile/routes/list/RouteList.tsx
+  - apps/native/.claude/rules/guidebook.md

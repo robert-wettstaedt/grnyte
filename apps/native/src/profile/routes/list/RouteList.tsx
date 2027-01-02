@@ -51,7 +51,8 @@ export function RouteList({ bottom, control, links, loading = false }: Props) {
   return (
     // The rows of a page that goes go with it at once.
     <LayoutAnimationConfig skipExiting>
-      <View style={[styles.page, { backgroundColor: page }]}>
+      {/* Not collapsed: iOS finds the list for its bars only down the first child of each view. */}
+      <View collapsable={false} style={[styles.page, { backgroundColor: page }]}>
         <CellsContext value={{ arrived, cells }}>
           <FlashList
             CellRendererComponent={PlaceCell}
