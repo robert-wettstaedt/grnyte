@@ -32,8 +32,10 @@ export interface EditorState {
   /** The lines before a gesture, until it changes one: a tap must neither be an undo step nor clear redo. */
   readonly pending: undefined | { lines: EditLine[]; topoId: number }
   readonly pointType: PointType | undefined
-  /** The signature last saved: the synced lines lag behind a save, and would show it as unsaved until then. */
-  readonly saved: ReadonlyMap<number, string>
+  /** By topo, the lines of routes deleted since its first edit: a restored route gets its line back from here. */
+  readonly removed: ReadonlyMap<number, RemovedLine[]>
+  /** Topos whose capture is a save: the synced lines lag behind it, and would show it as unsaved until then. */
+  readonly saved: ReadonlySet<number>
   readonly selectedPointId: string | undefined
   readonly selectedRouteFk: number | undefined
   readonly snapTolerance: Reach
@@ -50,6 +52,13 @@ export interface EditorStore {
 export type PlacementIntent =
   { kind: 'place'; snapped: TopoPoint | undefined; x: number; y: number } | { kind: 'select'; point: TopoPoint }
 
+/** A deleted route's line as captured and as drawn, undefined where it had none. */
+interface RemovedLine {
+  drawing: EditLine | undefined
+  routeFk: number
+  was: EditLine | undefined
+}
+
 export const EMPTY: EditorState = {
   captured: new Map(),
   docs: new Map(),
@@ -57,7 +66,8 @@ export const EMPTY: EditorState = {
   past: new Map(),
   pending: undefined,
   pointType: undefined,
-  saved: new Map(),
+  removed: new Map(),
+  saved: new Set(),
   selectedPointId: undefined,
   selectedRouteFk: undefined,
   snapTolerance: { x: 0.022, y: 0.022 },
@@ -69,8 +79,20 @@ const having = <V>(map: ReadonlyMap<number, V>, key: number, value: V) => new Ma
 const without = <V>(map: ReadonlyMap<number, V>, key: number) =>
   map.has(key) ? new Map([...map].filter(([id]) => id !== key)) : map
 
-const mapped = <V>(map: ReadonlyMap<number, V>, change: (value: V) => V) =>
-  new Map([...map].map(([id, value]) => [id, change(value)]))
+const unmarked = (set: ReadonlySet<number>, key: number) =>
+  set.has(key) ? new Set([...set].filter((id) => id !== key)) : set
+
+const lineOf = (lines: EditLine[] | undefined, routeFk: number) => lines?.find((line) => line.routeFk === routeFk)
+
+const sameLine = (a: EditLine | undefined, b: EditLine | undefined) =>
+  signature(a == null ? [] : [a]) === signature(b == null ? [] : [b])
+
+/** Routes whose drawn line differs between two sets. */
+const changedRoutes = (from: EditLine[], to: EditLine[]): number[] => {
+  const before = lineSignatures(from)
+  const now = lineSignatures(to)
+  return [...new Set([...before.keys(), ...now.keys()])].filter((routeFk) => before.get(routeFk) !== now.get(routeFk))
+}
 
 /** Moves a point of a fresh copy, no further than the photo's edge. */
 const moveBy = (point: TopoPoint, dx: number, dy: number) => {
@@ -210,7 +232,7 @@ export class TopoEditor {
 
   /** Revert every topo (used when leaving the editor). */
   discardAll(): void {
-    const { captured, docs, future, past, saved } = EMPTY
+    const { captured, docs, future, past, removed, saved } = EMPTY
     this.#write({
       captured,
       docs,
@@ -218,6 +240,7 @@ export class TopoEditor {
       past,
       pending: undefined,
       pointType: undefined,
+      removed,
       saved,
       selectedPointId: undefined,
     })
@@ -258,13 +281,14 @@ export class TopoEditor {
 
   /** Drop a topo's local doc and history, e.g. after its lines are saved or the topo is deleted. */
   forget(topoId: number): void {
-    const { captured, docs, future, past, saved } = this.#state
+    const { captured, docs, future, past, removed, saved } = this.#state
     this.#write({
       captured: without(captured, topoId),
       docs: without(docs, topoId),
       future: without(future, topoId),
       past: without(past, topoId),
-      saved: without(saved, topoId),
+      removed: without(removed, topoId),
+      saved: unmarked(saved, topoId),
     })
   }
 
@@ -288,8 +312,9 @@ export class TopoEditor {
   isDirty(topoId: number): boolean {
     const doc = this.#state.docs.get(topoId)
     if (doc == null) return false
-    const baseline = this.#state.saved.get(topoId) ?? signature(this.#committedFor(topoId) ?? [])
-    return signature(doc) !== baseline
+    const { captured, saved } = this.#state
+    const baseline = saved.has(topoId) ? captured.get(topoId) : this.#committedFor(topoId)
+    return signature(doc) !== signature(baseline ?? [])
   }
 
   /** A route's line in this topo's doc, for a conflict's Mine | Theirs switch. */
@@ -310,7 +335,7 @@ export class TopoEditor {
     return this.#state.docs.get(topoId) ?? this.#committedFor(topoId) ?? []
   }
 
-  /** Stamp the just-saved signature as the dirty baseline (called after `saveTopoLines` resolves). */
+  /** Take the just-saved lines as the dirty baseline (called after `saveTopoLines` resolves). */
   markSaved(topoId: number): void {
     const lines = this.lines(topoId)
     const { captured, saved } = this.#state
@@ -321,7 +346,7 @@ export class TopoEditor {
         topoId,
         lines.map(({ path: _, ...line }) => line),
       ),
-      saved: having(saved, topoId, signature(lines)),
+      saved: new Set(saved).add(topoId),
     })
   }
 
@@ -365,22 +390,24 @@ export class TopoEditor {
     return { kind: 'place', snapped, x: at.x, y: at.y }
   }
 
-  /** After a refused save: the doc's touched routes laid on the device's lines, so the next save replaces nothing else. */
+  /** After a refused save: what the doc and each step changed, laid on the device's lines, so neither the next save
+   *  nor an undo touches anything else. */
   rebase(topoId: number): void {
     const committed = this.#committedFor(topoId)
     if (committed == null) return
-    const mine = this.lines(topoId)
-    const next = [...committed]
-    for (const routeFk of this.touchedFor(topoId)) {
-      replaceLine(
-        next,
-        routeFk,
-        mine.find((line) => line.routeFk === routeFk),
-      )
+    const { captured, saved } = this.#state
+    const was = captured.get(topoId) ?? []
+    const lay = (lines: EditLine[]): EditLine[] => {
+      const next = [...committed]
+      for (const routeFk of changedRoutes(was, lines)) replaceLine(next, routeFk, lineOf(lines, routeFk))
+      // A line added but not drawn yet counts as no change, and its route may be the one being drawn.
+      return [...next, ...lines.filter((line) => line.points.length === 0 && lineOf(next, line.routeFk) == null)]
     }
-    this.#pushUndo(topoId)
-    const { captured, docs } = this.#state
-    this.#write({ captured: having(captured, topoId, committed), docs: having(docs, topoId, next) })
+    this.#write({
+      ...this.#drawings(topoId, lay),
+      captured: having(captured, topoId, committed),
+      saved: unmarked(saved, topoId),
+    })
   }
 
   redo(): void {
@@ -396,16 +423,18 @@ export class TopoEditor {
   /** Takes a deleted route out of every topo's lines and steps, so neither a save nor an undo brings it back:
    *  its foreign key is gone. */
   removeRouteEverywhere(routeFk: number): void {
-    const strip = (lines: EditLine[]): EditLine[] => lines.filter((line) => line.routeFk !== routeFk)
-    const stripStack = (stack: EditLine[][]) => stack.map(strip)
-    const { docs, future, past, pending } = this.#state
+    const { captured, docs, pending } = this.#state
+    // Here as well as below: a gesture may run on a topo that has no doc yet.
     this.#write({
-      docs: mapped(docs, strip),
-      future: mapped(future, stripStack),
-      past: mapped(past, stripStack),
-      // The in-flight gesture's snapshot too, or a route deleted mid-gesture comes back on the next undo.
-      pending: pending && { ...pending, lines: strip(pending.lines) },
+      pending: pending && { ...pending, lines: pending.lines.filter((line) => line.routeFk !== routeFk) },
     })
+    for (const [topoId, lines] of docs) {
+      const line = { drawing: lineOf(lines, routeFk), routeFk, was: lineOf(captured.get(topoId), routeFk) }
+      const { removed } = this.#state
+      const others = (removed.get(topoId) ?? []).filter((other) => other.routeFk !== routeFk)
+      this.#write({ removed: having(removed, topoId, [...others, line]) })
+      this.#putRoute(topoId, routeFk, undefined, undefined)
+    }
     if (this.selectedRouteFk === routeFk) this.#write({ selectedRouteFk: undefined })
   }
 
@@ -418,6 +447,25 @@ export class TopoEditor {
         replaceLine(lines, routeFk, line == null ? undefined : toEditLine(routeFk, line))
       }
     })
+  }
+
+  /** Puts a restored route's line back where `removeRouteEverywhere` took it from, as it was drawn then. A line added
+   *  for the route since then stays: it may have come back another way first. */
+  restoreRouteEverywhere(routeFk: number): void {
+    for (const [topoId, lines] of this.#state.removed) {
+      const line = lines.find((removed) => removed.routeFk === routeFk)
+      if (line == null) continue
+      const { captured, removed } = this.#state
+      this.#write({
+        removed: having(
+          removed,
+          topoId,
+          lines.filter((other) => other !== line),
+        ),
+      })
+      const present = [...this.lines(topoId), ...(captured.get(topoId) ?? [])]
+      if (lineOf(present, routeFk) == null) this.#putRoute(topoId, routeFk, line.was, line.drawing)
+    }
   }
 
   /** Serialize a topo's drawn lines for `saveTopoLines` (empty lines are dropped). */
@@ -453,18 +501,14 @@ export class TopoEditor {
 
   /** True once the committed lines have caught up to what was saved: safe to drop the local doc. */
   syncedWithCommitted(topoId: number): boolean {
-    const saved = this.#state.saved.get(topoId)
+    const { captured, saved } = this.#state
     const committed = this.#committedFor(topoId)
-    return saved != null && committed != null && signature(committed) === saved
+    return saved.has(topoId) && committed != null && signature(committed) === signature(captured.get(topoId) ?? [])
   }
 
   /** Routes whose line this topo's doc drew, redrew or erased since the capture: a restore's own lines. */
   touchedFor(topoId: number): number[] {
-    const before = lineSignatures(this.#state.captured.get(topoId) ?? [])
-    const now = lineSignatures(this.lines(topoId))
-    return [...new Set([...before.keys(), ...now.keys()])]
-      .filter((routeFk) => before.get(routeFk) !== now.get(routeFk))
-      .sort((a, b) => a - b)
+    return changedRoutes(this.#state.captured.get(topoId) ?? [], this.lines(topoId)).sort((a, b) => a - b)
   }
 
   undo(): void {
@@ -497,6 +541,17 @@ export class TopoEditor {
     }
   }
 
+  /** A topo's doc and every set of lines an undo or redo can bring back, the in-flight gesture's included, changed. */
+  #drawings(topoId: number, change: (lines: EditLine[]) => EditLine[]) {
+    const { docs, future, past, pending } = this.#state
+    return {
+      docs: having(docs, topoId, change(this.lines(topoId))),
+      future: having(future, topoId, (future.get(topoId) ?? []).map(change)),
+      past: having(past, topoId, (past.get(topoId) ?? []).map(change)),
+      pending: pending?.topoId === topoId ? { ...pending, lines: change(pending.lines) } : pending,
+    }
+  }
+
   #dropOrphanSelection(): void {
     if (this.selectedRouteFk != null && this.currentLine == null) this.selectRoute(undefined)
   }
@@ -507,6 +562,23 @@ export class TopoEditor {
       future: without(future, topoId),
       past: having(past, topoId, [...(past.get(topoId) ?? []), lines]),
       pending: undefined,
+    })
+  }
+
+  /** Gives a route the line `was` in a topo's capture and `drawing` in its doc and every step, undefined for none:
+   *  a step that kept another one could erase it. */
+  #putRoute(topoId: number, routeFk: number, was: EditLine | undefined, drawing: EditLine | undefined): void {
+    const withLine = (line: EditLine | undefined) => (lines: EditLine[]) => {
+      const next = [...lines]
+      replaceLine(next, routeFk, line)
+      return next
+    }
+    const { captured, saved } = this.#state
+    // A change that is not saved yet must outlive an earlier save's way back to the device.
+    this.#write({
+      ...this.#drawings(topoId, withLine(drawing)),
+      captured: having(captured, topoId, withLine(was)(captured.get(topoId) ?? [])),
+      saved: sameLine(was, drawing) ? saved : unmarked(saved, topoId),
     })
   }
 

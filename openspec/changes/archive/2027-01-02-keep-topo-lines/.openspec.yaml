@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2045
+x-paths:
+  - packages/shared/src/topo/editor/**
+  - apps/web/src/routes/(app)/blocks/[id]/topos/edit/**
+  - openspec/specs/topo/line-editing/spec.md
