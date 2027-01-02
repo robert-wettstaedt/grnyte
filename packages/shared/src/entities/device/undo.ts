@@ -1,11 +1,11 @@
-import { answerOf, type Outcome } from '@grnyte/shared/queue/queue'
-import type { AbstractPowerSyncDatabase } from '@powersync/web'
+import type { AbstractPowerSyncDatabase } from '@powersync/common'
+import { answerOf, type Outcome } from '#queue/queue'
 
-/** How long an Undo of a sent delete waits for its answer before it gives up. */
+/** How long an Undo of a sent write waits for its answer before it gives up. */
 const ANSWER_WAIT_MS = 10 * 60_000
 
-/** What the Undo of queued delete `writeId` restores from: the answer's snapshot once answered, `fallback` (a soft
- *  restore by uuid, which cancels against the delete) while never sent, nothing when there is nothing to undo. */
+/** What the Undo of the queued write `writeId` goes back to: the answer's snapshot once answered, `fallback` (the
+ *  device's own word, which cancels against the write) while never sent, nothing when there is nothing to undo. */
 export async function undoSnapshot<T>(
   db: AbstractPowerSyncDatabase,
   writeId: string,
@@ -19,7 +19,7 @@ export async function undoSnapshot<T>(
   )
   if (found == null) return fallback
   const answer = found.status == null ? await answerOf(db, writeId, ANSWER_WAIT_MS) : found
-  // Refused, or applied after the server forgot the write id (no snapshot): nothing was deleted to bring back.
+  // Refused, or applied after the server forgot the write id (no snapshot): there is nothing to bring back.
   return answer?.status === 'applied' && answer.data != null ? (JSON.parse(answer.data) as T) : undefined
 }
 

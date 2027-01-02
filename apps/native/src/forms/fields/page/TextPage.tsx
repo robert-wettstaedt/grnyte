@@ -12,7 +12,7 @@ import {
 } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTheme } from '../../../theme/useTheme'
-import { useKeyboard } from '../../useKeyboard'
+import { useKeyboardOverlap } from '../../useKeyboard'
 import type { TextPageProps } from './page'
 
 const IOS = Platform.OS === 'ios'
@@ -36,8 +36,7 @@ export function TextPage({ clearing, label, name, onChangeText, placeholder, tit
       input.current?.clear()
     },
   }))
-  const keyboard = useKeyboard()
-  const { fontScale, height } = useWindowDimensions()
+  const { fontScale } = useWindowDimensions()
   // A new text color or size writes `defaultValue` into the field again, so it is then the current text. Android does
   // that before this renders, so there it always is.
   const look = `${colors.text} ${fontScale}`
@@ -45,8 +44,7 @@ export function TextPage({ clearing, label, name, onChangeText, placeholder, tit
   if (written.look !== look) {
     setWritten({ look, text: value })
   }
-  // An iPad's window can end above the keyboard. Android counts the keyboard from above the navigation bar.
-  const overlap = keyboard == null ? 0 : IOS ? height - keyboard.screenY : keyboard.height + insets.bottom
+  const { onLayout, overlap } = useKeyboardOverlap()
   const covered = overlap > 0 ? overlap + 8 : 0
   // A tablet or a phone on its side keeps a readable width, and scrolls from the page's edges too.
   const side = (width - 640) / 2
@@ -66,6 +64,7 @@ export function TextPage({ clearing, label, name, onChangeText, placeholder, tit
 
   return (
     <View
+      onLayout={onLayout}
       style={{
         // Raised in a sheet, as the form's own background. No role of the theme names it.
         backgroundColor: IOS ? PlatformColor('systemBackground') : colors.background,

@@ -41,7 +41,7 @@ export const isForm = (path: string) =>
   path
     .split('/')
     .slice(2)
-    .some((part) => part === 'add' || part === 'edit' || part === 'location')
+    .some((part) => part === 'add' || part === 'edit' || part === 'location' || part === 'move')
 
 /** Whether `path` is the map, or something over it. */
 export function atMap(path: string): boolean {

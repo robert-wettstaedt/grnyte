@@ -39,7 +39,8 @@ An exception needs their approval first.
   form scrolls to the first failing field, which takes the focus if it is typed in. A screen reader reads out any other.
   On an iPhone in landscape the error stands beside the label, clear of the keyboard.
 - The title stands in the top bar, and a line about the form above the fields. An action that saves is
-  a checkmark there on both platforms, and a screen reader reads its word. Android's bar has room for about 20
+  a checkmark there on both platforms, and a screen reader reads its word. The move page (`src/move/`) has a button at the
+  bottom instead, which names the destination (the user's choice, for a page whose action needs its target named). Android's bar has room for about 20
   characters beside it on a phone 360 dp wide, and fewer beside a word. In large text or a narrow window the title moves
   above the fields (`useTitleBelow` in `forms/actions/bar.ts`, on a page with "Clear" earlier); a longer title or an
   action with a word needs that rule checked on a device again.
@@ -84,7 +85,7 @@ An exception needs their approval first.
   thread a controlled field drops typed characters, and state misses the last keys before return. React Native's
   `TextInput` writes `defaultValue` again when its color or text size changes: pass the current text then. Android does
   it before the app renders, so there pass the current text always.
-- Android's window does not shrink for the keyboard. `FormBody` makes the room; elsewhere take `useKeyboard`, since
+- Android's window does not shrink for the keyboard. `FormBody` makes the room; elsewhere take `useKeyboardOverlap`, since
   `KeyboardAvoidingView` misses a keyboard that is already open when the page appears. On iOS the SwiftUI form keeps the
   focused field visible, and that view only lifts what a page pins to the bottom.
 - A new kind of row needs `id(name)` on its outermost view, on the button where it is one, and on Android

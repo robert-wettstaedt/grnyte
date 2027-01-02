@@ -12,7 +12,7 @@ import { addParkingSchema, restoreAreaSchema, restoreParkingSchema } from '../mo
 // Each validates and writes nothing: forms, creates and deletes wait for the server (ids are serial).
 const waitForServer = async () => {}
 
-// Native app, first build 0.1.0, calls `update` and `addParking`.
+// Native app, first build 0.1.0, calls `update`, `addParking` and `move`.
 export const areasMutatorDefs = {
   areas: {
     addParking: defineMutator(addParkingSchema, waitForServer),

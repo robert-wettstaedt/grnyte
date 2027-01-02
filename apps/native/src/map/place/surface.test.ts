@@ -48,6 +48,7 @@ test.each(['ios', 'android'])(
       '/areas/7/edit/description',
       '/routes/3/ascents/add',
       '/blocks/2/edit',
+      '/blocks/2/move',
       '/blocks/2/location',
       '/blocks/2/location/layers',
       '/areas/add',

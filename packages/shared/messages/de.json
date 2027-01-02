@@ -1926,6 +1926,7 @@
   "moves_openSector": "Erst einen Sektor öffnen",
   "moves_reasonCurrent": "Ist schon hier",
   "moves_reasonNoEdit": "Hier kannst du nichts hinzufügen",
+  "moves_reasonSector": "Ein Sektor kann keine Gebiete enthalten",
   "moves_reasonSelf": "Kann nicht in sich selbst liegen",
   "moves_searchAreas": "Gebiete und Sektoren suchen",
   "moves_searchBlocks": "Blöcke suchen",

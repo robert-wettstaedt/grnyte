@@ -64,8 +64,10 @@ be offered and SHALL change nothing if sent.
 
 Tapping a place in the picker SHALL open it and SHALL NOT move anything. An opened sector SHALL list its blocks and
 an opened block its routes, read-only, so the person sees what is already there. A search result SHALL open its place
-rather than move there. Places that cannot take what moves SHALL be shown dimmed, with a reason only where their type
-does not say why.
+rather than move there. Places that neither
+take what moves nor lead to one that does SHALL be shown dimmed, with a reason where their type does not say why, except rows that only
+show what an opened place holds. The
+native app SHALL give every one a reason.
 
 #### Scenario: Opening a sector before moving a block into it
 
@@ -152,7 +154,8 @@ to select several entries and move them all to one destination. Selection SHALL 
 
 After a move the person SHALL be offered Undo while its toast is open. Undo SHALL put every moved entity back under its
 previous parent and, for blocks, in its previous slot. A move not yet sent SHALL be taken back without reaching the
-server. Once the server has applied it, Undo SHALL stay offered only when the move removed no topo lines.
+server. Once the server has applied it and removed topo lines, Undo SHALL move nothing back and SHALL say
+that the lines are gone.
 
 #### Scenario: Undo a block move
 
@@ -166,8 +169,8 @@ server. Once the server has applied it, Undo SHALL stay offered only when the mo
 
 #### Scenario: A route move that removed a line
 
-- **WHEN** a maintainer moves a route drawn on one topo online and the server's answer arrives while the toast is open
-- **THEN** the toast no longer offers Undo
+- **WHEN** a maintainer moves a route drawn on one topo online and the server's answer arrives before they tap Undo
+- **THEN** the route stays on its new block, and a message says that its lines were already removed
 
 #### Scenario: Undo while the answer is pending
 

@@ -78,6 +78,7 @@ const ROUTE_ONLY = [
   join('forms', 'row', 'FormWaiting.tsx'),
   join('map', 'picker', 'PickerPage.tsx'),
   join('map', 'picker', 'SpotPage.tsx'),
+  join('move', 'MoveScreen.tsx'),
   join('route', 'form', 'RouteScreen.tsx'),
   join('route', 'form', 'RouteSteps.tsx'),
   join('route', 'form', 'steps', 'RouteDescription.tsx'),

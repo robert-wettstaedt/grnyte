@@ -21,7 +21,7 @@ export interface RegionPlace {
   parentId: null | number
   storedName: string
   /** An area's, null while it holds nothing. */
-  type: null | string
+  type: 'area' | 'sector' | null
   uuid: string
 }
 
@@ -32,7 +32,7 @@ export interface RegionPlaceRow {
   nid: number
   order: null | number
   parent: null | number
-  type: null | string
+  type: RegionPlace['type']
 }
 
 export function regionPlaces(rows: readonly RegionPlaceRow[]): RegionPlace[] {
