@@ -1,6 +1,3 @@
-import { orderFingerprint } from '$lib/components/forms/seed/fingerprint'
-import { moveTopoLines } from '$lib/entities/guidebook/route/model/offBlockLines'
-import { offBlockLinesFingerprint } from '$lib/entities/guidebook/topo/editor/fingerprint'
 /**
  * Each move's optimistic write against its server handler: one fixture on the throwaway DB, the maintainer's device
  * loaded from it, the move applied on both, then every synced column of the guidebook compared.
@@ -8,6 +5,8 @@ import { offBlockLinesFingerprint } from '$lib/entities/guidebook/topo/editor/fi
 import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { moveNames } from '@grnyte/shared/entities/device/deviceMoves'
+import { orderFingerprint } from '@grnyte/shared/entities/device/fingerprint'
+import { moveTopoLines, offBlockLinesFingerprint } from '@grnyte/shared/entities/device/offBlockLines'
 import { areaMoveQueue } from '@grnyte/shared/entities/guidebook/area/queue'
 import { blockMoveQueue, blockReorderQueue } from '@grnyte/shared/entities/guidebook/block/queue'
 import { routeMoveQueue } from '@grnyte/shared/entities/guidebook/route/queue'

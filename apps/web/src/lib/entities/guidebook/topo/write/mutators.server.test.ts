@@ -1,6 +1,6 @@
-import { orderFingerprint } from '$lib/components/forms/seed/fingerprint'
 import { dropGuidebookRegion, reachable, seedBlock, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { seedWriter } from '$lib/infra/remote/harness/testHarness'
+import { orderFingerprint } from '@grnyte/shared/entities/device/fingerprint'
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest'
 
 // The topo mutators' wiring: what each answers and how a refusal arrives. The guards are

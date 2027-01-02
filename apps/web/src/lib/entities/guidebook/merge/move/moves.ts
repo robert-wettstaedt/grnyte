@@ -1,15 +1,14 @@
 import { moveAreas } from '$lib/entities/guidebook/area/write/writes'
 import { moveBlocks } from '$lib/entities/guidebook/block/write/writes'
 import type { MergeKind } from '$lib/entities/guidebook/merge/model/sides'
-import { moveTopoLines } from '$lib/entities/guidebook/route/model/offBlockLines'
 import { moveRoutes } from '$lib/entities/guidebook/route/write/writes'
-import { offBlockLinesFingerprint } from '$lib/entities/guidebook/topo/editor/fingerprint'
 import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { m } from '$lib/paraglide/messages'
 import { getPowerSync } from '$lib/sync/powersync/db/db.svelte'
 import { undoOfQueued } from '$lib/sync/write/writeResult'
 import { toaster, withUndo } from '$lib/ui/context/toast/toast'
 import { moveNames } from '@grnyte/shared/entities/device/deviceMoves'
+import { moveTopoLines, offBlockLinesFingerprint } from '@grnyte/shared/entities/device/offBlockLines'
 
 export type MoveKind = MergeKind
 

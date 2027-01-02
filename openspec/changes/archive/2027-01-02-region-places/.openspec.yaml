@@ -1,0 +1,16 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2076
+x-paths:
+  - packages/shared/src/entities/device/**
+  - apps/web/.claude/rules/form-seeding.md
+  - apps/web/src/lib/components/forms/seed/fingerprint.ts
+  - apps/web/src/lib/entities/guidebook/**
+  - apps/web/src/lib/entities/device/**
+  - apps/web/src/lib/entities/membership/region/settings/settings.ts
+  - apps/web/src/lib/infra/remote/restore/softDeletedParent.server.test.ts
+  - apps/web/src/routes/(app)/blocks/*/topos/edit/+page.svelte
+  - apps/web/src/routes/(app)/areas/*/blocks/order/+page.svelte
+  - apps/native/src/picker/region/**
+  - apps/native/src/temp/picker/**
+  - apps/native/AGENTS.md

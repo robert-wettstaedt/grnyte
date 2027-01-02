@@ -1,8 +1,8 @@
 import { survivorAnswers } from '$lib/entities/guidebook/merge/model/answers.fixture'
-import { offBlockLinesFingerprint } from '$lib/entities/guidebook/topo/editor/fingerprint'
 import { createThrowawayUser, dropThrowawayUser, reachable, sql, type SeedUser } from '$lib/infra/db/connection/testDb'
 import { pushRefusal, writeClient } from '$lib/infra/remote/harness/testHarness'
 import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
+import { offBlockLinesFingerprint } from '@grnyte/shared/entities/device/offBlockLines'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 // `routes.merge` through the mutator: what the survivor ends with, what refuses, and what other people keep.

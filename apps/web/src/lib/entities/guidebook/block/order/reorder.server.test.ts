@@ -1,4 +1,3 @@
-import { orderFingerprint } from '$lib/components/forms/seed/fingerprint'
 import { zero } from '$lib/entities/feed/event/emit/testContext'
 /**
  * `blocks.reorder` through the mutate endpoint. The branch worth covering is a submit naming
@@ -11,6 +10,7 @@ import { dropGuidebookRegion, reachable, seedRegion, sql, type SeedUser } from '
 import { getUserPermissions } from '$lib/infra/hooks/auth.server'
 import { writeClient } from '$lib/infra/remote/harness/testHarness'
 import { queries } from '$lib/sync/zero/query/queries'
+import { orderFingerprint } from '@grnyte/shared/entities/device/fingerprint'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
 const REGION = '__blocks_reorder_region__'
