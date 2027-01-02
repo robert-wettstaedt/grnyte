@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2027-01-02
+skip_specs: true
+x-issue: 2077
+x-paths:
+  - packages/shared/src/entities/guidebook/merge/**
+  - apps/web/src/lib/entities/guidebook/merge/**

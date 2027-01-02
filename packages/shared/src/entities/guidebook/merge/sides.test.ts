@@ -1,5 +1,5 @@
+import { mergeArgs, nameBeside, type MergeSide } from '#entities/guidebook/merge/sides'
 import { describe, expect, it } from 'vitest'
-import { mergeArgs, type MergeSide } from './sides'
 
 describe('mergeArgs', () => {
   const side = (uuid: string, fields: Record<string, unknown>) =>
@@ -30,5 +30,18 @@ describe('mergeArgs', () => {
       values: { gradeFk: 12 },
       was: { description: null, gradeFk: 11 },
     })
+  })
+})
+
+describe('nameBeside', () => {
+  const side = (name: string, ...crumbs: string[]) =>
+    ({ crumbs, fields: {}, id: 1, name, parentId: null, regionFk: 1, uuid: '' }) satisfies MergeSide
+
+  it('adds the place only to equal names in different places', () => {
+    expect(nameBeside(side('Kante', 'Tal', 'West'), side('Kante', 'Tal', 'Ost'))).toBe('Kante (West)')
+    expect(nameBeside(side('Kante', 'West'), side('Kante', 'West'))).toBe('Kante')
+    expect(nameBeside(side('Kante', 'West'), side('Riss', 'Ost'))).toBe('Kante')
+    expect(nameBeside(side('Kante'), side('Kante', 'Ost'))).toBe('Kante')
+    expect(nameBeside(side('Kante', 'West'), null)).toBe('Kante')
   })
 })
