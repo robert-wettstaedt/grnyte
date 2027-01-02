@@ -4,6 +4,8 @@ import { Animated, useAnimatedValue, type StyleProp, type ViewStyle } from 'reac
 export const FADE_MS = 200
 /** Behind a bar over a photo: keeps white on a bright one legible, the clock included. */
 export const BAR_GROUND = { backgroundImage: 'linear-gradient(#000000b3, #00000099 88%, #00000000)', flex: 1 }
+/** The same from below, under what lies on the lower edge. */
+export const LOWER_SHADE = { backgroundImage: 'linear-gradient(#00000000, #00000099 35%, #000000b3)' }
 
 type Props = { children?: ReactNode; shown: boolean; style?: StyleProp<ViewStyle> }
 

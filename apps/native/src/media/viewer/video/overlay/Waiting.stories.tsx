@@ -1,10 +1,9 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { View } from 'react-native'
-import { CloseButton } from './CloseButton'
+import { Waiting } from './Waiting'
 
 const meta = {
-  args: { onPress: () => {}, shown: true },
-  component: CloseButton,
+  component: Waiting,
   decorators: [
     (Story) => (
       <View style={{ backgroundColor: '#000', height: 240 }}>
@@ -12,9 +11,9 @@ const meta = {
       </View>
     ),
   ],
-} satisfies Meta<typeof CloseButton>
+} satisfies Meta<typeof Waiting>
 export default meta
 
 type Story = StoryObj<typeof meta>
 
-export const OverDark: Story = {}
+export const AfterAMoment: Story = {}

@@ -63,7 +63,8 @@ prerequisites are the issues' "blocked by" links; #1146 and #1147 come first.
 
 - [ ] 6.1 #1293 Images: Bearer access on /image
 - [x] 6.2 #1294 Images: viewing and the sign-out wipe
-- [ ] 6.3 #1295 Media viewer: immersive mode and video controls
+- [ ] 6.3 #1295 Media viewer: video controls
+- [ ] 6.3b #2006 Media viewer: hide the system bars with the controls
 - [ ] 6.4 #1296 Uploads: picking originals and iOS background uploads
 - [ ] 6.5 #1297 Uploads: Android upload module
 - [ ] 6.6 #1298 Topo viewer
