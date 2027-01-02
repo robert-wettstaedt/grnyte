@@ -1,0 +1,28 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1996
+x-paths:
+  - apps/native/src/areas/form/**
+  - apps/native/src/forms/add/**
+  - apps/native/src/forms/actions/useQueuedSave.ts
+  - apps/native/src/forms/useLeaveGuard.ts
+  - apps/native/src/forms/edit/EditFields.tsx
+  - apps/native/src/forms/refused/refused.harness.ts
+  - apps/native/src/map/explore/open/**
+  - apps/native/src/ascents/form/AscentSteps.tsx
+  - apps/native/src/app/(modals)/areas/**
+  - apps/native/src/ui/refusals/**
+  - apps/native/src/ui/gaps.ts
+  - apps/native/src/map/place/**
+  - apps/native/src/map/markers/places/places.ts
+  - apps/native/src/map/explore/spoken/**
+  - apps/native/src/map/explore/search/useMapSearch.ts
+  - apps/native/src/app/(tabs)/explore/index.tsx
+  - apps/native/src/app/(tabs)/explore/place.tsx
+  - apps/native/src/ascents/form/device/opened.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/.claude/rules/forms.md
+  - packages/shared/src/entities/guidebook/area/**
+  - apps/web/src/lib/sync/powersync/queue/ops/queue.creates.server.test.ts
+  - packages/shared/messages/*.json
+  - .agents/skills/ux-research/findings.md

@@ -26,6 +26,8 @@ export default meta
 type Story = StoryObj<typeof meta>
 
 export const Alone: Story = {}
+/** As in a form, which names the place it adds to. */
+export const Still: Story = { args: { facts: 'Region Nordwald', onPress: undefined } }
 export const WithMore: Story = { args: { facts: 'Region Nordwald' } }
 export const WithEnd: Story = {
   args: { detail: 'Route', end: <RouteMarks grade="8A" gradeFk={21} rating={2} />, icon: 'route', spoken: '8A' },

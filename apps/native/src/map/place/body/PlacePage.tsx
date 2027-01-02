@@ -19,14 +19,15 @@ import { OnGlass } from '../../../ui/kind/rowGround'
 import { ContentNotice } from '../../../ui/notice/ContentNotice'
 import { SearchList } from '../../explore/results/SearchList'
 import { useExplore } from '../../explore/state'
+import { idOf } from '../../markers/places/places'
 import { SheetHeader } from '../../sheet/SheetHeader'
-import { RESULTS } from '../history'
+import { RESULTS, type Visit } from '../history/history'
 import { insideOf } from '../list/inside'
 import { PlaceList } from '../list/PlaceList'
 import { usePlacesOpen } from '../places'
 import { floats } from '../surface'
 import { PlaceCoordinates } from './coordinates/PlaceCoordinates'
-import { idOf, type PlaceLink, type RouteLink } from './data/details'
+import type { PlaceLink, RouteLink } from './data/details'
 import { facts } from './data/facts'
 import { useDetails } from './data/useDetails'
 import { PlaceActions } from './PlaceActions'
@@ -36,17 +37,16 @@ import { PlaceDistance } from './PlaceDistance'
 interface Props {
   /** The one in front. */
   current: boolean
-  /** The visit's. */
-  id: number
-  place: string
+  visit: Pick<Visit, 'gone' | 'id' | 'key' | 'uuid'>
 }
 
 /** One place of the sheet or the panel. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its data is details.test.ts; checked on devices
-export function PlacePage({ current, id, place }: Props) {
+export function PlacePage({ current, visit }: Props) {
+  const { id, key: place } = visit
   const { back, close, goTo, history, lowered, open, opened, scrolls, setHeader, showAgain, surface, typing } =
     usePlacesOpen()
-  const details = useDetails(place)
+  const details = useDetails(place, visit)
   const results = place === RESULTS
   // A closed panel keeps its last places, and the search covers an open one.
   const front = current && !typing && history.visits.length > 0
@@ -162,7 +162,7 @@ export function PlacePage({ current, id, place }: Props) {
                     />
                   )
                 }
-                key={place}
+                key={id}
                 onOpen={onOpen}
               />
             )}

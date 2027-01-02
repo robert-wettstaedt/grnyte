@@ -1,6 +1,7 @@
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, test } from 'vitest'
 import { deviceDatabase } from '../../../../sync/deviceDatabase.harness'
+import { idOf } from '../../../markers/places/places'
 import { detailsOf, detailsQuery, type DetailsRow } from './details'
 
 let db: PowerSyncDatabase
@@ -251,4 +252,9 @@ test("a deleted route's line is left out", async () => {
   await line(100, 11, 1, SHORT)
   await db.execute(`update routes set deleted_at = '2026-01-01' where nid = 1`)
   expect(await topoOf(1)).toBeUndefined()
+})
+
+test('reads the negative number of a place made on this device', () => {
+  expect(idOf('area--5')).toBe(-5)
+  expect(detailsQuery('area--5')).toMatchObject({ parameters: [-5], sql: detailsQuery('area-5').sql })
 })

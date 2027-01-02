@@ -5,13 +5,14 @@ import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReducedMotion } from '../loading/reducedMotion'
 import { useTheme } from '../theme/useTheme'
+import { GROUP } from '../ui/group'
 import { useLayoutMotion } from '../ui/motion/useLayoutMotion'
 import type { Body } from './actions/bar'
 import { RowsContext, useScrollToRow } from './fields/check/rows.android'
 import { useFieldLook } from './fields/text/fieldLook.android'
 import { useKeyboard } from './useKeyboard'
 
-export function FormBody({ about, busy, children, footer, pinned, subtitle, target, title }: Body) {
+export function FormBody({ about, above, busy, children, footer, pinned, subtitle, target, title }: Body) {
   const { box } = useFieldLook(false)
   const colors = useTheme()
   const insets = useSafeAreaInsets()
@@ -68,6 +69,8 @@ export function FormBody({ about, busy, children, footer, pinned, subtitle, targ
                 )}
               </View>
             )}
+            {/* The form has the margin already. */}
+            {above != null && <View style={{ marginHorizontal: -GROUP.margin }}>{above}</View>}
             {about != null && (
               // Slides down when the line arrives above it, as the fields do. Not in a form that opens (`FieldGroup`).
               <Animated.View

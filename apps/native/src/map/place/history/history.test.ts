@@ -1,5 +1,19 @@
 import { describe, expect, it, test } from 'vitest'
-import { ask, back, close, CLOSED, endSearch, RESULTS, showAgain, showResults, tap, type History } from './history'
+import {
+  ask,
+  back,
+  close,
+  CLOSED,
+  endSearch,
+  follow,
+  followed,
+  rekey,
+  RESULTS,
+  showAgain,
+  showResults,
+  tap,
+  type History,
+} from './history'
 
 const A = { center: [50, 8] as [number, number], zoom: 15 }
 const B = { center: [51, 9] as [number, number], zoom: 18 }
@@ -97,5 +111,63 @@ describe('the search results as a step', () => {
     expect(keys(endSearch(place))).toEqual(['block-2'])
     expect(keys(endSearch(showResults(CLOSED, true)))).toEqual([])
     expect(endSearch(place).move).toBeUndefined()
+  })
+})
+
+const UUID = '1e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
+
+describe('a place made on this device', () => {
+  const made = ask(ask(CLOSED, 'area-1'), 'area--5', A, UUID)
+
+  it("carries its uuid, and gets the server's number without becoming another visit", () => {
+    expect(made.visits.at(-1)).toMatchObject({ key: 'area--5', uuid: UUID })
+    const uploaded = rekey(made, UUID, 'area-12')
+    expect(keys(uploaded)).toEqual(['area-1', 'area-12'])
+    expect(uploaded.visits.at(-1)!.id).toBe(made.visits.at(-1)!.id)
+    expect(rekey(uploaded, UUID, 'area-12')).toBe(uploaded)
+  })
+
+  it('is not framed again under its new key, but a way back to a view stays', () => {
+    expect(rekey(made, UUID, 'area-12').move).toBeUndefined()
+    const left = back(ask(made, 'block-1', B))
+    expect(rekey(left, UUID, 'area-12').move).toEqual(left.move)
+  })
+
+  it('keeps the request of a place opened above it', () => {
+    const above = ask(made, 'block-3', B)
+    expect(rekey(above, UUID, 'area-12').move).toEqual(above.move)
+  })
+
+  it('saved again under another number is the same visit', () => {
+    const again = ask(made, 'area--9', A, UUID)
+    expect(keys(again)).toEqual(['area-1', 'area--9'])
+  })
+
+  it('asks for the uuid of a visit opened from a list, and for the row of one that has it', () => {
+    expect(followed(made)).toEqual({ numbers: [], uuids: [UUID] })
+    expect(followed(ask(CLOSED, 'block--7'))).toEqual({ numbers: [-7], uuids: [] })
+    expect(followed(ask(CLOSED, 'block-7'))).toEqual({ numbers: [], uuids: [] })
+  })
+
+  it('follows its row: named by it, on its new number, and gone while the device lacks it', () => {
+    const listed = ask(CLOSED, 'area--5')
+    const named = follow(listed, [{ id: UUID, kind: 'area', nid: -5 }])
+    expect(named.visits[0]).toMatchObject({ key: 'area--5', uuid: UUID })
+    expect(follow(named, [{ id: UUID, kind: 'area', nid: -5 }])).toBe(named)
+    expect(keys(follow(named, [{ id: UUID, kind: 'area', nid: 12 }]))).toEqual(['area-12'])
+    const gone = follow(named, [])
+    expect(gone.visits[0]).toEqual({ gone: true, id: named.visits[0].id, key: 'area--5', uuid: UUID })
+    expect(follow(gone, [])).toBe(gone)
+    expect(follow(gone, [{ id: UUID, kind: 'area', nid: -5 }]).visits[0].gone).toBeUndefined()
+  })
+
+  it('refused and saved again under another number is the same visit', () => {
+    const refused = follow(ask(ask(CLOSED, 'area-1'), 'area--5', A, UUID), [])
+    expect(keys(ask(refused, 'area--9', A, UUID))).toEqual(['area-1', 'area--9'])
+  })
+
+  it('leaves a block of the same number alone', () => {
+    const listed = ask(CLOSED, 'area--5')
+    expect(follow(listed, [{ id: UUID, kind: 'block', nid: -5 }])).toBe(listed)
   })
 })

@@ -4,7 +4,6 @@
  */
 export const GAPS = [
   // Editors (#1319)
-  'add-area',
   'add-block',
   'add-route',
   'edit-topos',

@@ -5,7 +5,8 @@ import type { ScreenProps } from 'react-native-screens'
 import { LinkOpeners } from '../../markdown/LinkOpeners'
 import { openPage } from '../../pages/onTab'
 import type { MapHandle } from '../camera/view'
-import { ask, back, close, CLOSED, endSearch, showAgain, showResults, tap, type History } from './history'
+import { ask, back, close, CLOSED, endSearch, showAgain, showResults, tap, type History } from './history/history'
+import { useFollowed } from './history/useFollowed'
 import type { Kept } from './list/scroll/kept'
 import { atMap, HALF, HANDLE, sheetUp, surfaceOf, type Surface } from './surface'
 import { IDLE, leave, next, settle, stand, type Aside, type FormPath } from './turn'
@@ -38,8 +39,9 @@ interface Places {
   moveTo: (index: number) => void
   /** Told when the sheet starts on its way up. */
   onRise: () => void
-  /** Opens a place from a list, a link or its parent's row: the map moves to it. */
-  open: (key: string) => void
+  /** Opens a place from a list, a link or its parent's row: the map moves to it. `uuid`: the row's own id, of a place made
+   *  on this device just now. */
+  open: (key: string, uuid?: string) => void
   /** The visits whose description is open. */
   opened: RefObject<Set<number>>
   /** Opens a form about the open place. iOS draws the place's sheet over every page: there it leaves first and comes back after. */
@@ -59,7 +61,7 @@ interface Places {
   sheet: RefObject<null | SheetCommands>
   showAgain: () => void
   /** Leaves the page in front for the map, with this place open on it. */
-  showOnMap: (key: string) => void
+  showOnMap: (key: string, uuid?: string) => void
   /** The field took the focus. */
   startTyping: () => void
   /** Where a place shows in this window. */
@@ -97,6 +99,9 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const path = usePathname()
   const surface = surfaceOf(useWindowDimensions())
   const open = history.visits.length > 0
+  // A place made on this device gets another number with its upload: its visit follows, also while no page shows it.
+  const followed = useFollowed(history)
+  if (followed !== history) setHistory(followed)
   // Once the closed sheet is on its way out: the next place starts at half again.
   const gone = !open && !up
   if (gone && (rest !== HALF || aim !== HALF)) {
@@ -118,9 +123,9 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   }, [coming])
 
   /** Opened while a search is typed, a place is a result: the list stays below it, and the typing ends. */
-  function openWith(add: typeof ask, key: string) {
+  function openWith(add: typeof ask, key: string, uuid?: string) {
     const view = map.current?.view()
-    setHistory((now) => add(typing ? showResults(now, false) : now, key, view))
+    setHistory((now) => add(typing ? showResults(now, false) : now, key, view, uuid))
     // Lowered or full before the search, it would hide what was asked for.
     if (typing) moveTo(HALF)
     setTyping(false)
@@ -138,8 +143,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     setRest(index)
   }
 
-  function showOnMap(key: string) {
-    openWith(ask, key)
+  function showOnMap(key: string, uuid?: string) {
+    openWith(ask, key, uuid)
     // As the last place was left, lowered or full, its sheet would hide the place or the map.
     moveTo(HALF)
     // Not `navigate`: over a page in that tab it would put a second map.
@@ -169,7 +174,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
         map,
         moveTo,
         onRise: () => setRisen(true),
-        open: (key) => openWith(ask, key),
+        open: (key, uuid) => openWith(ask, key, uuid),
         opened,
         openForm: (form) =>
           Platform.OS === 'ios' && up ? setTurn((now) => ({ ...now, aside: form })) : router.navigate(form),
@@ -219,4 +224,4 @@ export function usePlacesOpen(): Places {
   return places
 }
 
-export const useShowOnMap = (): ((key: string) => void) => usePlacesOpen().showOnMap
+export const useShowOnMap = (): ((key: string, uuid?: string) => void) => usePlacesOpen().showOnMap

@@ -28,7 +28,8 @@ interface Props {
   last?: boolean
   /** Nothing while it loads. */
   name: string | undefined
-  onPress: () => void
+  /** Left out, it only names the place: no arrow, and nothing to press. */
+  onPress?: () => void
   /** Nobody knows yet whether there is a photo. */
   photoComing?: boolean
   /** What only a screen reader says, such as `end` in words. */
@@ -66,8 +67,8 @@ export function LinkRow({
   return (
     <PressableRow
       accessibilityLabel={[name, detail, facts, spoken].filter(Boolean).join(', ')}
-      accessibilityRole="button"
-      disabled={name == null}
+      accessibilityRole={onPress ? 'button' : undefined}
+      disabled={name == null || onPress == null}
       onPress={onPress}
       style={[groupRow(first, last), LINK_ROW.row, !bare && ground]}
       testID={testID}
@@ -94,7 +95,7 @@ export function LinkRow({
         {large && end}
       </View>
       {!large && end}
-      <Icon color={muted} name="chevron-right" size={16} />
+      {onPress && <Icon color={muted} name="chevron-right" size={16} />}
       {SEPARATOR && !last && <View style={[SEPARATOR, LINK_ROW.separator, { backgroundColor: border }]} />}
     </PressableRow>
   )

@@ -4,7 +4,7 @@ import { bestTopo } from '@grnyte/shared/topo/best'
 import { regionOf } from '../../../../route/data/regionOf'
 import { blockTopoOf, topoIn, toposIn, toposOf, type RowTopo, type StoredPhoto } from '../../../../topo/data/topoQuery'
 import type { KindName } from '../../../../ui/kind/kind'
-import { summaryOf } from '../../../markers/places/places'
+import { idOf, keyKind, summaryOf } from '../../../markers/places/places'
 
 /** What a place's page shows: who it belongs to and what it holds. */
 export interface Details {
@@ -113,9 +113,7 @@ const SQL = {
 }
 
 type Kind = keyof typeof SQL
-const kindOf = (key: string) => key.split('-')[0] as Kind
-/** The number in a key. */
-export const idOf = (key: string) => Number(key.split('-')[1])
+const kindOf = (key: string) => keyKind(key) as Kind
 
 const shownKind = (kind: Kind, type: DetailsRow['type']) => (kind === 'area' && type === 'sector' ? 'sector' : kind)
 const isTyped = (kind: Kind, type: DetailsRow['type']) => kind !== 'area' || type != null

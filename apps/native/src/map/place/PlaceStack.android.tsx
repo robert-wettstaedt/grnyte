@@ -28,7 +28,8 @@ export function PlaceStack({ background, onBack, visits }: PlaceStackProps) {
     return () => listener.remove()
   }, [listens])
 
-  const { id, key } = visits[visits.length - 1] ?? { id: 0, key: '' }
+  const visit = visits[visits.length - 1] ?? { id: 0, key: '' }
+  const { id, key } = visit
   const still = useReducedMotion()
   /** From -1, before the place, or 1, behind it, to 0. */
   const side = useAnimatedValue(0)
@@ -49,7 +50,7 @@ export function PlaceStack({ background, onBack, visits }: PlaceStackProps) {
         transform: [{ translateX: Animated.multiply(side, SHIFT) }],
       }}
     >
-      {key !== '' && <PlacePage current id={id} place={key} />}
+      {key !== '' && <PlacePage current visit={visit} />}
     </Animated.View>
   )
 }

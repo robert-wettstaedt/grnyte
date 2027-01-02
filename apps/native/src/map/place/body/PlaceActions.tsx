@@ -3,7 +3,8 @@ import { ActionRow } from '../../../actions/ActionRow'
 import { openDirections, shareLink } from '../../../handoff/open'
 import { saveFavorite } from '../../../handoff/save'
 import { useSignedIn } from '../../../sync/collections'
-import { idOf, type Details } from './data/details'
+import { idOf } from '../../markers/places/places'
+import type { Details } from './data/details'
 import { usePlaceMenu } from './usePlaceMenu'
 
 interface Props {

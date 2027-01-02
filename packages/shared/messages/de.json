@@ -1608,6 +1608,7 @@
   "forecast_today": "Heute",
   "forecast_unavailable": "nicht verfügbar",
   "forecast_wind": "Wind",
+  "form_addTo": "Hinzufügen zu",
   "form_belongsTo": "Gehört zu",
   "form_boundsInvalid": "Gib West, Süd, Ost und Nord in Grad an, West kleiner als Ost und Süd kleiner als Nord",
   "form_charsMax": [

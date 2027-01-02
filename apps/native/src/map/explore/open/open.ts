@@ -1,11 +1,11 @@
 import type { OpenEntity } from '@grnyte/shared/map/explore/narrow'
-import type { AreaRow, Place } from '../../markers/places/places'
+import { idOf, keyKind, type AreaRow, type Place } from '../../markers/places/places'
 
 /** What a narrowed map must keep. Parking is never narrowed. */
 export function entityOf(key = ''): OpenEntity {
-  const [kind, id] = key.split('-')
-  if (kind === 'area') return { id: Number(id), kind: 'areas' }
-  return kind === 'block' ? { id: Number(id), kind: 'blocks' } : null
+  const [kind, id] = [keyKind(key), idOf(key)]
+  if (kind === 'area') return { id, kind: 'areas' }
+  return kind === 'block' ? { id, kind: 'blocks' } : null
 }
 
 /** The open place as the map draws it, or as it was last `seen` while its area exists: a filter can leave an area without
