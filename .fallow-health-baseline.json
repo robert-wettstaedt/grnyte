@@ -727,7 +727,7 @@
     "apps/web/src/routes/(app)/(shell)/(explore)/(map)/areas/[id]/BlocksList.svelte:complexity",
     "apps/web/src/routes/(app)/routes/[id]/RouteActions.svelte:hidden coupling",
     "packages/shared/src/entities/device/mergeFields.ts:high impact",
-    "apps/web/src/lib/entities/guidebook/topo/lines/order.ts:high impact",
+    "packages/shared/src/entities/guidebook/topo/order.ts:high impact",
     "apps/web/src/routes/(app)/blocks/[id]/topos/edit/keydown.ts:complexity",
     "apps/web/src/lib/infra/logging/capture/stringify.ts:high impact",
     "apps/web/src/lib/map/base/data.svelte.ts:high impact",

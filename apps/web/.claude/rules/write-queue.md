@@ -14,8 +14,8 @@ paths:
 
 # The device write queue
 
-A mutator listed in `$lib/sync/powersync/queue/contract/queueable.ts` (it spreads the native app's list,
-`packages/shared/src/queue/queueable.ts`) is queued on the device, offline too.
+A mutator listed in `sharedQueueable` (`packages/shared/src/queue/queueable.ts`, both apps' list) is queued on the
+device, offline too.
 
 - Its entry writes the optimistic row, and a create carries a device uuid.
 - An intent can arrive after its write id expired, so the server must deduplicate on a key in its args: a create on

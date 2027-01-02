@@ -1,7 +1,7 @@
-import { rowId } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
 import { fileIdSchema } from '$lib/entities/guidebook/file/model/dto'
-import { convertPathToPoints, type TopoPoint } from '@grnyte/shared/topo/path'
+import type { TopType } from '@grnyte/shared/entities/guidebook/topo/schema'
+import type { TopoPoint } from '@grnyte/shared/topo/path'
 
 export interface TopoLine {
   gradeFk: number | undefined
@@ -12,7 +12,7 @@ export interface TopoLine {
   path: string
   points: TopoPoint[]
   routeId: number
-  topType: 'top' | 'topout'
+  topType: TopType
 }
 
 export interface TopoView {
@@ -35,37 +35,3 @@ export interface TopoView {
 export const createTopoSchema = z.object({ blockId: z.number(), fileId: fileIdSchema })
 
 export const replaceTopoImageSchema = z.object({ fileId: fileIdSchema, topoId: z.number() })
-
-export const reorderToposSchema = z.object({
-  blockId: rowId,
-  orderedIds: z.array(z.number()),
-  /** `orderFingerprint` of the topo ids in the stored order before the drop: refused when it changed since. */
-  was: z.string(),
-})
-
-const topoLineSchema = z.object({
-  // `M x,y L x,y … Z`, and nothing else. The feed encodes a set of these into one string
-  // and slices it back apart on the separators, so a path holding one would re-slice the
-  // entry it sits in; `convertPathToPoints` reads no other notation either.
-  path: z.string().check(
-    z.regex(/^[mlz0-9.,\- ]*$/i, 'Unsupported path notation'),
-    // The apps' own reader, so that no line is stored that they leave out.
-    z.refine((path) => path === '' || convertPathToPoints(path).length > 0, 'Unreadable path'),
-  ),
-  // Not `topoRouteTopTypeEnum`: a value import from the drizzle schema would ship it to the client.
-  topType: z.enum(['top', 'topout'] satisfies TopoLine['topType'][]),
-})
-
-export const saveTopoLinesSchema = z.object({
-  /** One per route the editor drew, redrew or erased; `line` null erases. `was` is the stored line the editor
-   *  captured (null: none), only compared, so its path skips the notation check. */
-  changes: z.array(
-    z.object({
-      line: z.nullable(topoLineSchema),
-      /** By uuid from a device, so a line keeps its key once a route made offline uploads. */
-      routeFk: rowId,
-      was: z.nullable(z.object({ path: z.string(), topType: topoLineSchema.shape.topType })),
-    }),
-  ),
-  topoId: z.number(),
-})

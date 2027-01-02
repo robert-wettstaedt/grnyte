@@ -16,7 +16,7 @@ import { reportsMutatorDefs } from '$lib/entities/moderation/report/write/mutato
 import { defineMutators } from '@rocicorp/zero'
 
 /** The client half of every mutator: its name and argument schema only; `write()` posts them, and a queued
- *  write's optimistic row comes from `powersync/queueable.ts`. `mutators.server.ts` holds the writes. */
+ *  write's optimistic row comes from the shared `queue/queueable.ts`. `mutators.server.ts` holds the writes. */
 export const mutators = defineMutators({
   ...regionsMutatorDefs,
   ...feedbackMutatorDefs,

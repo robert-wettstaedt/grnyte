@@ -1,11 +1,11 @@
 import { randomId } from '$lib/components/forms/core/randomId'
 import type { MutationResult } from '$lib/infra/remote/access/mutation'
 import { catchUp, getPowerSync, noteQueued } from '$lib/sync/powersync/db/db.svelte'
-import { queueable } from '$lib/sync/powersync/queue/contract/queueable'
 import { isOnline } from '$lib/ui/connectivity/online.svelte'
 import type { Checked } from '@grnyte/shared/app/checkSession'
 import { parseConflicts } from '@grnyte/shared/forms/conflicts'
 import { answerOf, enqueue, settleShown, type Conflict, type QueueEntry } from '@grnyte/shared/queue/queue'
+import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { refreshReads } from '../resource/source.svelte'
 import { answered, offlineRejection, queued, refusal, type WriteOptions } from './writeResult'
 
@@ -71,7 +71,7 @@ export function setWriteToken(read: ReadSession, userId: string | undefined, che
 /** `write`: one POST to the app server, resent under the same id when it fails on the way. */
 export async function write<T = void>(mutation: Mutation, opts?: WriteOptions<T>): Promise<MutationResult<T>> {
   const { args, mutator } = mutation
-  const entry = opts?.direct ? undefined : queueable[mutator.mutatorName]
+  const entry = opts?.direct ? undefined : sharedQueueable[mutator.mutatorName]
   if (entry != null) return queue(mutator.mutatorName, entry, args as never, opts)
 
   if (!isOnline()) {

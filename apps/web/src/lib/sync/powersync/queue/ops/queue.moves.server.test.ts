@@ -8,8 +8,8 @@ import {
 import { placeKey } from '@grnyte/shared/queue/keys'
 import { createUploader, enqueue, type QueueEntry } from '@grnyte/shared/queue/queue'
 import { db, outcomes, send, sent, state } from '@grnyte/shared/queue/queue.harness'
+import { sharedQueueable as queueable } from '@grnyte/shared/queue/queueable'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { queueable } from '../contract/queueable'
 
 const refused = { json: { message: '{"message":"routes_movedFirst"}' }, ok: false, status: 409 }
 const applied = { json: { data: null }, ok: true, status: 200 }

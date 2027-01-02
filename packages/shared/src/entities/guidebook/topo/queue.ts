@@ -1,10 +1,10 @@
-import * as z from '$lib/components/forms/validation/zod'
-import { placeKey, subjectKey } from '@grnyte/shared/queue/keys'
-import { deviceNid, deviceRefs, markPending, nidOf, type QueueEntry } from '@grnyte/shared/queue/queue'
-import { describeRow, onDevice } from '@grnyte/shared/queue/subject'
-import { convertPathToPoints } from '@grnyte/shared/topo/path'
-import { listedFirst } from '../lines/order'
-import { reorderToposSchema, saveTopoLinesSchema } from '../model/dto'
+import { listedFirst } from '#entities/guidebook/topo/order'
+import { reorderToposSchema, saveTopoLinesSchema } from '#entities/guidebook/topo/schema'
+import * as z from '#forms/zod'
+import { placeKey, subjectKey } from '#queue/keys'
+import { deviceNid, deviceRefs, markPending, nidOf, type QueueEntry } from '#queue/queue'
+import { describeRow, onDevice } from '#queue/subject'
+import { convertPathToPoints } from '#topo/path'
 
 type StoredLine = { id: string; live: number; path: null | string; route_fk: null | number; top_type: string }
 
@@ -75,8 +75,9 @@ async function applyChange(
     if (row != null && visible(row)) await tx.execute('delete from topo_routes where id = ?', [row.id])
   } else if (row == null) {
     await tx.execute(
-      'insert into topo_routes (id, nid, path, route_fk, topo_fk, top_type, region_fk) values (?, ?, ?, ?, ?, ?, ?)',
-      [crypto.randomUUID(), deviceNid(), line.path, at.routeFk, at.topoId, line.topType, at.regionFk],
+      // PowerSync adds uuid() (v4) to SQLite; the shared package has no `crypto`.
+      'insert into topo_routes (id, nid, path, route_fk, topo_fk, top_type, region_fk) values (uuid(), ?, ?, ?, ?, ?, ?)',
+      [deviceNid(), line.path, at.routeFk, at.topoId, line.topType, at.regionFk],
     )
   } else if (row.path !== line.path || row.top_type !== line.topType) {
     await tx.execute('update topo_routes set path = ?, top_type = ? where id = ?', [line.path, line.topType, row.id])

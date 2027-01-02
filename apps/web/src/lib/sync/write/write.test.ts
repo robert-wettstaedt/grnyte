@@ -27,14 +27,15 @@ vi.mock('$lib/sync/powersync/db/db.svelte', () => ({
   getPowerSync: () => db,
   noteQueued: async () => {},
 }))
-vi.mock('$lib/sync/powersync/queue/contract/queueable', async (original) => ({
-  queueable: {
-    ...(await original<{ queueable: object }>()).queueable,
+vi.mock('@grnyte/shared/queue/queueable', async (original) => ({
+  ...(await original<object>()),
+  sharedQueueable: {
+    ...(await original<{ sharedQueueable: object }>()).sharedQueueable,
     'ascents.create': { name: 'ascent entry' },
     'reactions.deleteComment': { name: 'delete entry' },
   },
 }))
-const { queueable } = await import('$lib/sync/powersync/queue/contract/queueable')
+const { sharedQueueable: queueable } = await import('@grnyte/shared/queue/queueable')
 const { restoreArea } = await import('$lib/entities/guidebook/area/write/writes')
 const { restoreBlock } = await import('$lib/entities/guidebook/block/write/writes')
 const { restoreRoute } = await import('$lib/entities/guidebook/route/write/writes')

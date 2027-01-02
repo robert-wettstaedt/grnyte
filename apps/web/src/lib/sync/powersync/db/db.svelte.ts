@@ -16,7 +16,7 @@ import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { namesRow, type SubjectTable } from '@grnyte/shared/queue/keys'
 import { queuedChanges, queuedSubjects, queuedWrites, requeueGroup, settle } from '@grnyte/shared/queue/queue'
-import { READ_STATE } from '@grnyte/shared/queue/queueable'
+import { READ_STATE, sharedQueueable } from '@grnyte/shared/queue/queueable'
 import { readRefusals } from '@grnyte/shared/queue/refusals'
 import {
   PowerSyncDatabase,
@@ -26,7 +26,6 @@ import {
 } from '@powersync/web'
 import type { Session } from '@supabase/supabase-js'
 import { SvelteSet } from 'svelte/reactivity'
-import { queueable } from '../queue/contract/queueable'
 import { queuedKey } from '../queue/queuedOnDevice'
 import { pinAnswer, releaseAnswer, undoSnapshot } from '../queue/undo'
 import { lockWaits } from './lock'
@@ -518,7 +517,7 @@ export function refusalsAnswered(): boolean {
 
 /** Queues again the writes kept with refused create `id`, once its add form queued it again. */
 export async function requeueRefusal(id: string): Promise<void> {
-  if (db != null && userId != null) await requeueGroup(db, id, queueable, userId)
+  if (db != null && userId != null) await requeueGroup(db, id, sharedQueueable, userId)
 }
 
 /** False only if refused within the wait. Blocked or queued is true: it completes once the last connection closes,
@@ -661,7 +660,7 @@ function watchQueued(opened: PowerSyncDatabase): void {
   let latest = 0
   const read = async () => {
     const asked = ++latest
-    const subjects = await queuedSubjects(opened, queueable)
+    const subjects = await queuedSubjects(opened, sharedQueueable)
     // A slower older read must not overwrite a newer one; an equal list keeps every reader still.
     if (db !== opened || asked !== latest || subjects.join() === queuedNames.join()) return
     queuedNames = subjects
@@ -693,7 +692,7 @@ function watchQueued(opened: PowerSyncDatabase): void {
 
 function watchRefusals(opened: PowerSyncDatabase): void {
   const read = async () => {
-    const next = (await readRefusals(opened, queueable)).map(({ subject, ...refusal }) => ({
+    const next = (await readRefusals(opened, sharedQueueable)).map(({ subject, ...refusal }) => ({
       ...refusal,
       subject: subject == null ? undefined : namedSubject(subject),
     }))

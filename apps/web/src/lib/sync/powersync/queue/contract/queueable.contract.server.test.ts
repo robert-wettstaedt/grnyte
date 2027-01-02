@@ -3,7 +3,6 @@ import { nativeQueueable } from '@grnyte/shared/queue/queueable'
 import { getMutator, InputValidationError, isMutator } from '@rocicorp/zero'
 import type { StandardSchemaV1 } from '@standard-schema/spec'
 import { describe, expect, it } from 'vitest'
-import { queueable } from './queueable'
 import contract from './queueable.contract.json'
 
 /** Each stored shape: a name lists several when its args name a row by serial or by uuid. */
@@ -14,7 +13,7 @@ const intents = Object.entries(contract).flatMap(([name, shapes]) =>
 // A device may hold these intents across a release: each name and args shape must stay accepted.
 describe('the intents a device may have queued', () => {
   it('has a stored shape for every mutator the web or the native app queues, and no other', () => {
-    expect(Object.keys(contract).sort()).toEqual(Object.keys({ ...queueable, ...nativeQueueable }).sort())
+    expect(Object.keys(contract).sort()).toEqual(Object.keys(nativeQueueable).sort())
   })
 
   it.each(intents)('the server still accepts a %s intent this release stores', async (name, args) => {

@@ -23,13 +23,13 @@ import {
   syncConnection,
   uploadProgress,
 } from '$lib/sync/powersync/db/db.svelte'
-import { queueable } from '$lib/sync/powersync/queue/contract/queueable'
 import { queuedOnDevice } from '$lib/sync/powersync/queue/queuedOnDevice'
 import type { ConnectionName } from '$lib/sync/resource/connection'
 import { refreshReads, setReadUser } from '$lib/sync/resource/source.svelte'
 import { deliver, setWriteToken } from '$lib/sync/write/write'
 import { checkSession, type Checked } from '@grnyte/shared/app/checkSession'
 import { createUploader } from '@grnyte/shared/queue/queue'
+import { sharedQueueable } from '@grnyte/shared/queue/queueable'
 import type { Session, SupabaseClient } from '@supabase/supabase-js'
 
 /** A stuck clear must not keep the next account on the old screen. */
@@ -127,7 +127,7 @@ export function start(
   initPowerSync(session, syncToken, {
     // shortcut: dev falls back to the local service until PUBLIC_POWERSYNC_URL is in every .env.
     endpoint: env.PUBLIC_POWERSYNC_URL || (dev ? 'http://localhost:58100' : ''),
-    upload: createUploader({ applied: () => refreshReads(), entries: queueable, send: deliver }),
+    upload: createUploader({ applied: () => refreshReads(), entries: sharedQueueable, send: deliver }),
   })
 }
 
