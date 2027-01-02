@@ -1,4 +1,3 @@
-// fallow-ignore-file unused-file -- the inbox's page reads it (#2029)
 import { INBOX_SQL } from '@grnyte/shared/powersync/sql'
 import { usePowerSync, useStatus } from '@powersync/react'
 import { useEffect, useMemo, useRef, useState } from 'react'

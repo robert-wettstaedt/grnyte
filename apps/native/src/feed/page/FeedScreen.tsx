@@ -1,10 +1,10 @@
 import { useIsFocused } from 'expo-router'
 import { useReader } from '../../account/useReader'
 import { useNow } from '../../i18n/ago'
-import { useShowOnMap } from '../../map/place/places'
 import { Markdown } from '../../markdown/Markdown'
 import { openMedia } from '../../media/open'
 import { openPage } from '../../pages/onTab'
+import { useOpenTarget } from '../../pages/useOpenTarget'
 import { m } from '../../paraglide/messages'
 import { useGradeOf } from '../../settings/useGradeOf'
 import { useBarInset } from '../../shell/barInset'
@@ -15,7 +15,6 @@ import type { PillOffer } from '../../ui/pill/pill'
 import { usePillOffer } from '../../ui/pill/usePillOffer'
 import { toaster } from '../../ui/toast/toaster'
 import { FeedCard } from '../card/FeedCard'
-import type { Target } from '../card/target'
 import { useFeed } from '../data/useFeed'
 import { FeedList } from './FeedList'
 import { endOf } from './items'
@@ -32,7 +31,7 @@ export function FeedScreen() {
   const now = useNow()
   const reader = useReader()
   const gradeOf = useGradeOf()
-  const showOnMap = useShowOnMap()
+  const follow = useOpenTarget()
   // By name, or the compiler takes all of `feed`, and each message of a sync draws every entry again.
   const { loadOlder, newCount, react: save, retry, state, views } = feed
 
@@ -52,11 +51,6 @@ export function FeedScreen() {
       : state === 'failed' || state === 'notDownloaded'
         ? readNotice(state, retry)
         : undefined
-  const follow = (target: Target) => {
-    if ('gap' in target) return notYet(target.gap)
-    if ('page' in target) return openPage(target.page)
-    showOnMap(target.place)
-  }
   const react = (eventId: number, emoji: string | undefined) =>
     void save(eventId, emoji).catch((cause: unknown) => {
       console.error('[feed] reaction not stored', cause)
@@ -65,13 +59,11 @@ export function FeedScreen() {
   return (
     <FeedList
       bottom={useBarInset()}
-      end={endOf(feed)}
+      end={{ end: endOf(feed), onOlder: loadOlder, onRetry: retry }}
       list={list}
       loading={state === 'loading'}
       notice={notice && { ...notice, announce: inFront }}
       now={now}
-      onOlder={loadOlder}
-      onRetry={retry}
       renderEntry={(view) => (
         <FeedCard
           gradeOf={gradeOf}

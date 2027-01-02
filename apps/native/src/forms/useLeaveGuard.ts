@@ -46,7 +46,7 @@ export function useLeaveGuard(dirty: boolean) {
     return () => back.remove()
   }, [guarded, router])
   const lift = useRef<() => void>(() => undefined)
-  const release = usePreventRemove(guarded, ({ data, repeat }) => {
+  const release = usePreventRemove(guarded, ({ data }) => {
     if (stopped.action !== data.action) stopped = { action: data.action, free: [] }
     const { free } = stopped
     free.push(() => {
@@ -63,8 +63,9 @@ export function useLeaveGuard(dirty: boolean) {
       if (answer == null) return held.current()
       const behind = navigation.canGoBack()
       free.forEach((pass) => pass())
-      repeat()
-      // `repeat` cannot replay the way to the start page.
+      // Not `repeat`: it names this page as the source, and the router then drops a `dismissTo`.
+      navigation.dispatch({ ...data.action, source: data.action.source })
+      // This cannot replay the way to the start page.
       if (!behind) leave()
     })
   })

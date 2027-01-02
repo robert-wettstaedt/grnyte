@@ -1,9 +1,10 @@
 import type { ComponentProps } from 'react'
+import type { Target } from '../../pages/target'
 import { AscentEntry } from '../ascent/AscentEntry'
 import { EditEntry } from '../entry/edit/EditEntry'
 import { PlainEntry } from '../entry/PlainEntry'
 import { PlaceEntry } from '../place/PlaceEntry'
-import { isAscents, isPlaces, leadsTo, targetOf, type Target } from './target'
+import { isAscents, isPlaces, leadsTo, targetOf } from './target'
 
 interface Props extends Omit<ComponentProps<typeof AscentEntry>, 'closes'> {
   /** Goes where an entry, or one of its rows, leads. */

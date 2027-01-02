@@ -2130,6 +2130,7 @@
   "push_signupTitle": "{username} signed up",
   "push_testBody": "Push is working on this device.",
   "push_testTitle": "Test notification",
+  "push_turnOn": "Turn on",
   "push_unavailable": "Background notifications aren’t available on this phone. New notifications show up when you open the app.",
   "push_unsupported": "This browser can’t receive notifications.",
   "queryState_empty": "Nothing here yet.",

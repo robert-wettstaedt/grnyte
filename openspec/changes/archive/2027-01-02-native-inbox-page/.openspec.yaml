@@ -1,0 +1,22 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2029
+x-paths:
+  - apps/native/src/inbox/**
+  - apps/native/src/feed/page/**
+  - apps/native/src/feed/card/*.ts*
+  - apps/native/src/pages/target*.ts
+  - apps/native/src/pages/useOpenTarget.ts
+  - apps/native/src/push/**
+  - apps/native/src/auth/ui/ActionButton.tsx
+  - apps/native/src/forms/useLeaveGuard.ts
+  - packages/shared/messages/*.json
+  - apps/native/src/shell/**
+  - apps/native/src/app/(tabs)/_layout*.tsx
+  - apps/native/src/app/(tabs)/feed/**
+  - apps/native/src/app/+native-intent.ts
+  - apps/native/src/start/*.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/ui/gaps.ts
+  - apps/native/AGENTS.md
+  - .agents/skills/ux-research/findings/2029-inbox-page.md

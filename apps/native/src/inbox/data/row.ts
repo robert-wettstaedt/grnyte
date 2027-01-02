@@ -23,6 +23,8 @@ export interface InboxItem {
     commentId: number | undefined
     decisionId: number | undefined
     eventId: number | undefined
+    /** The video of a ready video, while it is there. */
+    fileId: string | undefined
     regionId: number
     sourceType: NotificationSourceType
   }
@@ -68,6 +70,7 @@ export function toInboxRow(row: StoredNotification, context: EventContext, unrea
       commentId: given(row.reaction_fk),
       decisionId: given(row.decision_fk),
       eventId: given(row.event_fk),
+      fileId: sourceType === 'video_ready' ? row.file?.id : undefined,
       regionId: row.region_fk,
       sourceType,
     },

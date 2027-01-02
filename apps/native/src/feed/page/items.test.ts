@@ -26,6 +26,11 @@ test('each day has a heading', () => {
   expect(listItems([])).toEqual([])
 })
 
+test('a notification has a number as its id, and a key all the same', () => {
+  const notification = { createdAt: FEED_NOW, id: 7 }
+  expect(listItems([notification])[1]).toEqual({ key: '7', view: notification })
+})
+
 test('a heading starts with a large letter', () => {
   expect([0, 1, 3].map((days) => headingOf(TODAY - days * DAY, FEED_NOW))).toEqual(['Today', 'Yesterday', '3 days ago'])
   setLocale('de', { reload: false })

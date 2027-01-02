@@ -18,7 +18,7 @@ const phone = ({ permission = ALLOWED } = {}) => {
     asked: 0,
     onCall: () => {},
     onRead: (_token: string) => {},
-    onRequest: ALLOWED,
+    onRequest: ALLOWED as Error | Permission,
     permission,
     session: 'bearer-1' as string | undefined,
     token: 'token-1' as Error | Promise<string> | string,
@@ -35,6 +35,7 @@ const phone = ({ permission = ALLOWED } = {}) => {
     permission: async () => world.permission,
     request: async () => {
       world.asked += 1
+      if (world.onRequest instanceof Error) throw world.onRequest
       return (world.permission = world.onRequest)
     },
     session: async () => world.session,
@@ -310,7 +311,7 @@ describe('the ask', () => {
     expect(calls).toEqual([REGISTER])
   })
 
-  it('stores and sends nothing when refused', async () => {
+  it('registers and sends nothing when refused', async () => {
     const { calls, held, push, world } = phone({ permission: NOT_ASKED })
     world.onRequest = REFUSED
 
@@ -318,7 +319,24 @@ describe('the ask', () => {
 
     expect(push.view().state).toBe('denied')
     expect(calls).toEqual([])
-    expect(held.size).toBe(0)
+    expect(held).toEqual(new Map([['grnyte.push.dismissed', '1']]))
+  })
+
+  // Android would ask again after a first refusal, and after the person turned notifications off in its settings.
+  it.each([NOT_ASKED, REFUSED, ALLOWED])('retires the ask after any answer (%o)', async (answer) => {
+    const { push, world } = phone({ permission: NOT_ASKED })
+    world.onRequest = answer
+    await push.enable()
+    world.permission = NOT_ASKED
+    await push.sync()
+    expect(push.view()).toEqual({ dismissed: true, state: 'prompt' })
+  })
+
+  it('keeps the ask where the question never came up', async () => {
+    const { push, world } = phone({ permission: NOT_ASKED })
+    world.onRequest = new Error('no activity')
+    await push.enable()
+    expect(push.view()).toEqual({ dismissed: false, state: 'prompt' })
   })
 
   it('keeps a dismissal on the device', async () => {

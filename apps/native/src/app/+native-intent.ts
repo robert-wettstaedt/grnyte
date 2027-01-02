@@ -1,8 +1,13 @@
-import type { NativeIntent } from 'expo-router'
+import { router, type NativeIntent } from 'expo-router'
 import { onTab } from '../pages/onTab'
 
-/** A route or its ascents, from the web's address or the app's own scheme. */
-const ROUTE = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?(routes\/[^/?#]+(?:\/ascents)?)\/?(?=[?#]|$)/
+/** The web's address or the app's own scheme. */
+const ORIGIN = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?/.source
+
+/** A route or its ascents. */
+const ROUTE = new RegExp(`${ORIGIN}(routes/[^/?#]+(?:/ascents)?)/?(?=[?#]|$)`)
+
+const INBOX = new RegExp(`${ORIGIN}notifications/?(?=[?#]|$)`)
 
 /** A region's own page, which stands in the Profile tab. */
 const REGION = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?regions\/(\d+)\/?(?=[?#]|$)/
@@ -14,6 +19,13 @@ const LATER_PAGE = /(\/(?:add|edit|location|merge))\/[^?#]*/
 export const redirectSystemPath: NonNullable<NativeIntent['redirectSystemPath']> = ({ initial, path }) => {
   // To the running app a link without a page would put the empty first page over a form that asks before it closes.
   if (!initial && /^([\w.+-]+:)?\/*([?#].*)?$/.test(path)) return null
+  if (INBOX.test(path)) {
+    if (initial) return path.replace(INBOX, '/feed/notifications')
+    // The router would put nothing below the page of a link while the feed was never opened. Back to the tabs, not over
+    // what is open, so that a form asks first.
+    router.dismissTo('/feed/notifications', { withAnchor: true })
+    return null
+  }
   const route = ROUTE.exec(path)
   if (route) return onTab(`/${route[1]}${path.slice(route[0].length)}`)
   const region = REGION.exec(path)

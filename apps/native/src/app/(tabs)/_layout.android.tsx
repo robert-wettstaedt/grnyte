@@ -4,6 +4,7 @@ import { useSafeAreaInsets, type EdgeInsets } from 'react-native-safe-area-conte
 import { useIsHeld } from '../../accessory/held'
 import { useAway } from '../../accessory/useAway'
 import { Icon } from '../../icons/Icon'
+import { useUnread } from '../../inbox/data/useUnread'
 import { useBarHidden } from '../../map/place/places'
 import { m } from '../../paraglide/messages'
 import { BarInsetContext } from '../../shell/barInset'
@@ -34,6 +35,7 @@ export default function TabsLayout() {
   const hidden = useBarHidden() || (held && shape === 'pill')
   const away = useAway(hidden, PILL_HEIGHT + 2 * PILL_GAP + insets.bottom)
   const name = useOwnName()
+  const unread = useUnread()
 
   return (
     <Tabs style={{ flex: 1, flexDirection: bar.direction }}>
@@ -56,6 +58,7 @@ export default function TabsLayout() {
                 key={scale}
                 label={m[tab.label]()}
                 shape={bar.item}
+                unread={tab.name === 'feed' ? unread : undefined}
               />
             </TabTrigger>
           ))}

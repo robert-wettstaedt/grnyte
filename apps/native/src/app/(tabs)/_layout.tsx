@@ -1,6 +1,8 @@
 import { ICONS } from '@grnyte/shared/theme/icons'
 import { NativeTabs } from 'expo-router/native-tabs'
 import { useIsHeld } from '../../accessory/held'
+import { withUnread } from '../../inbox/way/count'
+import { useFeedDot } from '../../inbox/way/useFeedDot'
 import { useBarHidden } from '../../map/place/places'
 import { m } from '../../paraglide/messages'
 import { AVATARS } from '../../shell/avatars'
@@ -18,6 +20,8 @@ export default function TabsLayout() {
   const avatar = AVATARS[useOwnName()?.charAt(0).toLowerCase() ?? '']
   const attached = useIsHeld()
   const hidden = useBarHidden()
+  const unread = useFeedDot()
+  const counts: Partial<Record<string, number>> = { feed: unread }
   return (
     <NativeTabs
       // A form opened from a page would else take the page's bar away with it.
@@ -31,8 +35,13 @@ export default function TabsLayout() {
         <TabAccessory />
       </NativeTabs.BottomAccessory>
       {TABS.map((tab) => (
-        <NativeTabs.Trigger key={tab.name} name={tab.name}>
+        <NativeTabs.Trigger
+          accessibilityLabel={withUnread(m[tab.label](), counts[tab.name])}
+          key={tab.name}
+          name={tab.name}
+        >
           <NativeTabs.Trigger.Label>{m[tab.label]()}</NativeTabs.Trigger.Label>
+          {tab.name === 'feed' && <NativeTabs.Trigger.Badge hidden={!unread} />}
           {tab.name === 'profile' && avatar ? (
             <NativeTabs.Trigger.Icon renderingMode="original" src={avatar} />
           ) : (

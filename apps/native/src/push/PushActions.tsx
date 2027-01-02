@@ -29,13 +29,16 @@ export function PushActions({
   return (
     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
       <ActionButton
-        busy={busy}
+        // No spinner: a narrower button would pull up the page below while the system asks.
+        disabled={busy}
         inline
-        label={m.push_enable()}
+        // Short beside the second button, so that both fit in one row on a small phone.
+        label={m.push_turnOn()}
         onPress={() => {
           setBusy(true)
           void onEnable().finally(() => setBusy(false))
         }}
+        said={m.push_enable()}
         testID="push-enable"
       />
       {dismissible ? (

@@ -174,10 +174,12 @@ it('hands the page the stored ids a row opens with', async () => {
     commentId: 8,
     decisionId: undefined,
     eventId: 7,
+    fileId: undefined,
     regionId: 1,
     sourceType: 'comment',
   })
   expect(sources[TYPES.indexOf('content_removed')]).toMatchObject({ decisionId: 3 })
+  expect(sources[TYPES.indexOf('video_ready')]).toMatchObject({ fileId: 'video' })
 })
 
 it('carries the id, the time and whether it was unread on arrival', async () => {
