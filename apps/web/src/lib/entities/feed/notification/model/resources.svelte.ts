@@ -2,13 +2,11 @@ import type { RegionMembership } from '$lib/entities/membership/region/model/dto
 import { usersSettled } from '$lib/sync/powersync/db/db.svelte'
 import { sqlResource } from '$lib/sync/powersync/live/resource.svelte'
 import type { QueryResource } from '$lib/sync/resource/resource.svelte'
+import { UNREAD_CAP } from '@grnyte/shared/entities/feed/notification/unread'
 import { cardRow, NOTIFICATION_ROW } from '@grnyte/shared/powersync/cardTree'
 import { INBOX_SQL, UNREAD_SQL } from '@grnyte/shared/powersync/sql'
 import type { NotificationListItem } from './dto'
 import { toNotification, type NotificationRow } from './mapper'
-
-/** As the Zero module's: the bell says "99+" past it. */
-export const UNREAD_CAP = 99
 
 // A row draws its entity from guidebook, activity, media and member rows.
 const STREAMS = ['inbox', 'guidebook', 'region_activity', 'media', 'members']

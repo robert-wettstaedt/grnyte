@@ -7,6 +7,7 @@ const NO_LOOK = [
   join('ascents', 'screen', 'AscentLink.tsx'),
   join('ascents', 'screen', 'AscentsScreen.tsx'),
   join('feed', 'page', 'FeedScreen.tsx'),
+  join('inbox', 'data', 'AppBadge.tsx'),
   join('feed', 'change', 'topo', 'WithTopos.tsx'),
   join('map', 'explore', 'results', 'SearchCover.tsx'),
   join('map', 'explore', 'results', 'SearchList.tsx'),

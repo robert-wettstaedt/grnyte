@@ -7,11 +7,11 @@
   import { resolve } from '$app/paths'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import type { EventCategory } from '$lib/entities/feed/event/model/dto'
-  import { UNREAD_CAP } from '$lib/entities/feed/notification/model/resources.svelte'
   import type { UserRegion } from '$lib/entities/membership/region/model/dto'
   import { regionDisplayName } from '$lib/entities/membership/region/model/mapper'
   import type { UserListItem } from '$lib/entities/membership/user/model/dto'
   import { m } from '$lib/paraglide/messages'
+  import { UNREAD_CAP } from '@grnyte/shared/entities/feed/notification/unread'
   import { SegmentedControl } from '@skeletonlabs/skeleton-svelte'
   import EventFilterSheet from './EventFilterSheet.svelte'
 

@@ -1,0 +1,16 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2028
+x-paths:
+  - packages/shared/src/entities/feed/notification/**
+  - packages/shared/src/powersync/sql.ts
+  - apps/web/src/lib/entities/feed/notification/**
+  - apps/web/src/lib/entities/feed/event/feed/EventFilters.svelte
+  - apps/web/src/routes/(app)/+layout.svelte
+  - apps/native/src/inbox/data/**
+  - apps/native/src/feed/data/event.ts
+  - apps/native/src/feed/data/useFeed.ts
+  - apps/native/src/feed/context/**
+  - apps/native/src/start/SignedIn.tsx
+  - apps/native/src/stories.test.ts
+  - .fallow-health-baseline.json
