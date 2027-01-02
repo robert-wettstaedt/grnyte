@@ -1,8 +1,11 @@
 import { FieldGroup, ListItem, Text } from '@expo/ui'
 import type { SettingsArgs } from '@grnyte/shared/entities/membership/user/queue'
+import { leading } from '../map/explore/filter/rows/leading'
 import { usePickerRow } from '../map/explore/filter/rows/usePickerRow'
 import { SheetForm } from '../map/sheet/SheetForm'
 import { m } from '../paraglide/messages'
+import type { RegionItem } from '../regions/regions'
+import { useRows } from '../regions/rows'
 import { useBarInset } from '../shell/barInset'
 import { useLeaving } from './leaving'
 
@@ -15,6 +18,9 @@ interface Props {
   onChange: (choice: SettingsArgs) => void
   onLanguage: () => void
   onNotifications: () => void
+  onRegion: (id: number) => void
+  /** The regions the person belongs to. None: no section. */
+  regions: readonly RegionItem[]
   settings: Settings
 }
 
@@ -36,9 +42,10 @@ const units = () =>
   ] as const
 
 /** The settings page's rows. A choice is reported, never kept here. */
-export function SettingsForm({ language, onChange, onLanguage, onNotifications, settings }: Props) {
+export function SettingsForm({ language, onChange, onLanguage, onNotifications, onRegion, regions, settings }: Props) {
   const pickerRow = usePickerRow()
   const leaving = useLeaving()
+  const rows = useRows(regions.some(({ name }) => name == null))
   return (
     <SheetForm bottom={useBarInset()}>
       <FieldGroup.Section title={m.settings_language()}>
@@ -78,6 +85,15 @@ export function SettingsForm({ language, onChange, onLanguage, onNotifications, 
           {m.settings_notifications()}
         </ListItem>
       </FieldGroup.Section>
+      {regions.length > 0 && (
+        <FieldGroup.Section title={m.settings_regions()}>
+          {regions.map(({ id, name, role = '' }) => (
+            <ListItem key={id} testID={`region-${id}`} {...leading(role, () => onRegion(id))}>
+              {rows.title(name)}
+            </ListItem>
+          ))}
+        </FieldGroup.Section>
+      )}
     </SheetForm>
   )
 }

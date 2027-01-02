@@ -1,4 +1,4 @@
-import { m } from '../../paraglide/messages'
+import { m } from '../paraglide/messages'
 
 const ROLES = new Map([
   ['owner', m.roles_owner],
