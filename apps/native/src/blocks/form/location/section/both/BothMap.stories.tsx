@@ -8,7 +8,7 @@ const MINE = { estimated: false, lat: 47.9959, long: 7.8522 }
 const THEIRS = { estimated: false, lat: 47.99615, long: 7.85355 }
 
 const meta = {
-  args: { mine: MINE, name: 'Anna', side: 'mine', theirs: THEIRS },
+  args: { mine: MINE, names: { mine: 'Mine', theirs: 'Anna' }, side: 'mine', theirs: THEIRS },
   component: BothMap,
   decorators: [withMedia],
   render: function Render(args) {
@@ -32,4 +32,4 @@ export const CloseTogether: Story = { args: { theirs: { ...MINE, lat: 47.995936 
 export const FarApart: Story = { args: { theirs: { ...THEIRS, lat: 48.85, long: 8.25 } } }
 /** One is a rough guess, on the same spot. */
 export const OneSpot: Story = { args: { theirs: { ...MINE, estimated: true } } }
-export const LongName: Story = { args: { name: 'annemarie-hinterwaldner-oberhuber' } }
+export const LongName: Story = { args: { names: { mine: 'Mine', theirs: 'annemarie-hinterwaldner-oberhuber' } } }

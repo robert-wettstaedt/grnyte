@@ -28,6 +28,7 @@ export const Level: Story = {}
 export const DeepPath: Story = { args: { path: DEEP } }
 export const NeighboursFirst: Story = {
   args: {
+    intro: 'Moss Wall at the waterfall will be merged into the sector you pick.',
     pinned: [
       { id: 4, kind: 'sector', title: 'Moss Wall' },
       { id: 5, kind: 'sector', title: 'Behind the waterfall' },

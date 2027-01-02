@@ -9,7 +9,6 @@ export const GAPS = [
   'edit-topos',
   'edit-line',
   'reorder-blocks',
-  'merge',
   'delete',
   'select-move',
   'pin-fix',

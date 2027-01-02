@@ -15,6 +15,7 @@ import { keyOf, type Crumb, type PickerItem } from './item'
 import { backStep } from './path/back'
 import { PathLine } from './path/PathLine'
 import { useBackUp } from './path/useBackUp'
+import { PickerIntro } from './PickerIntro'
 import { cellsOf, loadingCells, type Cell } from './rows/cells'
 import { PickerRow } from './rows/PickerRow'
 import { usePlaced } from './rows/usePlaced'
@@ -25,6 +26,8 @@ export interface PlacePickerProps {
   covered?: number
   /** What an empty level says. A search without a match says its own words. */
   emptyLabel: string
+  /** A line above the rows of a level: what the pick is for. A search leaves it out. */
+  intro?: string
   /** The rows of this `query` and level, never the former one's: the first order that shows is kept. */
   items: PickerItem[]
   /** A part of the path was pressed, or Android's back: show that level. `path` shows only with it. */
@@ -58,6 +61,7 @@ const ROW = 64
 export function PlacePicker({
   covered,
   emptyLabel,
+  intro,
   items,
   onJump,
   onOpen,
@@ -159,6 +163,7 @@ export function PlacePicker({
             keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
             keyExtractor={({ key }) => key}
+            ListHeaderComponent={intro != null && !searching ? <PickerIntro text={intro} /> : undefined}
             nestedScrollEnabled
             renderItem={({ item: cell }: { item: Cell }) =>
               cell.type === 'heading' ? (

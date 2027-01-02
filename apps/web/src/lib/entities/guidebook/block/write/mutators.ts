@@ -15,7 +15,7 @@ import { restoreBlockSchema } from '../model/dto'
 // and a reorder or a pin is answered by the server's rows rather than drawn first.
 const waitForServer = async () => {}
 
-// Native app, first build 0.1.0, calls `move` and `update`.
+// Native app, first build 0.1.0, calls `merge`, `move` and `update`.
 export const blocksMutatorDefs = {
   blocks: {
     create: defineMutator(createBlockSchema, waitForServer),

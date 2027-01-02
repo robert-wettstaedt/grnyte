@@ -43,6 +43,7 @@ By concern, no barrels. What a module does stands in its own comments; this is w
   climber's letter on a disc; `null` is someone who can no longer be named.
 - `src/inbox/`: the notification inbox. `row/InboxRow` draws one notification from an `InboxRowView`, on the feed's
   card and head (`feed/entry/sentence/EntryHead`).
+- `src/merge/`: the form that folds an area, a block or a route into the one that stays, one for all three.
 - `src/actions/`: the action row and more menu of every place and route screen, and who sees what in them.
 - `src/topo/`, `src/media/`: topos, whose `RowTopo` stands for a block or a route in its row; photos and videos.
   `media/sources.ts` is the one place that builds an image request: a screen passes files (`FILE_SQL`, `toMediaFile`)

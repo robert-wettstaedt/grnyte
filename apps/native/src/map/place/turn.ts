@@ -3,7 +3,7 @@ import { isForm } from './surface'
 /** What comes once the place's sheet has left: a page pushed over that one would be a modal. */
 export type Aside = `/explore/${string}` | FormPath | MapSheet
 /** A form that the place's sheet makes way for. */
-export type FormPath = `/${string}/add` | `/${string}/edit` | `/${string}/move` | `/blocks/${number}/location`
+export type FormPath = `/${string}/${'add' | 'edit' | 'merge' | 'move'}` | `/blocks/${number}/location`
 export type MapSheet = '/map-credits' | '/map-filter' | '/map-layers'
 
 /** One sheet at a time. iOS drops one that is asked for while another still slides away. So after one that the app itself

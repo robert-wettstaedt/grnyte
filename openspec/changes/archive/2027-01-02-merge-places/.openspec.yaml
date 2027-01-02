@@ -1,0 +1,26 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2002
+x-paths:
+  - packages/shared/messages/*.json
+  - apps/native/src/merge/**
+  - apps/native/src/app/(modals)/**
+  - apps/native/src/picker/P*
+  - apps/native/src/map/place/**
+  - apps/native/src/blocks/form/location/section/**
+  - apps/native/src/forms/fields/tags/**
+  - apps/native/src/forms/actions/*Queued*.ts
+  - apps/native/src/blocks/form/BlockMove.tsx
+  - apps/native/src/auth/ui/useSubmit.ts
+  - apps/native/src/forms/fields/grade/*.stories.tsx
+  - apps/native/src/forms/fields/tapped/rating/*.stories.tsx
+  - apps/native/src/forms/fields/firstAscensionists/*.stories.tsx
+  - apps/native/src/route/page/**
+  - apps/native/src/app/+native-intent.ts
+  - apps/native/src/start/*.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/ui/gaps.ts
+  - apps/native/AGENTS.md
+  - apps/native/.claude/rules/android.md
+  - apps/web/src/lib/entities/guidebook/*/write/mutators.ts
+  - .agents/skills/ux-research/findings/2002-merging.md

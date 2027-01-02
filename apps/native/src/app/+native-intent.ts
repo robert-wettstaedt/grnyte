@@ -8,7 +8,7 @@ const ROUTE = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?(routes\/[^/?#]+(?:\
 const REGION = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?regions\/(\d+)\/?(?=[?#]|$)/
 
 /** A page that a form or the map of a block opens itself, after its own path. */
-const LATER_PAGE = /(\/(?:add|edit|location))\/[^?#]*/
+const LATER_PAGE = /(\/(?:add|edit|location|merge))\/[^?#]*/
 
 /** From a link, a sign-in page or a later page of a form would stand there with no way back. */
 export const redirectSystemPath: NonNullable<NativeIntent['redirectSystemPath']> = ({ initial, path }) => {

@@ -60,6 +60,15 @@ export function close({ count, visits }: History): History {
   return { count, visits: below ? visits.slice(0, 1) : [] }
 }
 
+/** After a merge: every visit of `from` is one of `to`, which the camera frames where it is the open place. */
+export function replaced({ count, move, visits }: History, from: string, to: string): History {
+  // Without its `uuid`, or the visit would follow the source again.
+  const renamed = visits.map((visit) => (visit.key === from ? { id: visit.id, key: to, view: visit.view } : visit))
+  const left = renamed.filter(({ key }, at) => key !== renamed[at + 1]?.key)
+  const opened = visits.at(-1)?.key === from
+  return opened ? showAgain({ count, visits: left }) : { count, move, visits: left }
+}
+
 /** The key of the search results, which stand in the history as a place does. */
 export const RESULTS = 'results'
 

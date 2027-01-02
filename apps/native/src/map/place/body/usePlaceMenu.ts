@@ -23,7 +23,7 @@ export function usePlaceMenu({ blocks, kind, owner }: Details, id: number): RowM
     entries,
     // fallow-ignore-next-line complexity -- CRAP only: no component runner; which entries show is tested, checked on devices
     onSelect: (entry) => {
-      if (entry === 'edit' || entry === 'move') openForm(`/${folder}/${id}/${entry}`)
+      if (entry === 'edit' || entry === 'merge' || entry === 'move') openForm(`/${folder}/${id}/${entry}`)
       else if (entry === 'move-on-map') openForm(`/blocks/${id}/location`)
       else if (entry === 'add-parking') openForm(`/areas/${id}/parking/edit`)
       else notYet(entry)

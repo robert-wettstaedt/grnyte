@@ -1,6 +1,5 @@
 import { useWindowDimensions } from 'react-native'
 import { StillMap } from '../../../../../feed/place/map/StillMap'
-import { m } from '../../../../../paraglide/messages'
 import type { Both } from './both'
 import { NamedSpot } from './NamedSpot'
 import { edgesOf, firstIsAbove } from './room'
@@ -10,7 +9,7 @@ const HEIGHT = 144
 
 /** Both versions of a location, each with its name. The chosen one stands out. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
-export function BothMap({ mine, name, side, theirs }: Both) {
+export function BothMap({ mine, names, side, theirs }: Both) {
   const edges = edgesOf(useWindowDimensions().fontScale)
   const isMine = side === 'mine'
   return (
@@ -27,7 +26,7 @@ export function BothMap({ mine, name, side, theirs }: Both) {
               at={first}
               chosen={isMine}
               estimated={mine.estimated}
-              name={m.queued_mine()}
+              name={names.mine}
               under={under}
             />
             <NamedSpot
@@ -35,7 +34,7 @@ export function BothMap({ mine, name, side, theirs }: Both) {
               at={second}
               chosen={!isMine}
               estimated={theirs.estimated}
-              name={name}
+              name={names.theirs}
               under={under}
             />
           </>

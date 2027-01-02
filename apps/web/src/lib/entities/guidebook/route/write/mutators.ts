@@ -12,7 +12,7 @@ import { restoreRouteSchema } from '../model/dto'
 // serial, so a local row would show something the server then replaces.
 const waitForServer = async () => {}
 
-// Native app, first build 0.1.0, calls `move` and `update`.
+// Native app, first build 0.1.0, calls `merge`, `move` and `update`.
 export const routesMutatorDefs = {
   routes: {
     create: defineMutator(createRouteSchema, waitForServer),

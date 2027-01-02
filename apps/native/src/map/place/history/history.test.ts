@@ -8,6 +8,7 @@ import {
   follow,
   followed,
   rekey,
+  replaced,
   RESULTS,
   showAgain,
   showResults,
@@ -169,5 +170,36 @@ describe('a place made on this device', () => {
   it('leaves a block of the same number alone', () => {
     const listed = ask(CLOSED, 'area--5')
     expect(follow(listed, [{ id: UUID, kind: 'block', nid: -5 }])).toBe(listed)
+  })
+})
+
+describe('a merge', () => {
+  test('puts the survivor in place of the open source, and the camera frames it', () => {
+    const open = ask(ask(CLOSED, 'area-1'), 'block-1', A)
+    const merged = replaced(open, 'block-1', 'block-2')
+    expect(keys(merged)).toEqual(['area-1', 'block-2'])
+    expect(merged.move!.request).toBeGreaterThan(open.move!.request)
+  })
+
+  test('of a place further back leaves the open one and the camera alone', () => {
+    const open = tap(ask(CLOSED, 'block-1'), 'area-1', A)
+    const merged = replaced(open, 'block-1', 'block-2')
+    expect(keys(merged)).toEqual(['block-2', 'area-1'])
+    expect(merged.move).toBe(open.move)
+  })
+
+  test('opened from the survivor leaves one visit of it', () => {
+    const open = ask(ask(ask(CLOSED, 'area-1'), 'block-2', A), 'block-1', B)
+    expect(keys(replaced(open, 'block-1', 'block-2'))).toEqual(['area-1', 'block-2'])
+  })
+
+  test('of a place made on this device no longer follows the source', () => {
+    const merged = replaced(ask(CLOSED, 'area--5', A, UUID), 'area--5', 'area-2')
+    expect(keys(follow(merged, [{ id: UUID, kind: 'area', nid: 12 }]))).toEqual(['area-2'])
+  })
+
+  test('of a place that is not open changes nothing', () => {
+    const open = ask(CLOSED, 'area-1')
+    expect(replaced(open, 'block-1', 'block-2')).toEqual(open)
   })
 })
