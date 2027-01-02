@@ -15,12 +15,12 @@ const announce = (waiting: boolean) =>
 
 /**
  * A form's save through `saveQueued`, its way out and what it says. `changed`: leaving would lose something. `save`
- * answers nothing when there is nothing to save yet. `onConflicts`: the form shows them at their fields, in place of the refusal.
+ * gets what `submit` is called with, and answers nothing when there is nothing to save yet. `onConflicts`: the form shows them at their fields, in place of the refusal.
  * `leave`: asked after a save while the form is open, it answers the way out where that is not the way back.
  */
-export function useQueuedSave(
+export function useQueuedSave<Args extends unknown[]>(
   changed: boolean,
-  save: (form: SavingForm) => Promise<Saved | undefined>,
+  save: (form: SavingForm, ...args: Args) => Promise<Saved | undefined>,
   onConflicts?: (conflicts: readonly Conflict[]) => void,
   leave?: () => Promise<(() => void) | undefined>,
 ) {
@@ -29,9 +29,9 @@ export function useQueuedSave(
   // While it waits for the server: leaving then loses nothing.
   const { cancel, finish } = useLeaveGuard(changed && !stored)
   // fallow-ignore-next-line complexity -- CRAP only: no component runner; `saveQueued` has the tests, checked on devices
-  const { busy, refusal, submit } = useSubmit(async () => {
+  const { busy, refusal, submit } = useSubmit(async (...args: Args) => {
     try {
-      const saved = await save({ isOpen, onStored: () => setStored(true) })
+      const saved = await save({ isOpen, onStored: () => setStored(true) }, ...args)
       if (saved == null) return
       if ('refusal' in saved) {
         if (onConflicts == null || !saved.conflicts?.length) return saved.refusal

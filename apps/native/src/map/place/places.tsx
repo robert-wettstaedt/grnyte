@@ -5,7 +5,18 @@ import type { ScreenProps } from 'react-native-screens'
 import { LinkOpeners } from '../../markdown/LinkOpeners'
 import { openPage } from '../../pages/onTab'
 import type { MapHandle } from '../camera/view'
-import { ask, back, close, CLOSED, endSearch, showAgain, showResults, tap, type History } from './history/history'
+import {
+  ask,
+  back,
+  close,
+  CLOSED,
+  endSearch,
+  replaced,
+  showAgain,
+  showResults,
+  tap,
+  type History,
+} from './history/history'
 import { useFollowed } from './history/useFollowed'
 import type { Kept } from './list/scroll/kept'
 import { atMap, HALF, HANDLE, sheetUp, surfaceOf, type Surface } from './surface'
@@ -46,6 +57,8 @@ interface Places {
   opened: RefObject<Set<number>>
   /** Opens a form about the open place. iOS draws the place's sheet over every page: there it leaves first and comes back after. */
   openForm: (form: FormPath) => void
+  /** After a merge: the place `to` stands wherever `from` did. */
+  replaced: (from: string, to: string) => void
   /** The height the sheet rests at, by index. */
   rest: number
   /** How far down each visit's list was left. */
@@ -178,6 +191,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
         opened,
         openForm: (form) =>
           Platform.OS === 'ios' && up ? setTurn((now) => ({ ...now, aside: form })) : router.navigate(form),
+        replaced: (from, to) => setHistory((now) => replaced(now, from, to)),
         rest,
         scrolls,
         search: () => {

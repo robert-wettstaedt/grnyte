@@ -90,12 +90,12 @@ ascent year and rating for routes; name, description and location for blocks; na
 
 ### Requirement: Long values can be read in full
 
-Each value offered in the choice step SHALL show at most two lines and SHALL be expandable in place to its full text.
-Values SHALL be stacked one above the other, never side by side.
+In the web app each value offered in the choice step SHALL show at most two lines and SHALL be expandable in place to its
+full text. In both apps values SHALL be stacked one above the other, never side by side.
 
 #### Scenario: A long description
 
-- **WHEN** both descriptions run several paragraphs
+- **WHEN** both descriptions run several paragraphs in the web app
 - **THEN** each shows two lines with a control that expands it in place
 
 ### Requirement: The survivor inherits everything attached to the source

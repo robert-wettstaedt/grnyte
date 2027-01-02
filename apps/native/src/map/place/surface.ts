@@ -36,12 +36,12 @@ export const floats = (surface: Surface, os: string) => surface === 'panel' || (
 // A topo's page is pushed over everything, the map included.
 const ELSEWHERE = [...TABS.map(({ href }) => href).filter((href) => href !== '/explore'), '/blocks']
 
-/** Whether `path` is a form's, such as `/areas/7/edit` or `/blocks/7/location`, or a later page of one. */
+/** Whether `path` is a form's, such as `/areas/7/edit`, `/areas/7/merge` or `/blocks/7/location`, or a later page of one. */
 export const isForm = (path: string) =>
   path
     .split('/')
     .slice(2)
-    .some((part) => part === 'add' || part === 'edit' || part === 'location' || part === 'move')
+    .some((part) => part === 'add' || part === 'edit' || part === 'location' || part === 'merge' || part === 'move')
 
 /** Whether `path` is the map, or something over it. */
 export function atMap(path: string): boolean {

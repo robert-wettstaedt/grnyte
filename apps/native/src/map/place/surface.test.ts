@@ -51,6 +51,8 @@ test.each(['ios', 'android'])(
       '/blocks/2/move',
       '/blocks/2/location',
       '/blocks/2/location/layers',
+      '/areas/7/merge',
+      '/blocks/2/merge/confirm',
       '/areas/add',
     ]) {
       expect(sheetUp({ os, path, surface: 'sheet', up: true })).toBe(true)

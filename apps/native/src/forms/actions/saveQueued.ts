@@ -6,7 +6,7 @@ import { isOffline } from '../../sync/read/offline'
 import { reason } from '../../sync/refusal'
 
 /** As the PWA's. */
-const ANSWER_WAIT_MS = 10_000
+export const ANSWER_WAIT_MS = 10_000
 
 /** `waiting`: stored on this device, without the server's answer yet. `conflicts`: the fields someone else changed first. */
 export type Saved = { conflicts?: Conflict[]; refusal: Refusal } | { waiting: boolean }

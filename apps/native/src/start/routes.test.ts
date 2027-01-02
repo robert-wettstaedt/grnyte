@@ -57,6 +57,7 @@ test.each([true, false])('opens a link to a later page of a form at its first on
   expect(open('/blocks/2/location')).toBe('/blocks/2/location')
   for (const page of ['path', 'layers', 'credits'])
     expect(open(`/areas/2/parking/edit/${page}`)).toBe('/areas/2/parking/edit')
+  for (const page of ['keep', 'confirm']) expect(open(`/routes/2/merge/${page}?a=1`)).toBe('/routes/2/merge?a=1')
   // The router leaves out empty parts.
   expect(open('/areas/7/edit//description')).toBe('/areas/7/edit')
   expect(open('/areas/7/edit/description//')).toBe('/areas/7/edit')

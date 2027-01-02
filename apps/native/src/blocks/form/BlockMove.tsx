@@ -1,7 +1,7 @@
 import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
 import { usePowerSync, useQuery } from '@powersync/react'
 import { useLocalSearchParams } from 'expo-router'
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import { useQueuedSave } from '../../forms/actions/useQueuedSave'
 import { spotAt, type Spot } from '../../forms/edit/edited'
 import { EditNotice } from '../../forms/row/EditNotice'
@@ -24,7 +24,6 @@ export function BlockMove() {
   const [sql, parameters] = blockQuery(id)
   const live = useQuery<BlockRow>(sql, parameters).data[0]
   const [moved, setMoved] = useState(false)
-  const picked = useRef<Spot>(undefined)
   /** Someone else changed the location: the next save replaces what the device has by then. */
   const [refused, setRefused] = useState(false)
   const opened = row == null ? null : (pinOf(row) ?? null)
@@ -33,9 +32,8 @@ export function BlockMove() {
   const { busy, cancel, refusal, submit } = useQueuedSave(
     moved,
     // fallow-ignore-next-line complexity -- CRAP only: no component runner; its save has tests, checked on devices
-    async (form) => {
-      if (row == null || picked.current == null) return
-      const { lat, long } = picked.current
+    async (form, { lat, long }: Spot) => {
+      if (row == null) return
       // The mark stays what it is, also one that someone else has set meanwhile.
       const pin = spotAt(lat, long, replaced?.estimated ?? false)
       const values = { ...valuesOf(row), pin }
@@ -65,8 +63,7 @@ export function BlockMove() {
       onCancel={cancel}
       onDone={(spot) => {
         if (spot == null) return cancel()
-        picked.current = spot
-        void submit()
+        void submit(spot)
       }}
       onMoved={() => setMoved(true)}
       path="location"

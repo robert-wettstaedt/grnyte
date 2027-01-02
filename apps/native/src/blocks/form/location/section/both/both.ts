@@ -6,11 +6,10 @@ import type { Spot } from '../../../../../forms/edit/edited'
 import { m } from '../../../../../paraglide/messages'
 import { getLocale } from '../../../../../paraglide/runtime'
 
-/** Both versions of a location that someone else changed too. */
+/** Two locations to choose between, such as one's own and the one that someone else saved meanwhile. */
 export interface Both {
   mine: Spot
-  /** What the other person's version is called. */
-  name: string
+  names: Record<Side, string>
   /** The chosen version. */
   side: Side
   theirs: Spot
@@ -19,16 +18,15 @@ export interface Both {
 /** From what the form holds: its own value is the chosen version. */
 export const bothOf = (at: Spot, other: Spot, choice: Pick<Other, 'author' | 'you'> & { side: Side }): Both => ({
   ...(choice.side === 'mine' ? { mine: at, theirs: other } : { mine: other, theirs: at }),
-  name: theirsOf(choice),
+  names: { mine: m.queued_mine(), theirs: theirsOf(choice) },
   side: choice.side,
 })
 
 /** What a screen reader says of the map with both. */
-export function saidOf({ mine, name, side, theirs }: Both, imperial: boolean) {
-  const [chosen, other] = side === 'mine' ? [m.queued_mine(), name] : [name, m.queued_mine()]
+export function saidOf({ mine, names, side, theirs }: Both, imperial: boolean) {
   return m.blocks_edit_bothLocations({
-    chosen,
+    chosen: names[side],
     distance: formatMetres(haversineMetres(mine, theirs), getLocale(), imperial),
-    other,
+    other: names[side === 'mine' ? 'theirs' : 'mine'],
   })
 }

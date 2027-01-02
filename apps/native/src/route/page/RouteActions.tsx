@@ -37,7 +37,7 @@ export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Prop
         // fallow-ignore-next-line complexity -- CRAP only: no component runner; which entries show is tested, checked on devices
         onSelect: (entry) => {
           // `navigate`: two quick taps open one form.
-          if (entry === 'edit' || entry === 'move') router.navigate(`/routes/${id}/${entry}`)
+          if (entry === 'edit' || entry === 'merge' || entry === 'move') router.navigate(`/routes/${id}/${entry}`)
           // Only the menu of a block or an area has these.
           else if (entry !== 'move-on-map' && entry !== 'add-parking') notYet(entry)
         },

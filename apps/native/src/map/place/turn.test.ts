@@ -102,3 +102,11 @@ test('the map that moves a block takes its turn as a form does', () => {
   expect(shown).toMatchObject({ aside: undefined, sheet: 'form' })
   expect(stand(shown, EXPLORE).leaving).toBe(true)
 })
+
+test('a merge waits for the sheet as an edit does, and is not asked for again on its later pages', () => {
+  const left = settle(closing({ ...standing(), aside: '/areas/7/merge' }))
+  expect(next(left)).toBe('/areas/7/merge')
+  const shown = settle(stand(left, { ...EXPLORE, path: '/areas/7/merge' }))
+  expect(shown).toMatchObject({ aside: undefined, sheet: 'form' })
+  expect(next(stand(shown, { ...EXPLORE, path: '/areas/7/merge/confirm' }))).toBeUndefined()
+})
