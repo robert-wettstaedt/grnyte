@@ -6,17 +6,7 @@
   import { mergeAreas } from '$lib/entities/guidebook/area/write/writes'
   import { blockMapList } from '$lib/entities/guidebook/block/model/resources.svelte'
   import { mergeBlocks } from '$lib/entities/guidebook/block/write/writes'
-  import type { MergePreview } from '$lib/entities/guidebook/merge/model/dto'
-  import {
-    areaSide,
-    blockSide,
-    MERGE_FIELDS,
-    mergeArgs,
-    routeSide,
-    type MergeKind,
-    type MergeSide,
-  } from '$lib/entities/guidebook/merge/model/sides'
-  import { devicePreview } from '$lib/entities/guidebook/merge/preview/preview'
+  import { areaSide, blockSide, routeSide } from '$lib/entities/guidebook/merge/model/sides'
   import { routeDetailList } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { mergeRoutes } from '$lib/entities/guidebook/route/write/writes'
   import { runCommand } from '$lib/infra/remote/access/mutation'
@@ -31,6 +21,14 @@
   import { conflicts, stepAfterPick } from '@grnyte/shared/entities/device/mergeFields'
   import { mergeTopoLines } from '@grnyte/shared/entities/device/offBlockLines'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
+  import { devicePreview, type MergePreview } from '@grnyte/shared/entities/guidebook/merge/preview'
+  import {
+    MERGE_FIELDS,
+    mergeArgs,
+    nameBeside,
+    type MergeKind,
+    type MergeSide,
+  } from '@grnyte/shared/entities/guidebook/merge/sides'
   import { untrack } from 'svelte'
   import type { PickerItem } from '../picker/GuidebookPicker.svelte'
   import MergePanel, { type MergeQuestion } from './MergePanel.svelte'
@@ -142,14 +140,7 @@
     return String(value ?? '')
   }
 
-  // Duplicates usually share a name, so the copy tells the two apart by where each sits.
-  const named = (side: MergeSide) => {
-    const other = side.id === source.id ? survivor : source
-    const where = side.crumbs.at(-1)
-    return other?.name === side.name && where != null && where !== other.crumbs.at(-1)
-      ? `${side.name} (${where})`
-      : side.name
-  }
+  const named = (side: MergeSide) => nameBeside(side, side.id === source.id ? survivor : source)
 
   const questions = $derived(
     survivor == null

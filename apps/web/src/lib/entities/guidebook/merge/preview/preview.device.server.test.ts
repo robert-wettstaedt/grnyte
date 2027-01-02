@@ -10,15 +10,14 @@ import {
   offBlockLinesFingerprint,
   type OffBlockLine,
 } from '@grnyte/shared/entities/device/offBlockLines'
+import { devicePreview, type MergePreview } from '@grnyte/shared/entities/guidebook/merge/preview'
+import type { MergeKind } from '@grnyte/shared/entities/guidebook/merge/sides'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
-import type { MergePreview } from '../model/dto'
-import type { MergeKind } from '../model/sides'
-import { devicePreview } from './preview'
 
 const fx = useMaintainerRegion('__merge_preview_device__')
 let dir: string

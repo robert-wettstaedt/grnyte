@@ -1,5 +1,12 @@
-import type { MergePreview } from '../model/dto'
-import type { MergeKind } from '../model/sides'
+import type { MergeKind } from '#entities/guidebook/merge/sides'
+
+export type MergePreview = {
+  ascents: number
+  children: number
+  photos: number
+  topoLinesRemoved: number
+  topos: number
+}
 
 type Reader = { getAll<T>(sql: string, params?: unknown[]): Promise<T[]> }
 
