@@ -1,9 +1,10 @@
 import { settingsQueue } from '@grnyte/shared/entities/membership/user/queue'
 import { enqueue } from '@grnyte/shared/queue/queue'
 import { usePowerSync, useQuery } from '@powersync/react'
-import { Stack } from 'expo-router'
+import { Stack, useRouter } from 'expo-router'
 import { m } from '../../../paraglide/messages'
 import { getLocale } from '../../../paraglide/runtime'
+import { useRegions } from '../../../regions/useRegions'
 import { SettingsForm, type Settings as Stored } from '../../../settings/SettingsForm'
 import { openLanguage, openNotifications } from '../../../settings/system'
 import { useSignedIn } from '../../../sync/collections'
@@ -12,6 +13,8 @@ import { useSignedIn } from '../../../sync/collections'
 export default function Settings() {
   const db = usePowerSync()
   const { account } = useSignedIn()
+  const router = useRouter()
+  const regions = useRegions()
   // English is what push and the digest send with no language stored.
   const row = useQuery<Stored>(
     `select coalesce(contact_locale, 'en') as contactLocale, grading_scale as gradingScale, unit_system as unitSystem
@@ -28,6 +31,8 @@ export default function Settings() {
           onChange={(choice) => void enqueue(db, 'users.updateSettings', settingsQueue, choice, account)}
           onLanguage={openLanguage}
           onNotifications={openNotifications}
+          onRegion={(id) => router.push(`/profile/regions/${id}`)}
+          regions={regions}
           settings={row}
         />
       )}

@@ -2,7 +2,6 @@ import { isKnownSourceType, isReportNotice, notificationView } from '@grnyte/sha
 import { fileParent } from '@grnyte/shared/entities/guidebook/file/parent'
 import { ms } from '@grnyte/shared/powersync/rows'
 import type { NotificationSourceType } from '@grnyte/shared/push/sourceType'
-import { roleLabel } from '../../feed/change/role'
 import {
   entityOf,
   fileFks,
@@ -14,6 +13,7 @@ import {
   type Person,
 } from '../../feed/data/event'
 import { personName } from '../../feed/data/person'
+import { roleLabel } from '../../regions/role'
 import type { InboxLead, InboxRowView } from '../row/words'
 
 /** One notification of the inbox: the row's input, and the stored ids the page opens it with. */

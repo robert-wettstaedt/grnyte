@@ -1,9 +1,18 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
+import type { RegionItem } from '../regions/regions'
 import { SettingsForm, type Settings } from './SettingsForm'
 
 /** Keeps a choice, as the device does. */
-function Kept({ language, start }: { language: Settings['contactLocale']; start: Settings }) {
+function Kept({
+  language,
+  regions = [],
+  start,
+}: {
+  language: Settings['contactLocale']
+  regions?: readonly RegionItem[]
+  start: Settings
+}) {
   const [settings, setSettings] = useState(start)
   return (
     <SettingsForm
@@ -11,6 +20,8 @@ function Kept({ language, start }: { language: Settings['contactLocale']; start:
       onChange={(choice) => setSettings({ ...settings, ...choice })}
       onLanguage={() => {}}
       onNotifications={() => {}}
+      onRegion={() => {}}
+      regions={regions}
       settings={settings}
     />
   )
@@ -27,4 +38,16 @@ export const Defaults: Story = {
 /** Every select off its default. */
 export const Chosen: Story = {
   args: { language: 'de', start: { contactLocale: 'en', gradingScale: 'V', unitSystem: 'imperial' } },
+}
+/** A member of three regions, one of which has not arrived yet. */
+export const Regions: Story = {
+  args: {
+    language: 'en',
+    regions: [
+      { id: 2, name: 'Albarracín', role: 'Admin' },
+      { id: 3, name: undefined, role: 'Maintainer' },
+      { id: 1, name: 'Zillertal', role: 'User' },
+    ],
+    start: { contactLocale: 'en', gradingScale: 'FB', unitSystem: null },
+  },
 }

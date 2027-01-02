@@ -71,3 +71,12 @@ test.each([true, false])('opens a link to a route in the tab that shows (cold: %
   expect(open('/routes/7/edit')).toBe('/routes/7/edit')
   expect(open('/routes/7/edit/tags')).toBe('/routes/7/edit')
 })
+
+test.each([true, false])('opens a link to a region on its page in the Profile tab (cold: %s)', (initial) => {
+  const open = (path: string) => redirectSystemPath({ initial, path })
+  for (const path of ['/regions/7', 'app.dev:///regions/7/', 'app.dev://regions/7'])
+    expect(open(path)).toBe('/profile/regions/7')
+  // Only a region's own page: the PWA's other region pages have none here.
+  expect(open('/regions/7/name')).toBe('/regions/7/name')
+  expect(open('/regions')).toBe('/regions')
+})

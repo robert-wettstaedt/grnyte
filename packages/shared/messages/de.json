@@ -2376,6 +2376,7 @@
   "regions_named": "Region {name}",
   "regions_new": "Neue Region",
   "regions_notFound": "Region nicht gefunden",
+  "regions_notFound_body": "Vielleicht wurde sie gelöscht, oder du bist kein Mitglied mehr.",
   "regions_notMember": "Du bist kein Mitglied dieser Region. Bitte jemanden darin um eine Einladung.",
   "regions_nothingToRestore": "Nichts zum Wiederherstellen",
   "regions_ownedCount": "Du hast {owned} von {total} Regionen.",

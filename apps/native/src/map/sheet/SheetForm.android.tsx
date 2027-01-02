@@ -5,13 +5,14 @@ import { ScrollView } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 interface Props {
+  below?: false | ReactElement
   bottom?: number
   children: ReactNode
   empty?: false | ReactElement
 }
 
 /** As `SheetForm.tsx`. `FieldGroup` scrolls by itself, but the sheet does not notice and takes every drag. */
-export function SheetForm({ bottom, children, empty }: Props) {
+export function SheetForm({ below, bottom, children, empty }: Props) {
   const insets = useSafeAreaInsets()
   const [viewport, setViewport] = useState(0)
   return (
@@ -34,6 +35,7 @@ export function SheetForm({ bottom, children, empty }: Props) {
           <Column spacing={24}>{children}</Column>
         </Host>
       )}
+      {!empty && below}
     </ScrollView>
   )
 }

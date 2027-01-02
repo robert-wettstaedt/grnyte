@@ -4,6 +4,9 @@ import { onTab } from '../pages/onTab'
 /** A route or its ascents, from the web's address or the app's own scheme. */
 const ROUTE = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?(routes\/[^/?#]+(?:\/ascents)?)\/?(?=[?#]|$)/
 
+/** A region's own page, which stands in the Profile tab. */
+const REGION = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?regions\/(\d+)\/?(?=[?#]|$)/
+
 /** A page that a form or the map of a block opens itself, after its own path. */
 const LATER_PAGE = /(\/(?:add|edit|location))\/[^?#]*/
 
@@ -13,6 +16,8 @@ export const redirectSystemPath: NonNullable<NativeIntent['redirectSystemPath']>
   if (!initial && /^([\w.+-]+:)?\/*([?#].*)?$/.test(path)) return null
   const route = ROUTE.exec(path)
   if (route) return onTab(`/${route[1]}${path.slice(route[0].length)}`)
+  const region = REGION.exec(path)
+  if (region) return `/profile/regions/${region[1]}${path.slice(region[0].length)}`
   if (!/(^|[/:])signed-out(?![\w-])/.test(path)) return path.replace(LATER_PAGE, '$1')
   return initial ? '/' : null
 }

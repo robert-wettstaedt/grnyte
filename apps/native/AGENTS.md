@@ -53,6 +53,7 @@ By concern, no barrels. What a module does stands in its own comments; this is w
   loaded state share one tree and one height.
 - `src/account/`, `src/settings/`: the signed-in person (`useReader()`: id, units, what they may do per region) and
   their grade scale (`useGradeOf()`, `useGradeScale()`).
+- `src/regions/`: the regions the person belongs to and a region's page with its members, read-only so far.
 - `src/handoff/`: what a guidebook screen writes or hands to another app: favorite, share, directions, copy.
 - `src/i18n/`: the app's language, a moment as "3 hours ago" (`ago.ts`), and a story with every shared format.
 - `src/feedback/`: the vibrations, one function per meaning. Call it in the press itself, never after an answer.

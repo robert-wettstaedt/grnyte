@@ -1,0 +1,16 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2003
+x-paths:
+  - apps/native/src/regions/**
+  - apps/native/src/settings/**
+  - apps/native/src/app/(tabs)/profile/**
+  - apps/native/src/app/+native-intent*
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/start/routes.test.ts
+  - apps/native/src/feed/**
+  - .agents/skills/ux-research/findings.md
+  - apps/native/src/pages/**
+  - apps/native/AGENTS.md
+  - packages/shared/messages/**
+  - .claude/skills/ux-research/findings.md
