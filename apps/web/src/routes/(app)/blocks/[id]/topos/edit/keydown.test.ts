@@ -1,5 +1,6 @@
-import { TopoEditor, type EditLine } from '$lib/entities/guidebook/topo/editor/editor.svelte'
+import { createTopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
+import type { EditLine } from '@grnyte/shared/topo/editor/line'
 import { describe, expect, it, vi } from 'vitest'
 import { topoEditorKeydown } from './keydown'
 
@@ -25,7 +26,7 @@ function setup() {
     topType: 'top',
   })
   const store: Record<number, EditLine[]> = { 1: [line(10, 0.2), line(20, 0.8)], 2: [] }
-  const editor = new TopoEditor((id) => store[id] ?? [])
+  const editor = createTopoEditor((id) => store[id] ?? [])
   editor.topoId = 1
 
   const topos: TopoView[] = [

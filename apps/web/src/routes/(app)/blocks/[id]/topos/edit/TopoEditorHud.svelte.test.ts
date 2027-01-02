@@ -1,11 +1,11 @@
 import '$lib/components/forms/core/screen.fixture'
-import { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
+import { createTopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
 import { render, screen } from '@testing-library/svelte'
 import { expect, it } from 'vitest'
 import TopoEditorHud from './TopoEditorHud.svelte'
 
 const hud = (photoOffline: boolean) => {
-  const editor = new TopoEditor(() => [])
+  const editor = createTopoEditor(() => [])
   editor.topoId = 1
   editor.addLine(4)
   editor.pointType = 'start'

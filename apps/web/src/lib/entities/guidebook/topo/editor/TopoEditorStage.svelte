@@ -1,8 +1,10 @@
 <script lang="ts">
   import type { ImageFailure } from '$lib/components/display/visual/Image/failure'
-  import type { PlacementIntent, TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
   import { m } from '$lib/paraglide/messages'
   import type { GradeBand } from '@grnyte/shared/theme/colors'
+  import { insertSpots, sharedHolds } from '@grnyte/shared/topo/editor/marks'
+  import type { PlacementIntent, TopoEditor } from '@grnyte/shared/topo/editor/session'
+  import { toleranceOf } from '@grnyte/shared/topo/editor/snap'
   import { buildLine, type TopoPoint } from '@grnyte/shared/topo/path'
   import type { ClassValue } from 'svelte/elements'
   import { TopoImageBox } from '../view/imageBox.svelte'
@@ -76,35 +78,11 @@
   )
 
   // Rings where points of different lines coincide (snap made them shared).
-  const sharedRings = $derived.by(() => {
-    const seen: Record<string, { count: number; x: number; y: number }> = {}
-    for (const line of lines) {
-      for (const point of line.points) {
-        const key = `${point.x.toFixed(4)},${point.y.toFixed(4)}`
-        const entry = (seen[key] ??= { count: 0, x: point.x * box.width, y: point.y * box.height })
-        entry.count += 1
-      }
-    }
-    return Object.values(seen).filter((entry) => entry.count > 1)
-  })
+  const sharedRings = $derived(sharedHolds(lines))
 
   // Ghost `+` midpoints along the selected line, each inserting a middle after `afterId`.
   // Hidden while armed, or the press inserts a middle instead of the armed point type.
-  const inserts = $derived.by(() => {
-    if (selected == null || editor.pointType != null) return []
-    const points = selected.points
-    const spots: { afterId: string; nx: number; ny: number; x: number; y: number }[] = []
-    for (let i = 0; i < points.length - 1; i++) {
-      const a = points[i]
-      const b = points[i + 1]
-      // Only between consecutive trunk points (skip the jump to a second start hold).
-      if (a.type === 'top' || b.type === 'start') continue
-      const nx = (a.x + b.x) / 2
-      const ny = (a.y + b.y) / 2
-      spots.push({ afterId: a.id, nx, ny, x: nx * box.width, y: ny * box.height })
-    }
-    return spots
-  })
+  const inserts = $derived(selected == null || editor.pointType != null ? [] : insertSpots(selected.points))
 
   /** Client coords → normalized 0-1 in image space, accounting for the panzoom transform. */
   function toNorm(clientX: number, clientY: number): undefined | { x: number; y: number } {
@@ -163,18 +141,11 @@
     return ctm == null || ctm.a === 0 ? 1 : ctm.a
   }
 
-  /** A screen-px radius as normalized tolerance per axis: a circle on screen, not an ellipse. */
-  function snapToleranceFor(pointerType: string, k: number): { x: number; y: number } {
-    const px = pointerType === 'mouse' ? SNAP_PX.mouse : SNAP_PX.touch
-    if (box.width === 0 || box.height === 0) return { x: 0, y: 0 }
-    return { x: px / (k * box.width), y: px / (k * box.height) }
-  }
-
   function beginGesture(event: PointerEvent) {
     const k = scale()
     lastPointerType = event.pointerType
     pxPerUnit = k
-    editor.snapTolerance = snapToleranceFor(event.pointerType, k)
+    editor.snapTolerance = toleranceOf(event.pointerType === 'mouse' ? SNAP_PX.mouse : SNAP_PX.touch, k, box)
   }
 
   // Placement (armed): press-drag-release. The raw finger position is what commits; the editor
@@ -414,8 +385,8 @@
 
         {#each sharedRings as ring, index (index)}
           <circle
-            cx={ring.x}
-            cy={ring.y}
+            cx={ring.x * box.width}
+            cy={ring.y * box.height}
             r={box.unit * 1.7}
             fill="none"
             stroke="var(--color-primary-500)"
@@ -519,6 +490,8 @@
         <!-- After the handles: their grab rings are ~44px, so painting these first left the `+`
              unreachable on any segment shorter than that. -->
         {#each inserts as spot (spot.afterId)}
+          {@const x = spot.x * box.width}
+          {@const y = spot.y * box.height}
           <!-- svelte-ignore a11y_click_events_have_key_events -->
           <g
             class="svg-press"
@@ -535,12 +508,12 @@
             ontouchstart={stopPan}
             onclick={(event) => {
               event.stopPropagation()
-              editor.insertMiddleAfter(spot.afterId, spot.nx, spot.ny)
+              editor.insertMiddleAfter(spot.afterId, spot.x, spot.y)
             }}
           >
             <circle
-              cx={spot.x}
-              cy={spot.y}
+              cx={x}
+              cy={y}
               r={box.unit * 1.1}
               fill="var(--color-surface-950)"
               opacity="0.6"
@@ -549,13 +522,13 @@
               vector-effect="non-scaling-stroke"
             />
             <path
-              d={`M${spot.x - box.unit * 0.7},${spot.y} L${spot.x + box.unit * 0.7},${spot.y}`}
+              d={`M${x - box.unit * 0.7},${y} L${x + box.unit * 0.7},${y}`}
               stroke="var(--color-surface-50)"
               stroke-width="2"
               vector-effect="non-scaling-stroke"
             />
             <path
-              d={`M${spot.x},${spot.y - box.unit * 0.7} L${spot.x},${spot.y + box.unit * 0.7}`}
+              d={`M${x},${y - box.unit * 0.7} L${x},${y + box.unit * 0.7}`}
               stroke="var(--color-surface-50)"
               stroke-width="2"
               vector-effect="non-scaling-stroke"

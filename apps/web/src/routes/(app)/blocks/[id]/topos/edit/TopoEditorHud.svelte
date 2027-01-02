@@ -2,8 +2,8 @@
   import { browser } from '$app/environment'
   import Icon from '$lib/components/display/visual/Icon/Icon.svelte'
   import KbdTooltip from '$lib/components/overlay/KbdTooltip.svelte'
-  import type { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
   import { m } from '$lib/paraglide/messages.js'
+  import type { TopoEditor } from '@grnyte/shared/topo/editor/session'
   import { scale } from 'svelte/transition'
 
   interface Props {

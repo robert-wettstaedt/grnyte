@@ -1,6 +1,6 @@
 import { isTypingInField } from '$lib/components/shell/page/siblingNav'
-import type { TopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
 import type { TopoView } from '$lib/entities/guidebook/topo/model/dto'
+import type { TopoEditor } from '@grnyte/shared/topo/editor/session'
 import { anchorX } from '@grnyte/shared/topo/order'
 
 interface Options {

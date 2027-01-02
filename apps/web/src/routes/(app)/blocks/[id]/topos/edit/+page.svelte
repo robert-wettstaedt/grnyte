@@ -23,9 +23,8 @@
   import { imageRejectionMessage } from '$lib/entities/guidebook/file/upload/rejection'
   import { ImageUpload } from '$lib/entities/guidebook/file/upload/upload-manager.svelte'
   import { deleteRoute, restoreRoute } from '$lib/entities/guidebook/route/write/writes'
-  import { TopoEditor, type LineValue } from '$lib/entities/guidebook/topo/editor/editor.svelte'
+  import { createTopoEditor } from '$lib/entities/guidebook/topo/editor/editor.svelte'
   import TopoEditorStage from '$lib/entities/guidebook/topo/editor/TopoEditorStage.svelte'
-  import { bestTopo } from '@grnyte/shared/topo/best'
   import { blockTopoList } from '$lib/entities/guidebook/topo/model/resources.svelte'
   import Topo from '$lib/entities/guidebook/topo/view/Topo.svelte'
   import {
@@ -53,6 +52,8 @@
   import { subjectKey } from '@grnyte/shared/queue/keys'
   import { expectingMore, summaryOf } from '@grnyte/shared/sync/phase'
   import { getGradeBand } from '@grnyte/shared/theme/colors'
+  import { bestTopo } from '@grnyte/shared/topo/best'
+  import type { LineValue } from '@grnyte/shared/topo/editor/line'
   import { anchorX } from '@grnyte/shared/topo/order'
   import { canEditPoints, convertPathToPoints, normalizePoints } from '@grnyte/shared/topo/path'
   import { imageRejection } from '@grnyte/shared/upload/limits'
@@ -81,7 +82,7 @@
   // editor's EditLine shape; the controller clones them into a local working doc on first edit.
   // Legacy pixel-space paths (pre-normalization rows the migration skipped) are normalized by
   // the image dimensions here so editing them doesn't clamp the coords into 0-1 and mangle them.
-  const editor = new TopoEditor((topoId) => {
+  const editor = createTopoEditor((topoId) => {
     // `undefined`, not `[]`: "cannot say yet" rather than "no lines". A partial snapshot maps an
     // empty list for a photo that has plenty, and the basis stamped from it would be frozen.
     if (topos.phase.kind !== 'answered') return undefined
