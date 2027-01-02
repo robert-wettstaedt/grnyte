@@ -7,6 +7,8 @@ import { GROUP, groupRow, useGroupColors } from '../../ui/group'
 import { PressableRow } from '../../ui/press/PressableRow'
 
 interface Props {
+  /** A group by itself: round corners above too. */
+  alone?: boolean
   /** With how many there are: "See all 7 ascents". */
   label: string
   onPress: () => void
@@ -14,14 +16,14 @@ interface Props {
 }
 
 /** The last row of a group that shows only some of what a page of its own lists. */
-export function SeeAllRow({ label, onPress, testID }: Props) {
+export function SeeAllRow({ alone = false, label, onPress, testID }: Props) {
   const { muted, tint } = useTheme()
   const { group } = useGroupColors()
   return (
     <PressableRow
       accessibilityRole="button"
       onPress={onPress}
-      style={[groupRow(false, true), styles.row, { backgroundColor: group }]}
+      style={[groupRow(alone, true), styles.row, { backgroundColor: group }]}
       testID={testID}
     >
       <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.words, { color: tint }]}>

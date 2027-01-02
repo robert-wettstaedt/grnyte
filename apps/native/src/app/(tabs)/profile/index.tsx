@@ -61,6 +61,7 @@ export default function Profile() {
             </>
           }
           now={now}
+          onAll={() => router.push('/profile/list/sessions')}
           // Not `navigate`: over a page in that tab it would put a second map.
           onExplore={() => router.dismissTo('/explore')}
           onRetry={logbook.retry}
@@ -70,6 +71,7 @@ export default function Profile() {
           })}
           sections={sections}
           state={logbook.state}
+          whole={logbook.whole}
         />
       </SafeAreaProvider>
     </>

@@ -2,8 +2,16 @@ import { createContext, use, type ComponentRef, type ReactNode, type Ref } from 
 import type { LayoutChangeEvent, View, ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
-import type { Cell } from './cells'
 import { useSlide } from './motion/useSlide'
+
+interface Cells {
+  /** Only while the rows change, see `arrivals`. */
+  arrived?: ReadonlySet<string>
+  /** Of the rows, in their order. */
+  keys: readonly string[]
+  /** A row changes its height: those below slide to their places. */
+  slides?: boolean
+}
 
 interface Props {
   children: ReactNode
@@ -15,16 +23,16 @@ interface Props {
   style: ViewStyle
 }
 
-/** What FlashList does not hand its cells. `arrived` only while the rows change, see `arrivals`. */
-export const CellsContext = createContext<{ arrived?: ReadonlySet<string>; cells: readonly Cell[] }>({ cells: [] })
+/** What FlashList does not hand its cells. */
+export const CellsContext = createContext<Cells>({ keys: [] })
 
 /** The view around a row. Keyed by the row: FlashList gives the cell of a row out of reach to another one, which would
  *  slide over from there and fade from one photo to the other. */
 export function PlaceCell({ children, index, onLayout, ref, style: { opacity: _, ...place } }: Props) {
-  const { arrived, cells } = use(CellsContext)
+  const { arrived, keys, slides = false } = use(CellsContext)
   const { fadeInLate, fadeOutFast } = useLayoutMotion()
-  const slide = useSlide('top', arrived != null)
-  const key = cells[index]?.link.key
+  const slide = useSlide('top', slides || arrived != null)
+  const key = keys[index]
   return (
     <Animated.View
       entering={key != null && arrived?.has(key) ? fadeInLate : undefined}

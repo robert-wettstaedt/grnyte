@@ -23,6 +23,9 @@ paths:
   one route file per list: it takes the ids, the list's state and what an empty list says, and reads all rows in one
   go, since a read per stretch left it blank after a fling. A story never hands hundreds of rows to Storybook as
   `args`, which stops the app: it builds them in `render`.
+- All days of the logbook are a `SessionListPage` (`src/ascents/logbook/page/all/`) under `/profile/list/sessions`: a FlashList of
+  `LogbookRow`s, where `slides` of `CellsContext` moves the rows below one that opens. Its number of ascents comes from
+  `countOf`: a bar while the logbook arrives, no line when it cannot.
 - A row that opens in place is an `OpeningRow` (`src/ascents/row/opening/`).
 - The page around `GradeBars` needs a `GestureHandlerRootView` for the slide.
 - A 0 may only show once ascents and routes have synced: `useNumbers()` answers each number as a value, on its way or
