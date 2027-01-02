@@ -5,7 +5,7 @@ import { SafeAreaView } from 'react-native-safe-area-context'
 import { COLUMN } from '../../../ui/column'
 import { useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
 import { RouteAscents } from '../ascents/RouteAscents'
-import { RouteFoot } from '../foot/RouteFoot'
+import { PageFoot } from '../foot/PageFoot'
 import { RouteMedia } from './RouteMedia'
 
 interface Props {
@@ -34,7 +34,7 @@ export function RouteLists({ originalGradeFk, routeId }: Props) {
         <Animated.View layout={spring}>
           <SafeAreaView edges={['left', 'right']}>
             <View style={COLUMN}>
-              <RouteFoot routeId={routeId} />
+              <PageFoot subject={{ id: routeId, type: 'routes' }} />
             </View>
           </SafeAreaView>
         </Animated.View>

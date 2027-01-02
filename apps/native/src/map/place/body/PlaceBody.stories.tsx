@@ -1,6 +1,11 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
+import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { ActionRow } from '../../../actions/ActionRow'
+import { RouteGrades } from '../../../areas/grades/RouteGrades'
+import { CollapsibleMarkdown } from '../../../markdown/CollapsibleMarkdown'
+import { withNames } from '../../../markdown/names/withNames.fixture'
 import { GroupPage } from '../../../ui/group.fixture'
+import { COUNTS, GRADES } from '../../explore/filter/fixture'
 import { DistanceLine } from '../../location/line/DistanceLine'
 import { CoordinatesRow } from './coordinates/CoordinatesRow'
 import type { PlaceLink } from './data/details'
@@ -8,7 +13,17 @@ import { PlaceBody } from './PlaceBody'
 
 const nothing = () => undefined
 const north: PlaceLink = { key: 'area-1', kind: 'sector', name: 'North Forest' }
-const place = { areas: [], blocks: [], located: true, name: '', routeCount: 0, routes: [] }
+const place = {
+  areas: [],
+  blocks: [],
+  description: '',
+  grades: new Map<number, number>(),
+  located: true,
+  name: '',
+  routeCount: 0,
+  routes: [],
+  typed: true,
+}
 
 const meta = {
   args: {
@@ -32,10 +47,13 @@ const meta = {
   component: PlaceBody,
   decorators: [
     (Story) => (
-      <GroupPage>
-        <Story />
-      </GroupPage>
+      <GestureHandlerRootView>
+        <GroupPage>
+          <Story />
+        </GroupPage>
+      </GestureHandlerRootView>
     ),
+    withNames,
   ],
 } satisfies Meta<typeof PlaceBody>
 export default meta
@@ -67,4 +85,32 @@ export const LongParent: Story = {
       region: 'Nordwald',
     },
   },
+}
+const sectorActions = (
+  <ActionRow
+    menu={{ entries: ['report'], onSelect: nothing }}
+    onDirections={nothing}
+    onShare={nothing}
+    onShowOnMap={nothing}
+    save={{ onToggle: nothing, saved: false }}
+    screen="area"
+  />
+)
+/** Every part a sector can have: its parent, its text and its grades. */
+export const Sector: Story = {
+  args: {
+    actions: sectorActions,
+    description: (
+      <CollapsibleMarkdown
+        ground={null}
+        markdown={'Granite boulders in an old beech forest, best from **April to October**. '.repeat(8)}
+      />
+    ),
+    details: { ...place, kind: 'sector', parent: { ...north, kind: 'area', name: 'Nordwald' } },
+    grades: <RouteGrades countByGrade={COUNTS} grades={GRADES} routeCount={60} scale="FB" />,
+  },
+}
+/** An area without a type, a text or a parent: the actions alone. */
+export const BareArea: Story = {
+  args: { actions: sectorActions, details: { ...place, kind: 'area', typed: false } },
 }

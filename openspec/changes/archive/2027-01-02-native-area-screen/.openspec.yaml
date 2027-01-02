@@ -1,0 +1,16 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1329
+x-paths:
+  - apps/native/src/map/place/**
+  - apps/native/src/route/page/**
+  - apps/native/src/route/votes/**
+  - apps/native/src/route/section/**
+  - apps/native/src/markdown/**
+  - apps/native/src/areas/**
+  - packages/shared/messages/**
+  - openspec/changes/add-native-app/**
+  - .agents/skills/ux-research/findings.md
+  - .agents/skills/ux-research/findings/**
+  - apps/native/src/route/chart/**
+  - apps/native/src/stories.test.ts

@@ -5,7 +5,7 @@ import { displayName } from '../../../sync/refusal'
 import { blockTopoOf, topoIn, toposIn, toposOf, type RowTopo, type StoredPhoto } from '../../../topo/data/topoQuery'
 import { KIND_RANK, type KindName } from '../../../ui/kind/kind'
 
-/** A place whose description mentions the route. */
+/** A place whose description mentions the route or the area. */
 export interface Reference {
   id: number
   kind: KindName
@@ -32,7 +32,7 @@ export interface ReferenceRow {
 
 const mentions = 'deleted_at is null and instr(lower(description), ?1) > 0'
 
-/** The areas, blocks and routes that mention a route. */
+/** The areas, blocks and routes that mention a route or an area. */
 export const REFERENCES_SQL = `select nid, case type when 'sector' then 'sector' else 'area' end as kind, name, null as "order", null as within,
       null as topo, null as topos
     from areas where ${mentions}
@@ -44,8 +44,15 @@ export const REFERENCES_SQL = `select nid, case type when 'sector' then 'sector'
       ${toposIn('r.block_fk', 'r.nid')}
     from routes r where ${mentions} and nid <> ?2`
 
-/** The reference as descriptions hold it: the marks around it keep 42 apart from 421. */
-export const referencesParameters = (routeId: number) => [`!routes:${routeId}!`, routeId]
+/** What a page is about. */
+export interface Subject {
+  id: number
+  type: 'areas' | 'routes'
+}
+
+/** The reference as descriptions hold it: the marks around it keep 42 apart from 421. A route leaves itself out, an
+ *  area leaves out 0, which no route has: `null` would hide every route. */
+export const referencesParameters = ({ id, type }: Subject) => [`!${type}:${id}!`, type === 'routes' ? id : 0]
 
 /** Areas, then blocks, then routes, each by name. */
 export function referencesOf(rows: readonly ReferenceRow[], locale: string): Reference[] {

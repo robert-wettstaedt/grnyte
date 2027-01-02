@@ -36,7 +36,7 @@ function span(node: Nodes, look: Look): ReactNode {
           accessibilityRole="link"
           // Holding a link is for copying the text, so it must not open.
           onLongPress={() => undefined}
-          onPress={() => openLink(node.url)}
+          onPress={() => openLink(node.url, look.open)}
           style={{ color: colors.tint }}
         >
           {/* An image without words would leave nothing to tap. */}

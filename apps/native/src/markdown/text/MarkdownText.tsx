@@ -26,7 +26,7 @@ export function MarkdownText({ grades, markdown, preview = false }: Props) {
       </Text>
     )
   }
-  const small = { colors, text: { color: colors.muted, fontSize: 14, lineHeight: 21 } }
+  const small = { ...look, text: { color: colors.muted, fontSize: 14, lineHeight: 21 } }
   return (
     <View style={{ gap: 16 }}>
       {blocks.map((node, index) => (

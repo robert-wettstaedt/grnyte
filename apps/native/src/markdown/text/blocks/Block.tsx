@@ -20,7 +20,7 @@ export function Block({ look, node }: { look: Look; node: RootContent }) {
       return (
         <View style={{ borderColor: colors.border, borderLeftWidth: 4, gap: 16, paddingLeft: 16 }}>
           {node.children.map((child, index) => (
-            <Block key={index} look={{ colors, text: { ...text, color: colors.muted } }} node={child} />
+            <Block key={index} look={{ ...look, text: { ...text, color: colors.muted } }} node={child} />
           ))}
         </View>
       )
@@ -43,7 +43,7 @@ export function Block({ look, node }: { look: Look; node: RootContent }) {
             selectable
             style={[text, { fontSize: size, fontWeight: '600', lineHeight: size * 1.35 }]}
           >
-            {inline(node.children, { colors, text: { ...text, fontSize: size, lineHeight: size * 1.35 } })}
+            {inline(node.children, { ...look, text: { ...text, fontSize: size, lineHeight: size * 1.35 } })}
           </Text>
         </View>
       )

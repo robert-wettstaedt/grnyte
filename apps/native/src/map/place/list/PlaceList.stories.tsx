@@ -1,6 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useRef, useState, type ComponentProps } from 'react'
-import { Button, useWindowDimensions, View } from 'react-native'
+import { Button, Text, useWindowDimensions, View } from 'react-native'
 import { withMedia } from '../../../media/stories.fixture'
 import { gradesOf } from '../../../route/gradesOf.fixture'
 import { ROW_TOPO, ROW_TOPO_GONE } from '../../../topo/drawing/stories.fixture'
@@ -41,7 +41,19 @@ const inside = (
   rows: { areas?: PlaceLink[]; blocks?: PlaceLink[]; routes?: RouteLink[] },
 ) =>
   insideOf(
-    { areas: [], blocks: [], kind, located: true, name: '', routeCount: 0, routes: [], ...rows },
+    {
+      areas: [],
+      blocks: [],
+      description: '',
+      grades: new Map(),
+      kind,
+      located: true,
+      name: '',
+      routeCount: 0,
+      routes: [],
+      typed: true,
+      ...rows,
+    },
     {
       gradeOf: gradesOf({ 12: '6B', 21: '8A' }),
       onOpen: nothing,
@@ -55,7 +67,7 @@ const inside = (
   )
 
 /** The list with the height it has in the sheet. */
-function Page(props: Pick<ComponentProps<typeof PlaceList>, 'children' | 'inside'>) {
+function Page(props: Pick<ComponentProps<typeof PlaceList>, 'children' | 'foot' | 'inside'>) {
   const scrolls = useRef(new Map<number, Kept>())
   const [viewport, setViewport] = useState(0)
   return (
@@ -107,7 +119,13 @@ export const Routes: Story = {
     }),
   },
 }
-export const Blocks: Story = { args: { inside: inside('sector', { blocks: places('block', 12) }) } }
+/** The heading ends in how many there are, and the foot stands after the last row. */
+export const Blocks: Story = {
+  args: {
+    foot: <Text style={{ padding: 16 }}>Foot</Text>,
+    inside: inside('sector', { blocks: places('block', 12) }),
+  },
+}
 export const Areas: Story = {
   args: {
     inside: inside('area', {

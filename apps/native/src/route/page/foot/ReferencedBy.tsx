@@ -8,7 +8,7 @@ interface Props {
   references: readonly Reference[]
 }
 
-/** The places whose description mentions a route, a row each. */
+/** The places whose description mentions a route or an area, a row each. */
 export function ReferencedBy({ onOpen, references }: Props) {
   return (
     <>

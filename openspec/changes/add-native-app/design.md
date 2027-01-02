@@ -1405,8 +1405,8 @@ opinions, the collapsible description. "Last edited by" (`EventMeta`) is plain t
 screen exists. Dropped: the install prompt (`InstallApp`) and the admin's first-route card. Each
 deviation is listed in the screen's issue.
 
-**Header** (decision 14's one fact line) is the type and counts: "Area · 124 routes",
-"Sector · 12 blocks · 124 routes", "Block · 8 routes". A parking spot has none: its name is "Parking".
+**Header** (decision 14's one fact line) is the type and the route count: "Area · 124 routes",
+"Sector · 124 routes", "Block · 8 routes". How many areas or blocks a place holds stands at the heading of their list. A parking spot has none: its name is "Parking".
 Distance is not in the header; it sits in the body's location line (decision 35).
 
 **Map filter.** When the map's route filter (#1289) is active, rows it excludes are dimmed and lists
