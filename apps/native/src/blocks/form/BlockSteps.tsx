@@ -1,10 +1,10 @@
 import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
 import { Stack } from 'expo-router'
 import { EditSteps } from '../../forms/edit/EditSteps'
+import { MAP_PAGE } from '../../map/picker/page'
 import { useMapSheet } from '../../map/sheet/useMapSheet'
 import { blockQuery, readEditedBlock, valuesOf } from './device/editedBlock'
 import { saveBlock } from './device/saveBlock'
-import { MAP_PAGE } from './location/page'
 
 export function BlockSteps() {
   const { lists } = useMapSheet()

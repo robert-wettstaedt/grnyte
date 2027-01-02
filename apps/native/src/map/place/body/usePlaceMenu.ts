@@ -11,6 +11,7 @@ export function usePlaceMenu({ blocks, kind, owner }: Details, id: number): RowM
   const { access, id: userId, ready } = useReader()
   const { openForm } = usePlacesOpen()
   const isBlock = kind === 'block'
+  const folder = isBlock ? 'blocks' : 'areas'
   let entries: RowMenu['entries']
   if (kind === 'parking') entries = []
   else if (ready && owner != null) {
@@ -21,8 +22,9 @@ export function usePlaceMenu({ blocks, kind, owner }: Details, id: number): RowM
   return {
     entries,
     onSelect: (entry) => {
-      if (entry === 'edit') openForm(`/${isBlock ? 'blocks' : 'areas'}/${id}/edit`)
+      if (entry === 'edit') openForm(`/${folder}/${id}/edit`)
       else if (entry === 'move-on-map') openForm(`/blocks/${id}/location`)
+      else if (entry === 'add-parking') openForm(`/areas/${id}/parking/edit`)
       else notYet(entry)
     },
   }

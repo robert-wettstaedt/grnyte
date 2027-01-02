@@ -37,8 +37,8 @@ export function RouteActions({ entries, onShowOnMap, route: { id, spot } }: Prop
         onSelect: (entry) => {
           // `navigate`: two quick taps open one form.
           if (entry === 'edit') router.navigate(`/routes/${id}/edit`)
-          // Only a block's menu has it.
-          else if (entry !== 'move-on-map') notYet(entry)
+          // Only the menu of a block or an area has these.
+          else if (entry !== 'move-on-map' && entry !== 'add-parking') notYet(entry)
         },
       }}
       onDirections={spot && (() => openDirections(spot))}

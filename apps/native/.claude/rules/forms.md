@@ -3,6 +3,8 @@ paths:
   - 'src/forms/**'
   - 'src/**/form/**'
   - 'src/app/(modals)/**'
+  - 'src/areas/parking/**'
+  - 'src/app/areas/*/parking/**'
   - 'src/auth/screens/**'
   - 'src/auth/ui/**'
   - 'src/ui/search/**'
@@ -42,6 +44,7 @@ An exception needs their approval first.
   above the fields (`useTitleBelow` in `forms/actions/bar.ts`, on a page with "Clear" earlier); a longer title or an
   action with a word needs that rule checked on a device again.
 - A later page of a form is left by an X on iOS and the back arrow on Android, as in the systems' calendars.
+  The parking form's path page has the system's back button on iOS: it is a second step, not a page of one value.
 - Every text field has a visible label above it and a placeholder in the muted color: an example value where
   one helps (`you@example.com`, `12345678`), else a short prompt ("Your password"). The placeholder never carries
   a rule or the only name of the field, because it is gone once someone types; a rule goes in the hint below.

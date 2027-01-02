@@ -48,6 +48,9 @@ const NO_LOOK = [
 const ROUTE_ONLY = [
   join('areas', 'form', 'AreaScreen.tsx'),
   join('areas', 'form', 'AreaSteps.tsx'),
+  join('areas', 'parking', 'ParkingSteps.tsx'),
+  join('areas', 'parking', 'PathStep.tsx'),
+  join('areas', 'parking', 'PlaceStep.tsx'),
   join('ascents', 'form', 'AscentEditSteps.tsx'),
   join('ascents', 'form', 'AscentNotes.tsx'),
   join('ascents', 'form', 'AscentScreen.tsx'),
@@ -68,6 +71,8 @@ const ROUTE_ONLY = [
   join('forms', 'row', 'EditNotice.tsx'),
   join('forms', 'row', 'FormNotice.tsx'),
   join('forms', 'row', 'FormWaiting.tsx'),
+  join('map', 'picker', 'PickerPage.tsx'),
+  join('map', 'picker', 'SpotPage.tsx'),
   join('route', 'form', 'RouteScreen.tsx'),
   join('route', 'form', 'RouteSteps.tsx'),
   join('route', 'form', 'steps', 'RouteDescription.tsx'),

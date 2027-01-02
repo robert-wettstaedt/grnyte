@@ -6,6 +6,8 @@ paths:
   - 'src/app/blocks/*/location/**'
   - 'src/blocks/form/BlockMove.tsx'
   - 'src/blocks/form/location/**'
+  - 'src/areas/parking/**'
+  - 'src/app/areas/*/parking/**'
   - 'src/feed/place/map/**'
   - 'src/feed/change/location/**'
 ---

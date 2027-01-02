@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { locate, placesOf, type AreaRow, type BlockRow } from '../../../map/markers/places/places'
+import { locate, placesOf, type AreaRow, type BlockRow } from '../markers/places/places'
 import { startOf } from './start'
 
 const area = (nid: number, parent_fk: null | number, parking: null | string = null): AreaRow => ({

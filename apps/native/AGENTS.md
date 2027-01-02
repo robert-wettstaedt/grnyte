@@ -31,7 +31,8 @@ By concern, no barrels. What a module does stands in its own comments; this is w
   `sheet/DetailsSheet` details that never cover what they belong to.
 - `src/button/`: the round buttons and the way back. `src/icons/`, `src/theme/`: see "UI".
 - `src/forms/`: every form and field. `src/app/(modals)/` holds their routes.
-- `src/map/`: every map draws on `BaseMap.tsx`; `picker/` picks a spot, `place/` is the open place.
+- `src/map/`: every map draws on `BaseMap.tsx`; `picker/` picks a spot (`PickerPage` is the page
+  of such a map, `SpotPage` the one that picks), `place/` is the open place.
 - `src/picker/`: `PlacePicker` picks a place of the guidebook, level by level or by a search. It holds no data: a
   screen gives it the rows and the path. `region/useRegionPlaces` reads them for one region, with the rows of a level
   and a search.
