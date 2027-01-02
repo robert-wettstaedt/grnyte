@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1994
+x-paths:
+  - apps/native/src/picker/**
+  - apps/native/src/ui/search/**
+  - packages/shared/messages/*.json
+  - apps/native/src/ui/kind/LinkRow.tsx
+  - apps/native/src/ui/kind/RowPicture.stories.tsx
+  - apps/native/src/ui/motion/step/**
+  - apps/native/AGENTS.md
+  - apps/native/src/temp/picker/**
+  - apps/native/src/app/(tabs)/profile/**
+  - .agents/skills/ux-research/findings.md
+  - apps/native/src/map/explore/search/SearchRow.tsx

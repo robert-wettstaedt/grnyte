@@ -1,10 +1,11 @@
 import { ICONS } from '@grnyte/shared/theme/icons'
 import { Stack } from 'expo-router'
-import { useEffect, useImperativeHandle, useRef, type Ref } from 'react'
+import type { Ref } from 'react'
 import type { SearchBarCommands } from 'react-native-screens'
 import { m } from '../../../paraglide/messages'
 import { useTheme } from '../../../theme/useTheme'
 import type { SearchFieldRef } from '../../../ui/search/SearchFieldRef'
+import { useSearchBar } from '../../../ui/search/useSearchBar'
 import { filterLabel } from './filterLabel'
 
 export interface SearchRowProps {
@@ -23,6 +24,9 @@ export interface SearchRowProps {
   typing: boolean
 }
 
+// As its own way out, which tells `onEnd`.
+const endSearch = (bar: SearchBarCommands) => bar.cancelSearch()
+
 /** Search and filter over the map: Apple's search field and a button, both in the header of the stack. */
 export function SearchRow({
   filtered,
@@ -36,26 +40,7 @@ export function SearchRow({
   shown,
 }: SearchRowProps) {
   const { tint } = useTheme()
-  const bar = useRef<SearchBarCommands>(null)
-  const start = useRef(search)
-  useImperativeHandle(
-    ref,
-    () => ({
-      blur: () => bar.current?.blur(),
-      // As its own way out, which tells `onEnd`.
-      end: () => bar.current?.cancelSearch(),
-      setText: (text) => {
-        // Only typing reports a change.
-        bar.current?.setText(text)
-        onSearch(text)
-      },
-    }),
-    [onSearch],
-  )
-  // The field keeps its own text: only what was searched before it was there has to be put in.
-  useEffect(() => {
-    if (start.current !== '') bar.current?.setText(start.current)
-  }, [])
+  const { attach } = useSearchBar({ end: endSearch, onSearch, ref, start: search })
 
   // One object, not `Stack.SearchBar` and `Stack.Toolbar`: each of those shows the header, whatever `shown` says.
   return (
@@ -75,7 +60,7 @@ export function SearchRow({
           placeholder: m.common_searchShort(),
           // With an empty title, what keeps the field open in one row on an iPhone.
           placement: 'integrated',
-          ref: bar,
+          ref: attach,
         },
         headerShown: shown,
         headerTransparent: true,

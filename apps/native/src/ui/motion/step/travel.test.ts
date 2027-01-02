@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { heldAt, travelOf } from './travel'
+import { heldAt, shiftOf, travelOf } from './travel'
 
 describe('travelOf', () => {
   it('comes from below for the next and from above for the previous', () => {
@@ -22,5 +22,13 @@ describe('heldAt', () => {
   it('leaves it in place on a page at its top, scrolled before or not', () => {
     expect(heldAt(-116, -116)).toBe(0)
     expect(heldAt(Number.NaN, -116)).toBe(0)
+  })
+})
+
+describe('shiftOf', () => {
+  it('moves down the page for a sibling and across it for a level', () => {
+    expect(shiftOf(30)).toEqual({ translateY: 30 })
+    expect(shiftOf(30, 'y')).toEqual({ translateY: 30 })
+    expect(shiftOf(-30, 'x')).toEqual({ translateX: -30 })
   })
 })
