@@ -34,6 +34,8 @@ as children.
   by one, and a paint change in that time is not seen. Wait with `waitFor` for the probe that the data carries
   (`markers/fading/laidOut.tsx`); `onDidFinishRenderingFrameFully` arrives too early. Never wait for every tile: let
   each tile draw a thing in one layer or the other by its data.
+- MapLibre shows nothing of new data before it has read and laid out all of it. So while a change waits and fades, the map
+  gets only what is in view (`inSight` in `markers/fading/stages.ts`), and the rest afterwards.
 - `queryRenderedFeatures` leaves out a symbol layer whose opacity is 0, and answers for a fill layer at opacity 0.
 
 ## Camera and filter

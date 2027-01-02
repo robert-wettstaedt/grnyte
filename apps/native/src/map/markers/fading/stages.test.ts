@@ -1,6 +1,7 @@
+import type { LonLatBounds } from '@grnyte/shared/map/layers/stored'
 import { describe, expect, it } from 'vitest'
 import type { Place } from '../places/places'
-import { begin, opacityOf, type Fading } from './stages'
+import { begin, inSight, isWaiting, opacityOf, type Fading } from './stages'
 
 const block = (id: number): Place => ({
   at: [10, 50],
@@ -63,6 +64,40 @@ describe('begin', () => {
     const moving: Fading = { ...second, stage: 'moving' }
     const third = begin(moving, [block(3)], 'light', 16)
     expect([third.turn, third.before, third.gone.map(({ key }) => key)]).toEqual([0, second.places, ['block-2']])
+  })
+})
+
+describe('inSight', () => {
+  const far = (id: number): Place => ({ ...block(id), at: [40, 50] })
+  const here: LonLatBounds = [9, 49, 11, 51]
+  const there: LonLatBounds = [39, 49, 41, 51]
+  const handed = (fading: Fading) => inSight(fading, isWaiting(fading)).map(({ key }) => key)
+  const start = begin(undefined, [block(1), far(9)], 'light', 16)
+  const next = begin(start, [block(2), far(9)], 'light', 16, here)
+
+  it('leaves the places out of view for after the fade', () => {
+    expect(handed(next)).toEqual(['block-2'])
+    expect(handed({ ...next, stage: 'moving' })).toEqual(['block-2'])
+    expect(handed({ ...next, stage: 'done' })).toEqual(['block-2', 'block-9'])
+  })
+
+  it('has every place while the view is not known', () => {
+    expect(handed(begin(start, next.places, 'light', 16))).toEqual(['block-2', 'block-9'])
+  })
+
+  it('follows the view of the set that takes the place of a waiting one', () => {
+    expect(handed(begin(next, [block(2), far(8)], 'light', 16, there))).toEqual(['block-8'])
+  })
+
+  it('keeps the view of a fade that goes on', () => {
+    const moving: Fading = { ...next, stage: 'moving' }
+    expect(handed(begin(moving, [block(2), far(9)], 'light', 16, there))).toEqual(['block-2'])
+  })
+
+  it('fades out only what the map was given, when the view has moved on during a fade', () => {
+    const moving: Fading = { ...next, stage: 'moving' }
+    const after = begin(moving, [block(2), far(8)], 'light', 16, there)
+    expect([after.gone.map(({ key }) => key), [...after.fresh.keys()]]).toEqual([[], ['block-8']])
   })
 })
 
