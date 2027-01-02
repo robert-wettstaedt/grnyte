@@ -17,8 +17,12 @@ paths:
 
 - Every list of routes in the guidebook hands its rows `useOwnTypes()`, how the reader did on each, as `type`.
 - A route as a row of a `LinkCard` is `routeLink` (`src/route/row/`), and `useRouteRows` (`src/profile/routes/`) reads
-  the routes a section lists by their ids: pass the ones that show. `SeeAllRow` (`src/route/section/`) is the last row
-  of a group that shows only some.
+  the routes a section lists by their ids. `SeeAllRow` (`src/route/section/`) is the last row of a group that shows
+  only some.
+- All routes of one of the profile's lists are a `RouteListPage` (`src/profile/routes/list/`) under `/profile/list/<name>`,
+  one route file per list: it takes the ids, the list's state and what an empty list says, and reads all rows in one
+  go, since a read per stretch left it blank after a fling. A story never hands hundreds of rows to Storybook as
+  `args`, which stops the app: it builds them in `render`.
 - A row that opens in place is an `OpeningRow` (`src/ascents/row/opening/`).
 - The page around `GradeBars` needs a `GestureHandlerRootView` for the slide.
 - A 0 may only show once ascents and routes have synced: `useNumbers()` answers each number as a value, on its way or
