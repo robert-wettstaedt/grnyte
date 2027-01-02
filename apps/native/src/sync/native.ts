@@ -220,6 +220,7 @@ export const app = createStart({
   endpoint: required('EXPO_PUBLIC_POWERSYNC_URL', process.env.EXPO_PUBLIC_POWERSYNC_URL),
   fetch,
   forgetFailedRenewal: () => forgetFailedRenewal(auth),
+  language: getLocale,
   leaving: () => events.leaving(),
   network: (listener) => {
     const tell = ({ isConnected, isInternetReachable, type }: NetworkState) => {

@@ -6,14 +6,15 @@ const SEND_LIMIT_MS = 15_000
 type Answer = NonNullable<Awaited<ReturnType<Sender>>>
 
 /**
- * The queue's sender: one POST to the app server as `account`, with one renewal of a refused token.
- * `undefined` when no answer arrived or the stored session is not this account's, which keeps the write queued.
+ * The sender of the queue and of a direct write: one POST to the app server as `account`, with one renewal of a
+ * refused token. `undefined` when no answer arrived or the stored session is not this account's.
  */
 export function createSend({
   account,
   apiOrigin,
   check,
   fetch,
+  language,
   readSession,
   version,
 }: {
@@ -22,6 +23,8 @@ export function createSend({
   /** Settles a refused token: renews it, or ends a session that is gone. */
   check: (refused: string) => Promise<unknown>
   fetch: typeof globalThis.fetch
+  /** The app's language now. */
+  language: () => string
   /** Rejects when the store cannot be read now. */
   readSession: () => Promise<undefined | { token: string; userId: string }>
   version: string
@@ -36,6 +39,7 @@ export function createSend({
       const response = await fetch(`${apiOrigin}/api/sync/mutate`, {
         body,
         headers: {
+          'accept-language': language(),
           authorization: `Bearer ${session.token}`,
           'content-type': 'application/json',
           'x-app-version': version,

@@ -1,5 +1,6 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createSend } from './send'
+import { hung } from './send.fixture'
 
 type Call = { body: string; headers: Record<string, string>; url: string }
 
@@ -10,11 +11,7 @@ const server = (...statuses: ('hang' | 'network' | number)[]) => {
     calls.push({ body: init.body, headers: init.headers, url })
     const status = statuses.shift() ?? 200
     if (status === 'network') throw new TypeError('Network request failed')
-    if (status === 'hang') {
-      return new Promise<never>((_, reject) =>
-        init.signal.addEventListener('abort', () => reject(new Error('aborted'))),
-      )
-    }
+    if (status === 'hang') return hung(init.signal)
     return new Response(JSON.stringify({ data: status }), { status })
   }
   return { calls, fetch: fetch as unknown as typeof globalThis.fetch }
@@ -30,6 +27,7 @@ const sender = (fetch: typeof globalThis.fetch, stored: undefined | { token: str
       if (state.stored?.token === refused) state.stored = { ...state.stored, token: 'renewed' }
     },
     fetch,
+    language: () => 'de',
     readSession: async () => state.stored,
     version: '1.2.3',
   })
@@ -39,7 +37,7 @@ const sender = (fetch: typeof globalThis.fetch, stored: undefined | { token: str
 afterEach(() => vi.useRealTimers())
 
 describe('send', () => {
-  it('posts the body with the token and the build version', async () => {
+  it('posts the body with the token, the build version and the language', async () => {
     const { calls, fetch } = server(200)
     const { send } = sender(fetch, { token: 't', userId: 'a' })
 
@@ -48,7 +46,12 @@ describe('send', () => {
     expect(calls).toEqual([
       {
         body: '{"id":"1"}',
-        headers: { authorization: 'Bearer t', 'content-type': 'application/json', 'x-app-version': '1.2.3' },
+        headers: {
+          'accept-language': 'de',
+          authorization: 'Bearer t',
+          'content-type': 'application/json',
+          'x-app-version': '1.2.3',
+        },
         url: 'https://api.example/api/sync/mutate',
       },
     ])
@@ -109,6 +112,7 @@ describe('send', () => {
       apiOrigin: 'https://api.example',
       check: async () => void (stored = { token: 'theirs', userId: 'b' }),
       fetch,
+      language: () => 'de',
       readSession: async () => stored,
       version: '1.2.3',
     })
@@ -124,6 +128,7 @@ describe('send', () => {
       apiOrigin: 'https://api.example',
       check: async () => {},
       fetch,
+      language: () => 'de',
       readSession: () => Promise.reject(new Error('locked')),
       version: '1.2.3',
     })

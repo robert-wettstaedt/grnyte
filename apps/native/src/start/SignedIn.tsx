@@ -20,8 +20,9 @@ export function SignedIn({
   const [signedIn] = useState(() => {
     const collections = app.collections()
     const openedAt = app.openedAt()
-    if (collections == null || openedAt == null) throw new Error('no account is open')
-    return { account, collections, openedAt }
+    const write = app.write()
+    if (collections == null || openedAt == null || write == null) throw new Error('no account is open')
+    return { account, collections, isOpen: () => app.database() === db, openedAt, write }
   })
   return (
     <PowerSyncContext.Provider value={db}>

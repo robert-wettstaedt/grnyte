@@ -55,6 +55,10 @@ By concern, no barrels. What a module does stands in its own comments; this is w
   has nothing to show.
 - `src/auth/`, `src/sync/`, `src/push/`, `src/update/`: plain `.ts` rules with Node tests, and the signed-out pages in
   `auth/screens/`. `src/sync/native.ts` is the one module of sync that touches the device; no Node test loads it.
+  `useSignedIn().write(name, args)` (`sync/write/direct.ts`) sends a mutator straight to the server and answers saved,
+  refused or offline. It is for a write where the PWA sends it online only too (a parking spot, a topo photo, photos
+  attached, a region's name and members): whatever the PWA queues belongs in the queue (`nativeQueueable`). The pull
+  request with the first native caller of a mutator notes that build on the mutator in `apps/web`.
 - `src/temp/<name>/`: temporary screens, each deleted by the issue that brings the real one. No `src/temp/`
   folder imports another; `src/app/` passes what one needs from the other. Nothing outside `src/temp/` and
   `src/app/` imports from it, so deleting a folder removes its mechanics whole. One exception goes with

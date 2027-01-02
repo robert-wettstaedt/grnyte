@@ -1,0 +1,11 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1992
+x-paths:
+  - apps/native/src/sync/**
+  - apps/native/src/forms/server/**
+  - apps/native/src/forms/useStillOpen.ts
+  - apps/native/src/forms/actions/useQueuedSave.ts
+  - apps/native/src/start/SignedIn.tsx
+  - apps/native/AGENTS.md
+  - apps/native/.claude/rules/forms.md
