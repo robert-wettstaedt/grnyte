@@ -1,0 +1,6 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2090
+x-paths:
+  - .agents/skills/ux-research/**
+skip_specs: true
