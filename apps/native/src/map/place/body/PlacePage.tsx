@@ -1,31 +1,38 @@
+import { canEditArea } from '@grnyte/shared/entities/guidebook/area/permissions'
+import { canEditBlock } from '@grnyte/shared/entities/guidebook/block/permissions'
 import { useIsFocused } from 'expo-router'
 import { use, useEffect, useEffectEvent, useRef, useState } from 'react'
-import { Platform, View } from 'react-native'
+import { Platform, StyleSheet, useWindowDimensions, View } from 'react-native'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
+import Animated from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useReader } from '../../../account/useReader'
 import { RouteGrades } from '../../../areas/grades/RouteGrades'
 import { useOwnTypes } from '../../../ascents/own/useOwnTypes'
 import { CollapsibleMarkdown } from '../../../markdown/CollapsibleMarkdown'
 import { LinkOpeners } from '../../../markdown/LinkOpeners'
+import { Destination } from '../../../move/Destination'
 import { m } from '../../../paraglide/messages'
 import { PageFoot } from '../../../route/page/foot/PageFoot'
+import { SelectToggle } from '../../../select/SelectToggle'
+import { useSelection } from '../../../select/useSelection'
 import { useGradeOf } from '../../../settings/useGradeOf'
 import { useGradeScale } from '../../../settings/useGradeScale'
 import { useGrading } from '../../../settings/useGrading'
 import { useGroupColors } from '../../../ui/group'
 import { kindOf } from '../../../ui/kind/kind'
 import { OnGlass } from '../../../ui/kind/rowGround'
+import { SWAP } from '../../../ui/motion/useLayoutMotion'
 import { ContentNotice } from '../../../ui/notice/ContentNotice'
 import { SearchList } from '../../explore/results/SearchList'
 import { useExplore } from '../../explore/state'
 import { idOf } from '../../markers/places/places'
 import { SheetHeader } from '../../sheet/SheetHeader'
 import { RESULTS, type Visit } from '../history/history'
-import { insideOf } from '../list/inside'
+import { heldOf, insideOf } from '../list/inside'
 import { PlaceList } from '../list/PlaceList'
 import { usePlacesOpen } from '../places'
-import { floats } from '../surface'
+import { floats, HALF, HANDLE } from '../surface'
 import { PlaceCoordinates } from './coordinates/PlaceCoordinates'
 import type { PlaceLink, RouteLink } from './data/details'
 import { facts } from './data/facts'
@@ -44,8 +51,22 @@ interface Props {
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its data is details.test.ts; checked on devices
 export function PlacePage({ current, visit }: Props) {
   const { id, key: place } = visit
-  const { back, close, goTo, history, lowered, open, opened, scrolls, setHeader, showAgain, surface, typing } =
-    usePlacesOpen()
+  const {
+    aim,
+    back,
+    close,
+    goTo,
+    history,
+    lowered,
+    open,
+    opened,
+    openForm,
+    scrolls,
+    setHeader,
+    showAgain,
+    surface,
+    typing,
+  } = usePlacesOpen()
   const details = useDetails(place, visit)
   const results = place === RESULTS
   // A closed panel keeps its last places, and the search covers an open one.
@@ -55,7 +76,7 @@ export function PlacePage({ current, visit }: Props) {
   const { found } = useExplore()
   const gradeOf = useGradeOf()
   const types = useOwnTypes()
-  const { imperial, ready } = useReader()
+  const { access, imperial, ready } = useReader()
   const insets = useSafeAreaInsets()
   const { grades } = useGrading()
   const scale = useGradeScale()
@@ -73,10 +94,34 @@ export function PlacePage({ current, visit }: Props) {
     link.kind === 'route' ? goTo(`/explore/routes/${link.id}`) : open(link.key)
   // iOS lets a low sheet with a tall header reach into the bottom safe area, where the list's first row would show cut.
   const covered = lowered || viewport <= insets.bottom
+  // Android's page is as high as the full sheet, below its handle: at half height its end is below the screen.
+  // By where the sheet is on its way to: the bar then comes up with it.
+  const [tall, setTall] = useState(0)
+  const half = useWindowDimensions().height / 2
+  const below = Platform.OS === 'android' && surface === 'sheet' && aim === HALF ? Math.max(0, tall + HANDLE - half) : 0
   const area = details != null && (details.kind === 'area' || details.kind === 'sector') ? details : undefined
+  const held = details ? heldOf(details) : undefined
+  const owner = ready ? details?.owner : undefined
+  const selection = useSelection(
+    id,
+    held?.ids,
+    owner != null &&
+      (area
+        ? canEditArea(access, { regionFk: owner.regionFk, type: area.kind === 'sector' ? 'sector' : 'area' })
+        : canEditBlock(access, owner)),
+  )
+  const inside = details ? insideOf(details, { gradeOf, onOpen, selection, types }) : undefined
+  const [bar, setBar] = useState(0)
+  const selecting = selection?.active === true
+  const floating = floats(surface, Platform.OS)
   return (
     // A view of its own: the sheet on iOS stretches a list it finds straight inside itself over the header.
-    <View collapsable={false} onAccessibilityEscape={() => back()} style={{ flex: 1 }}>
+    <View
+      collapsable={false}
+      onAccessibilityEscape={() => (selecting ? selection.done() : back())}
+      onLayout={({ nativeEvent }) => setTall(nativeEvent.layout.height)}
+      style={{ flex: 1 }}
+    >
       <SheetHeader
         facts={results ? '' : facts(place, details)}
         // Parking says what it is by its name.
@@ -98,7 +143,37 @@ export function PlacePage({ current, visit }: Props) {
           }}
         >
           <PlaceList
-            end={16 + (floats(surface, Platform.OS) ? 0 : insets.bottom)}
+            action={
+              selection &&
+              inside &&
+              (selecting ? (
+                <Animated.View
+                  {...SWAP}
+                  key="on"
+                  style={{
+                    alignItems: 'center',
+                    flexDirection: 'row',
+                    flexShrink: 1,
+                    flexWrap: 'wrap',
+                    gap: 12,
+                    justifyContent: 'flex-end',
+                  }}
+                >
+                  <SelectToggle
+                    label={selection.allTicked ? m.moves_selectNone() : m.moves_selectAll()}
+                    onPress={selection.all}
+                    testID="selectAll"
+                  />
+                  <SelectToggle label={m.common_done()} onPress={selection.done} testID="selectDone" />
+                </Animated.View>
+              ) : (
+                <Animated.View {...SWAP} key="off">
+                  <SelectToggle label={m.moves_select()} onPress={() => selection.start()} testID="select" />
+                </Animated.View>
+              ))
+            }
+            // Never less than without it: the list would jump before the button is measured.
+            end={Math.max(selecting ? bar : 0, 16 + (floating ? 0 : insets.bottom))}
             foot={
               area && (
                 <PageFoot
@@ -109,7 +184,7 @@ export function PlacePage({ current, visit }: Props) {
               )
             }
             id={id}
-            inside={details ? insideOf(details, { gradeOf, onOpen, types }) : undefined}
+            inside={inside}
             onLayout={({ nativeEvent }) => setViewport(nativeEvent.layout.height)}
             scrolls={scrolls}
             still={still}
@@ -169,6 +244,23 @@ export function PlacePage({ current, visit }: Props) {
           </PlaceList>
         </LinkOpeners>
       </GestureHandlerRootView>
+      {/* Not over the header of a lowered sheet. */}
+      {selecting && held && !covered && (
+        <Animated.View {...SWAP} pointerEvents="box-none" style={[StyleSheet.absoluteFill, { bottom: below }]}>
+          <Destination
+            edges={{ bottom: floating ? 0 : insets.bottom, left: 0, right: 0 }}
+            glass={onGlass}
+            onHeight={setBar}
+            onMove={() => openForm(`/${held.folder}/${selection.picked.join(',')}/move`)}
+            swap="move"
+            target={
+              selection.picked.length === 0
+                ? { hint: m.moves_selectFirst() }
+                : { label: m.moves_moveSelected({ count: selection.picked.length }) }
+            }
+          />
+        </Animated.View>
+      )}
     </View>
   )
 }

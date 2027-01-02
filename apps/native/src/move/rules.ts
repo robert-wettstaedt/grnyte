@@ -7,13 +7,18 @@ import { inLevel, matching, type RegionPlace } from '../picker/region/places'
 
 // What may go where, as the PWA's `MoveSheet` decides it.
 
-/** What moves. `parentId` is its block for a route, its area for anything else, null at the top level. */
+/** What moves: one place, or several of one list. `parentId` is the block of routes, the area of anything else, null at
+ *  the top level. */
 export interface Moving {
-  id: number
+  /** In the order of their list. */
+  ids: number[]
   kind: 'area' | 'block' | 'route'
-  name: string
+  /** Only of one. */
+  name?: string
   parentId: null | number
   regionFk: number
+  /** The rows' own ids: a number changes with the upload of a place made on this device. */
+  uuids: string[]
 }
 
 /** Where the open level would put it, or what to do first. */
@@ -91,7 +96,7 @@ function accepts(at: RegionPlace | undefined, { kind, regionFk }: Moving, access
 function reasonFor(place: RegionPlace, moving: Moving, access: readonly RegionAccess[]): string | undefined {
   const { kind, type } = place
   if (moving.kind === 'area') {
-    if ([place, ...place.above].some(({ id }) => id === moving.id)) return m.moves_reasonSelf()
+    if ([place, ...place.above].some(({ id }) => id != null && moving.ids.includes(id))) return m.moves_reasonSelf()
     return kind === 'sector' ? m.moves_reasonSector() : undefined
   }
   const holds = moving.kind === 'route' ? kind === 'block' : type !== 'area'

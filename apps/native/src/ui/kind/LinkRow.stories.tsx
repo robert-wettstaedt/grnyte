@@ -1,6 +1,7 @@
+import { FlashList } from '@shopify/flash-list'
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { useState } from 'react'
-import { Button } from 'react-native'
+import { Button, View } from 'react-native'
 import { withMedia } from '../../media/stories.fixture'
 import { RouteMarks } from '../../route/row/RouteMarks'
 import { ROW_TOPO, ROW_TOPO_GONE } from '../../topo/drawing/stories.fixture'
@@ -8,6 +9,7 @@ import { GroupPage } from '../group.fixture'
 import { LinkRow } from './LinkRow'
 
 const nothing = () => undefined
+const HUNDRED = Array.from({ length: 100 }, (_, index) => index)
 
 const meta = {
   args: { detail: 'Block', icon: 'block', name: 'Moss Wall', onPress: nothing, testID: 'link' },
@@ -57,4 +59,36 @@ export const Two: Story = {
       <LinkRow {...args} detail="Route in Moss Wall" first={false} icon="route" name="The long way around the roof" />
     </>
   ),
+}
+/** The trial of the systems' own marks: they must show at once while the list is flung. */
+export const HundredTicked: Story = {
+  render: (args) => (
+    <View style={{ height: 600 }}>
+      <FlashList
+        data={HUNDRED}
+        renderItem={({ index }) => (
+          <LinkRow
+            {...args}
+            first={index === 0}
+            last={index === 99}
+            name={`Block ${index + 1}`}
+            selected={index % 3 === 0}
+          />
+        )}
+      />
+    </View>
+  ),
+}
+/** In a list in select mode: a press ticks it. */
+export const CanBeTicked: Story = { args: { selected: false } }
+export const Ticked: Story = {
+  render: function Ticked(args) {
+    const [ticked, setTicked] = useState(true)
+    return (
+      <>
+        <LinkRow {...args} last={false} onPress={() => setTicked(!ticked)} selected={ticked} />
+        <LinkRow {...args} first={false} icon="route" name="The long way around the roof" selected={false} />
+      </>
+    )
+  },
 }

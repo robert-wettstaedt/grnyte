@@ -1,5 +1,5 @@
 import { FlashList, type FlashListProps } from '@shopify/flash-list'
-import { useImperativeHandle, useState, type ReactNode, type Ref, type RefObject } from 'react'
+import { useImperativeHandle, useInsertionEffect, useState, type ReactNode, type Ref, type RefObject } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { SectionCount } from '../../../route/section/SectionCount'
@@ -7,6 +7,7 @@ import { SectionHeading } from '../../../route/section/SectionHeading'
 import { groupRow, SEPARATOR } from '../../../ui/group'
 import { CardRow } from '../../../ui/kind/CardRow'
 import { useRowGround } from '../../../ui/kind/rowGround'
+import { SWAP } from '../../../ui/motion/useLayoutMotion'
 import { cellsOf, type Cell } from './cells'
 import type { Inside } from './inside'
 import { useArrivals } from './motion/useArrivals'
@@ -17,6 +18,8 @@ import { useKeptScroll } from './scroll/useKeptScroll'
 import { useBuildUp } from './useBuildUp'
 
 interface Props extends Pick<FlashListProps<Cell>, 'onLayout' | 'style'> {
+  /** At the end of the rows' heading, after the count. */
+  action?: ReactNode
   /** What stands above the rows, or alone. */
   children: ReactNode
   /** The room below the last row. */
@@ -38,7 +41,19 @@ interface Props extends Pick<FlashListProps<Cell>, 'onLayout' | 'style'> {
 /** The one list of a place's sheet, which draws only the rows in reach. It is there without rows too: Android's sheet
  *  drags with the first list it finds. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
-export function PlaceList({ children, end, foot, id, inside, onLayout, scrolls, still, style, viewport }: Props) {
+export function PlaceList({
+  action,
+  children,
+  end,
+  foot,
+  id,
+  inside,
+  onLayout,
+  scrolls,
+  still,
+  style,
+  viewport,
+}: Props) {
   const links = inside?.links ?? []
   const cells = cellsOf(links)
   const keys = links.map(({ key }) => key)
@@ -57,6 +72,9 @@ export function PlaceList({ children, end, foot, id, inside, onLayout, scrolls, 
     // The rows slide then. Following the kept one as well would move them twice.
     if (moves) letGo()
   })
+  // The marks can wrap a name, and the rows then keep their place as with any other change.
+  const marked = links[0]?.selected != null
+  useInsertionEffect(() => ref.current?.prepareForLayoutAnimationRender(), [marked, ref])
   // The list's own height is only known once it shows, and with 0 it would stop a screen too early.
   const { height: screen } = useWindowDimensions()
   const [height, setHeight] = useState(0)
@@ -93,7 +111,18 @@ export function PlaceList({ children, end, foot, id, inside, onLayout, scrolls, 
                 {children}
                 {inside && (
                   <SectionHeading title={inside.title}>
-                    {inside.count != null && <SectionCount>{inside.count}</SectionCount>}
+                    {(inside.count != null || action != null) && (
+                      // One child: the heading spreads its children apart.
+                      <View style={styles.end}>
+                        {inside.count != null && (
+                          // It makes room for "Select all", and fades as those words do.
+                          <Animated.View {...SWAP}>
+                            <SectionCount>{inside.count}</SectionCount>
+                          </Animated.View>
+                        )}
+                        {action}
+                      </View>
+                    )}
                   </SectionHeading>
                 )}
                 {/* On iOS one card behind the rows, or the page shows between two of them while they close up. */}
@@ -124,4 +153,5 @@ export function PlaceList({ children, end, foot, id, inside, onLayout, scrolls, 
 
 const styles = StyleSheet.create({
   card: { left: 0, position: 'absolute', right: 0, top: '100%' },
+  end: { alignItems: 'center', flexDirection: 'row', gap: 12 },
 })

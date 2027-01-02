@@ -27,20 +27,21 @@ export function useMove(moving: Moving | undefined, missing: string, onMoved: ()
     taken.current = true
     let moved = false
     try {
-      if ((await READ_MOVING[moving.kind](db, String(moving.id), false)) == null)
-        return void toaster.create({ title: missing, type: 'error' })
+      // By their own ids: a number changes with the upload of a place made on this device.
+      const there = await READ_MOVING[moving.kind](db, moving.uuids.join(','), false, true)
+      if (there == null) return void toaster.create({ title: missing, type: 'error' })
       // Read once: what the question counts is what the move sends.
-      const lines = moving.kind === 'route' && to.id != null ? await offBlockLinesOnDevice(db, [moving.id], to.id) : []
+      const lines = there.kind === 'route' && to.id != null ? await offBlockLinesOnDevice(db, there.ids, to.id) : []
       const agreed =
         lines.length === 0 ||
         (await confirm({
           action: m.moves_confirm(),
           message: m.moves_topoWarning({ count: lines.length, name: to.name }),
-          title: m.moves_titleNamed({ name: moving.name }),
+          title: titleOf(there),
         }))
       if (!agreed) return
       setBusy(true)
-      offerUndo(await storeMove(db, account, { lines, moving, to: to.id }), to.name)
+      offerUndo(await storeMove(db, account, { lines, moving: there, to: to.id }), to.name)
       moved = true
       if (isOpen()) onMoved()
     } catch (cause) {
@@ -55,3 +56,7 @@ export function useMove(moving: Moving | undefined, missing: string, onMoved: ()
   }
   return { busy, move }
 }
+
+/** "Move “Slab”", or how many move. */
+export const titleOf = ({ ids, name }: Pick<Moving, 'ids' | 'name'>) =>
+  name == null ? m.moves_titleMany({ count: ids.length }) : m.moves_titleNamed({ name })

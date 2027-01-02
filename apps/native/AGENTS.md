@@ -36,8 +36,10 @@ By concern, no barrels. What a module does stands in its own comments; this is w
 - `src/picker/`: `PlacePicker` picks a place of the guidebook, level by level or by a search. It holds no data: a
   screen gives it the rows and the path. `region/useRegionPlaces` reads them for one region, with the rows of a level
   and a search.
-- `src/move/`: the page that moves one area, block or route: what may go where (`rules.ts`), and `device/` stores the move
-  with its Undo.
+- `src/move/`: the page that moves an area, a block or a route, or several of one list (their numbers with commas in
+  the address): what may go where (`rules.ts`), and `device/` stores the move with its Undo.
+- `src/select/`: the select mode of a place's list: its rules (`selection.ts`), the mark before a row and the words at
+  the heading's end. `PlacesProvider` holds the ticks, so that they outlive the move page.
 - `src/areas/`, `src/blocks/`, `src/route/`, `src/ascents/`, `src/profile/`, `src/favorites/`, `src/feed/`: one part of
   the guidebook or logbook each, with its reads, rows, pages and `form/`. `profile/Avatar` is every
   climber's letter on a disc; `null` is someone who can no longer be named.

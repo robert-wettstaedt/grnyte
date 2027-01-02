@@ -1,9 +1,21 @@
 import { router, usePathname } from 'expo-router'
-import { createContext, use, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
+import {
+  createContext,
+  use,
+  useEffect,
+  useRef,
+  useState,
+  type Dispatch,
+  type ReactNode,
+  type Ref,
+  type RefObject,
+  type SetStateAction,
+} from 'react'
 import { Platform, useWindowDimensions } from 'react-native'
 import type { ScreenProps } from 'react-native-screens'
 import { LinkOpeners } from '../../markdown/LinkOpeners'
 import { openPage } from '../../pages/onTab'
+import type { Selection } from '../../select/selection'
 import type { MapHandle } from '../camera/view'
 import {
   ask,
@@ -65,6 +77,10 @@ interface Places {
   scrolls: RefObject<Map<number, Kept>>
   /** The Search key: the results become the first step, and the map may move to them. */
   search: () => void
+  /** Puts a list into select mode, ticks its rows, or ends it with nothing. */
+  select: Dispatch<SetStateAction<Selection | undefined>>
+  /** The list in select mode. Here, not on the place's page: iOS takes that away while the move page is open. */
+  selection: Selection | undefined
   setHeader: (height: number) => void
   setMoving: (moving: boolean) => void
   setRest: (index: number) => void
@@ -102,6 +118,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const [moving, setMoving] = useState(false)
   const [rest, setRest] = useState(HALF)
   const [risen, setRisen] = useState(false)
+  const [selection, select] = useState<Selection>()
   const [told, setTurn] = useState(IDLE)
   const [typing, setTyping] = useState(false)
   const [up, setUp] = useState(false)
@@ -115,6 +132,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   // A place made on this device gets another number with its upload: its visit follows, also while no page shows it.
   const followed = useFollowed(history)
   if (followed !== history) setHistory(followed)
+  // Another place in front, or none, ends selecting.
+  if (selection && selection.visit !== followed.visits[followed.visits.length - 1]?.id) select(undefined)
   // Once the closed sheet is on its way out: the next place starts at half again.
   const gone = !open && !up
   if (gone && (rest !== HALF || aim !== HALF)) {
@@ -199,6 +218,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
           setHistory((now) => showResults(now, true))
           moveTo(HALF)
         },
+        select,
+        selection,
         setHeader,
         setMoving,
         setRest: restAt,

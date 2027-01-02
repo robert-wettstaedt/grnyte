@@ -1,0 +1,18 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2009
+x-paths:
+  - apps/native/src/select/**
+  - apps/native/src/move/**
+  - apps/native/src/map/place/**
+  - apps/native/src/ui/kind/**
+  - apps/native/src/ui/gaps.ts
+  - apps/native/src/ui/motion/useLayoutMotion.ts
+  - apps/native/src/ui/refusals/refusedPlace.test.ts
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/route/row/**
+  - apps/native/src/route/section/**
+  - apps/native/AGENTS.md
+  - packages/shared/messages/**
+  - openspec/specs/guidebook/native-move/**
+  - .agents/skills/ux-research/findings/2009-select-in-a-list.md
