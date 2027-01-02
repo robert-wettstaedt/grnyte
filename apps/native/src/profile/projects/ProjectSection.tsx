@@ -2,8 +2,8 @@ import { ProfileSection } from '../ProfileSection'
 import type { CardOptions } from '../routes/cardLink'
 import { RouteCard } from '../routes/RouteCard'
 import type { RouteRow } from '../routes/routes'
-import type { ProjectOrder } from './order'
-import { ProjectOrderMenu } from './ProjectOrderMenu'
+import type { ProjectOrder } from './order/order'
+import { ProjectOrderMenu } from './order/ProjectOrderMenu'
 
 interface Props extends Pick<CardOptions, 'gradeOf' | 'onOpen' | 'types'>, Required<Pick<CardOptions, 'detailOf'>> {
   /** How many projects the list has. */

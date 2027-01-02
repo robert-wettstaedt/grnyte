@@ -1,8 +1,8 @@
 import { Host, Picker } from '@expo/ui/swift-ui'
 import { accessibilityIdentifier, pickerStyle, tint } from '@expo/ui/swift-ui/modifiers'
-import { menuOptions } from '../../forms/fields/choice/menuOptions'
-import { m } from '../../paraglide/messages'
-import { useTheme } from '../../theme/useTheme'
+import { menuOptions } from '../../../forms/fields/choice/menuOptions'
+import { m } from '../../../paraglide/messages'
+import { useTheme } from '../../../theme/useTheme'
 import type { ProjectOrder } from './order'
 import { orderOptions, type ProjectOrderMenuProps } from './orderMenu'
 

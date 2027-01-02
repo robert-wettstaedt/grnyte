@@ -3,16 +3,13 @@ import type { ProjectRoute } from '@grnyte/shared/entities/logbook/ascent/summar
 import { useMemo, useState } from 'react'
 import type { LogbookAscent } from '../../ascents/logbook/ascent'
 import { useOwnTypes } from '../../ascents/own/useOwnTypes'
-import { m } from '../../paraglide/messages'
 import { useGradeOf } from '../../settings/useGradeOf'
 import { SHOWN } from '../routes/RouteCard'
 import { useRouteRows } from '../routes/useRouteRows'
-import { projectsOf } from './order'
+import { projectsOf } from './order/order'
+import { useProjectOrder } from './order/useProjectOrder'
 import { ProjectSection } from './ProjectSection'
-import { heldOf, sectionsOf, sessionsLine, type ProjectList, type Shown } from './sections'
-import { useProjectOrder } from './useProjectOrder'
-
-const TITLES = { completed: m.profile_completedProjects, open: m.profile_openProjects }
+import { heldOf, sectionsOf, sessionsLine, TITLES, type ProjectList, type Shown } from './sections'
 
 interface Options {
   days: readonly AscentDay<LogbookAscent>[]

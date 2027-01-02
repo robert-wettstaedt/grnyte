@@ -1,8 +1,8 @@
 import type { AscentDay } from '@grnyte/shared/entities/logbook/ascent/days'
 import { deriveProjects, type ProjectRoute } from '@grnyte/shared/entities/logbook/ascent/summary/projects'
-import type { LogbookAscent } from '../../ascents/logbook/ascent'
-import { countedOf } from '../../ascents/logbook/logbook'
-import { m } from '../../paraglide/messages'
+import type { LogbookAscent } from '../../../ascents/logbook/ascent'
+import { countedOf } from '../../../ascents/logbook/logbook'
+import { m } from '../../../paraglide/messages'
 
 /** What the projects are ordered by, with the words of the choice. */
 export const ORDERS = { recent: m.profile_sortRecent, sessions: m.profile_sortSessions }

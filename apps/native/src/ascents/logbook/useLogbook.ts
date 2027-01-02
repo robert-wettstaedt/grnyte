@@ -3,7 +3,7 @@ import { useStatus } from '@powersync/react'
 import { useMemo } from 'react'
 import { stateOf } from '../../profile/numbers/numbers'
 import { useSignedIn } from '../../sync/collections'
-import { missing, rowsState } from '../../sync/read/missing'
+import { derivedState, missing, rowsState } from '../../sync/read/missing'
 import { isOffline } from '../../sync/read/offline'
 import { useRead } from '../../sync/read/useRead'
 import { LOGBOOK_SQL, toLogbook, type LogbookRecord } from './logbook'
@@ -22,6 +22,8 @@ export function useLogbook() {
   const offline = isOffline(status)
   return {
     days,
+    /** The state of a list of so many rows that counts over all ascents. */
+    derived: (shown: number) => derivedState({ offline, read, shown, synced }),
     retry,
     state: rowsState({ offline, read, shown: days.length, synced }),
     /** Every ascent is among the days: what counts over all of them may show. */

@@ -6,6 +6,9 @@ import type { RouteRow } from '../routes/routes'
 const LISTS = ['open', 'completed'] as const
 export type ProjectList = (typeof LISTS)[number]
 
+/** Of a list's section and of its page. */
+export const TITLES = { completed: m.profile_completedProjects, open: m.profile_openProjects }
+
 /** What a section shows: its projects in their order, and the rows of the first of them. */
 export interface Shown {
   projects: readonly ProjectRoute[]

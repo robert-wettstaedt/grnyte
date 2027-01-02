@@ -1,8 +1,8 @@
 import { groupByDay } from '@grnyte/shared/entities/logbook/ascent/days'
 import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { expect, it } from 'vitest'
-import type { LogbookAscent } from '../../ascents/logbook/ascent'
-import type { AscentType } from '../../ascents/types'
+import type { LogbookAscent } from '../../../ascents/logbook/ascent'
+import type { AscentType } from '../../../ascents/types'
 import { projectsOf, sortProjects } from './order'
 
 const project = (routeFk: number, sessions: number, lastSession: number) => ({ lastSession, routeFk, sessions })

@@ -3,7 +3,7 @@ import { ms } from '@grnyte/shared/powersync/rows'
 import { personName } from '../feed/data/person'
 import { missingNotice } from '../pages/missingNotice'
 import { m } from '../paraglide/messages'
-import { missing, rowsState, type Read, type RowsState } from '../sync/read/missing'
+import { derivedState, missing, type Read, type RowsState } from '../sync/read/missing'
 import type { ContentNoticeProps } from '../ui/notice/props'
 import { readNotice } from '../ui/notice/readNotice'
 import { regionName } from './regions'
@@ -48,15 +48,6 @@ export interface RegionRecord {
   ownerId: null | number
 }
 
-interface List {
-  offline: boolean
-  read: Read
-  /** How many members were read. */
-  shown: number
-  /** The streams with the other members and their names have both arrived once. */
-  synced: boolean
-}
-
 /** The members by name, as the PWA lists them. Only once they have all arrived: until then one is not yet "Someone". */
 export const membersOf = (rows: readonly MemberRow[], ownerId: null | number, locale: string): Member[] =>
   sortByName(
@@ -69,11 +60,6 @@ export const membersOf = (rows: readonly MemberRow[], ownerId: null | number, lo
     locale,
     ({ id }) => id,
   )
-
-/** Why the members section has no rows. The reader's own row comes early, so rows count only once all have arrived. */
-export const membersState = ({ shown, synced, ...list }: List): RowsState =>
-  // After the streams arrive the read still holds its older rows until it answers again.
-  rowsState({ ...list, shown: synced && list.read.answered ? shown : 0, synced })
 
 /** What the members section says in the members' place, and nothing once they are listed. */
 export function membersNote(state: RowsState, onRetry: () => void): MembersNote | undefined {
@@ -113,7 +99,8 @@ export function regionPage(page: {
   synced: boolean
 }) {
   const { offline, onRetry, region, rows } = page
-  const members = membersState({ offline, read: page.members, shown: rows.length, synced: page.membersSynced })
+  // The reader's own row comes early, so rows count only once all have arrived.
+  const members = derivedState({ offline, read: page.members, shown: rows.length, synced: page.membersSynced })
   const note = membersNote(members, onRetry)
   const why = missing({ ...page.read, offline, synced: page.synced })
   // "Not found" only once the stream with the regions has arrived.

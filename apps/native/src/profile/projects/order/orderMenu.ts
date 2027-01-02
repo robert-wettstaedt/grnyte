@@ -1,4 +1,4 @@
-import { m } from '../../paraglide/messages'
+import { m } from '../../../paraglide/messages'
 import { ORDERS, type ProjectOrder } from './order'
 
 export interface ProjectOrderMenuProps {

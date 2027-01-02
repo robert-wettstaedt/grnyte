@@ -1,0 +1,19 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2092
+x-paths:
+  - apps/native/src/app/(tabs)/profile/**
+  - apps/native/src/profile/projects/**
+  - apps/native/src/profile/routes/list/**
+  - apps/native/src/ascents/logbook/useLogbook.ts
+  - apps/native/src/sync/read/missing.ts
+  - apps/native/src/sync/read/missing.test.ts
+  - apps/native/src/ui/gaps.ts
+  - apps/native/src/regions/region.ts
+  - apps/native/src/regions/region.test.ts
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/.claude/rules/guidebook.md
+  - .agents/skills/ux-research/findings/2092-project-list-pages.md
+  - packages/shared/messages/en.json
+  - packages/shared/messages/de.json

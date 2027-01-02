@@ -68,12 +68,15 @@ export function RouteList({ bottom, control, links, loading = false }: Props) {
             ListHeaderComponent={
               <View>
                 <View style={styles.head}>
-                  <LoadingText
-                    maxFontSizeMultiplier={MAX_TEXT_SCALE}
-                    style={[styles.count, { color: muted }]}
-                    value={loading ? undefined : m.routes_routesCount({ count: links.length })}
-                    width={80}
-                  />
+                  {/* The bar takes no room by itself: in large text the control would stand on it. */}
+                  <View style={[styles.count, loading && styles.waiting]}>
+                    <LoadingText
+                      maxFontSizeMultiplier={MAX_TEXT_SCALE}
+                      style={[styles.countText, { color: muted }]}
+                      value={loading ? undefined : m.routes_routesCount({ count: links.length })}
+                      width="100%"
+                    />
+                  </View>
                   {control}
                 </View>
                 {/* On iOS one card behind the rows, or the page shows between two of them while they close up. */}
@@ -100,7 +103,8 @@ export function RouteList({ bottom, control, links, loading = false }: Props) {
 
 const styles = StyleSheet.create({
   card: { left: 0, position: 'absolute', right: 0, top: '100%' },
-  count: { flexShrink: 1, fontSize: 13, lineHeight: 18 },
+  count: { flexShrink: 1 },
+  countText: { fontSize: 13, lineHeight: 18 },
   head: {
     alignItems: 'center',
     flexDirection: 'row',
@@ -114,4 +118,5 @@ const styles = StyleSheet.create({
   },
   hidden: { opacity: 0 },
   page: { flex: 1 },
+  waiting: { width: 80 },
 })
