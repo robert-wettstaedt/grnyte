@@ -1,18 +1,12 @@
-import { StyleSheet, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { Icon } from '../../icons/Icon'
 import type { GradeOf } from '../../settings/useGradeOf'
-import { useTheme } from '../../theme/useTheme'
-import { BADGE, GROUP, PICTURE_GAP, TEXT_START } from '../../ui/group'
+import { GROUP, TEXT_START } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
-import { PressableRow } from '../../ui/press/PressableRow'
 import { ReactionBar } from '../reaction/ReactionBar'
 import type { EntryRow, FeedEntity } from '../rows/entity'
-import { NameLine } from '../rows/NameLine'
 import { showsAdd } from '../rows/rules'
-import { useNameLine } from '../rows/useNameLine'
-import { BlockMap } from './map/BlockMap'
-import { placeKind, spokenPlace } from './rules'
+import { PlaceLink } from './PlaceLink'
 
 interface Props {
   /** Where a new block stands. */
@@ -27,39 +21,12 @@ interface Props {
 }
 
 /** One area, block or route of an entry. It opens the place; the reactions below it are apart from that. */
-// fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function PlaceItem({ at, gradeOf, onOpen, onReact, row, single, where }: Props) {
-  const { muted } = useTheme()
   const { spring } = useLayoutMotion()
-  const line = useNameLine(row.entity, gradeOf)
-  // Beside the name: without a line below it, that one stands in the middle of the grade and the stars.
-  const height = where ? line.first : line.height
-  const { bar, entity } = row
+  const { bar } = row
   return (
     <Animated.View layout={spring} style={styles.place}>
-      <PressableRow
-        accessibilityLabel={spokenPlace(row, where, gradeOf)}
-        accessibilityRole="link"
-        onPress={onOpen}
-        testID={`place-${row.ref.type}-${row.ref.id}`}
-      >
-        {at != null && (
-          <View style={styles.map}>
-            <BlockMap at={at} />
-          </View>
-        )}
-        <View style={styles.row}>
-          <View style={[styles.icon, { height }]}>
-            <Icon color={muted} name={placeKind(row).icon} size={20} />
-          </View>
-          <View style={styles.body}>
-            <NameLine detail={where} entity={entity} gradeOf={gradeOf} />
-          </View>
-          <View style={[styles.arrow, { height }]}>
-            <Icon color={muted} name="chevron-right" size={16} />
-          </View>
-        </View>
-      </PressableRow>
+      <PlaceLink at={at} gradeOf={gradeOf} onOpen={onOpen} place={row} where={where} />
       {/* Those of the only place stand at the end of the card. */}
       {!single && bar && (
         <ReactionBar
@@ -74,19 +41,7 @@ export function PlaceItem({ at, gradeOf, onOpen, onReact, row, single, where }: 
 }
 
 const styles = StyleSheet.create({
-  // As far from the grade as the arrow of an ascent.
-  arrow: { justifyContent: 'center', marginLeft: 8 - PICTURE_GAP },
-  body: { flex: 1 },
-  icon: { alignItems: 'center', justifyContent: 'center', width: BADGE },
-  map: {
-    borderRadius: 8,
-    marginLeft: TEXT_START,
-    marginRight: GROUP.padding,
-    marginTop: 12,
-    overflow: 'hidden',
-  },
   place: { overflow: 'hidden' },
   // The link above ends 12 below its text already.
   reactions: { marginTop: 0, paddingBottom: 12, paddingLeft: TEXT_START, paddingRight: GROUP.padding },
-  row: { flexDirection: 'row', gap: PICTURE_GAP, paddingHorizontal: GROUP.padding, paddingVertical: 12 },
 })

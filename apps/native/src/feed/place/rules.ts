@@ -5,11 +5,14 @@ import type { GradeOf } from '../../settings/useGradeOf'
 import { kindOf } from '../../ui/kind/kind'
 import type { EntryRow, FeedEntity } from '../rows/entity'
 
-export const placeKind = ({ entity, ref }: EntryRow) =>
+/** What the link to a place reads of its row. */
+export type Place = Pick<EntryRow, 'entity' | 'ref'>
+
+export const placeKind = ({ entity, ref }: Place) =>
   kindOf(entity?.sector ? 'sector' : ref.type === 'area' || ref.type === 'block' ? ref.type : 'route')
 
 /** The row in one sentence for a screen reader. */
-export function spokenPlace(row: EntryRow, where: string, gradeOf: GradeOf) {
+export function spokenPlace(row: Place, where: string, gradeOf: GradeOf) {
   const { gradeFk, name, rating, routeId } = row.entity ?? {}
   return [
     name || m.common_unnamed(),

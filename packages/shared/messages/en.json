@@ -1995,6 +1995,7 @@
   "notifications_reportStaysTopo": "Your report about the topo of “{name}” was reviewed, and it stays up",
   "notifications_roleChanged": "{actor} made you {role}",
   "notifications_roleChangedPlain": "{actor} changed your role",
+  "notifications_rowUnread": "Unread",
   "notifications_title": "Notifications",
   "notifications_unread": "{count} unread",
   "notifications_videoReady": "Your video is ready",

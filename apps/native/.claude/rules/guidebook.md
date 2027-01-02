@@ -7,6 +7,7 @@ paths:
   - 'src/profile/**'
   - 'src/favorites/**'
   - 'src/feed/**'
+  - 'src/inbox/**'
   - 'src/map/place/body/**'
   - 'src/map/explore/results/**'
   - 'src/topo/viewer/**'

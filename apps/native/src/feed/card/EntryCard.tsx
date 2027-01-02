@@ -7,12 +7,15 @@ import { FADE, useLayoutMotion } from '../../ui/motion/useLayoutMotion'
 
 interface Props {
   children: ReactNode
+  /** In place of the card's own color, for a card that stands out. Opaque, or the page shows through. */
+  ground?: string
   /** Without the card's ground, for what is only a line on the page. */
   quiet?: boolean
 }
 
 /** The card around one entry of the feed. It cuts off what is still on its way in or out. */
-export function EntryCard({ children, quiet = false }: Props) {
+// fallow-ignore-next-line complexity -- CRAP only: no component runner; its states have stories
+export function EntryCard({ children, ground, quiet = false }: Props) {
   const { card } = useCardColors()
   const { spring } = useLayoutMotion()
   const still = useReducedMotion()
@@ -23,7 +26,7 @@ export function EntryCard({ children, quiet = false }: Props) {
         styles.card,
         quiet && styles.quiet,
         // Its own color without any of it: "transparent" would blend through black.
-        { backgroundColor: quiet ? `${card.slice(0, 7)}00` : card },
+        { backgroundColor: quiet ? `${card.slice(0, 7)}00` : (ground ?? card) },
         { transitionDuration: still ? 0 : FADE, transitionProperty: 'backgroundColor' },
       ]}
     >

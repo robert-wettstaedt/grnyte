@@ -1,0 +1,22 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1284
+x-paths:
+  - apps/native/src/inbox/**
+  - apps/native/src/feed/entry/**
+  - apps/native/src/feed/card/EntryCard.tsx
+  - apps/native/src/feed/card/EntryCard.stories.tsx
+  - apps/native/src/feed/place/PlaceItem.tsx
+  - apps/native/src/feed/place/PlaceLink.tsx
+  - apps/native/src/feed/place/PlaceLink.stories.tsx
+  - apps/native/src/feed/place/rules.ts
+  - apps/native/src/feed/ascent/rules.ts
+  - apps/native/src/profile/Avatar.tsx
+  - apps/native/src/profile/Avatar.stories.tsx
+  - apps/native/src/theme/roles.ts
+  - apps/native/src/theme/roles.test.ts
+  - apps/native/AGENTS.md
+  - apps/native/.claude/rules/guidebook.md
+  - packages/shared/messages/en.json
+  - packages/shared/messages/de.json
+  - .agents/skills/ux-research/findings.md

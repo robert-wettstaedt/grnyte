@@ -2004,6 +2004,7 @@
   "notifications_reportStaysTopo": "Deine Meldung zum Topo von „{name}“ wurde geprüft, und es bleibt",
   "notifications_roleChanged": "{actor} hat dir die Rolle {role} gegeben",
   "notifications_roleChangedPlain": "{actor} hat deine Rolle geändert",
+  "notifications_rowUnread": "Ungelesen",
   "notifications_title": "Benachrichtigungen",
   "notifications_unread": "{count} ungelesen",
   "notifications_videoReady": "Dein Video ist fertig",

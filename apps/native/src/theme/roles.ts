@@ -26,6 +26,17 @@ export const TINT_WASH = 0.15
 /** That wash as one color, for what has no layer of its own. Android's colors end in their alpha. */
 export const tintWash = (tint: string) => `${tint.slice(0, 7)}${Math.round(TINT_WASH * 255).toString(16)}`
 
+/** `tint` over `ground` at `share`, as one opaque color. Only the six digits count: Android's colors end in their alpha. */
+export const mixed = (ground: string, tint: string, share: number) =>
+  `#${[1, 3, 5]
+    .map((at) => {
+      const [top, below] = [tint, ground].map((hex) => parseInt(hex.slice(at, at + 2), 16))
+      return Math.round(top * share + below * (1 - share))
+        .toString(16)
+        .padStart(2, '0')
+    })
+    .join('')}`
+
 /** Apple's system colours written out, with grnyte's violet as the tint. They do not follow "Increase Contrast". */
 export const IOS_ROLES: { dark: Roles; light: Roles } = {
   dark: {
