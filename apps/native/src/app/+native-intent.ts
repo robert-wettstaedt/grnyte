@@ -4,8 +4,10 @@ import { onTab } from '../pages/onTab'
 /** The web's address or the app's own scheme. */
 const ORIGIN = /^(?:[\w.+-]+:)?\/*(?:[^/?#.:]*[.:][^/?#]*\/)?/.source
 
-/** A route or its ascents. */
-const ROUTE = new RegExp(`${ORIGIN}(routes/[^/?#]+(?:/ascents)?)/?(?=[?#]|$)`)
+/** A route or its ascents, or a climber's page or one of its lists. */
+const PAGE = new RegExp(
+  `${ORIGIN}(routes/[^/?#]+(?:/ascents)?|users/\\d+(?:/list/(?:open|completed)-projects)?)/?(?=[?#]|$)`,
+)
 
 const INBOX = new RegExp(`${ORIGIN}notifications/?(?=[?#]|$)`)
 
@@ -26,8 +28,8 @@ export const redirectSystemPath: NonNullable<NativeIntent['redirectSystemPath']>
     router.dismissTo('/feed/notifications', { withAnchor: true })
     return null
   }
-  const route = ROUTE.exec(path)
-  if (route) return onTab(`/${route[1]}${path.slice(route[0].length)}`)
+  const page = PAGE.exec(path)
+  if (page) return onTab(`/${page[1]}${path.slice(page[0].length)}`)
   const region = REGION.exec(path)
   if (region) return `/profile/regions/${region[1]}${path.slice(region[0].length)}`
   if (!/(^|[/:])signed-out(?![\w-])/.test(path)) return path.replace(LATER_PAGE, '$1')

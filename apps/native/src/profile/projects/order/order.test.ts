@@ -3,7 +3,7 @@ import { DAY_MS } from '@grnyte/shared/i18n/relativeTime'
 import { expect, it } from 'vitest'
 import type { LogbookAscent } from '../../../ascents/logbook/ascent'
 import type { AscentType } from '../../../ascents/types'
-import { projectsOf, sortProjects } from './order'
+import { projectsOf, sortProjects, typesOf } from './order'
 
 const project = (routeFk: number, sessions: number, lastSession: number) => ({ lastSession, routeFk, sessions })
 const LIST = [project(1, 2, 30), project(2, 5, 10), project(3, 5, 20), project(4, 1, 40)]
@@ -46,4 +46,14 @@ it('reads open and completed projects from the days of a logbook', () => {
     open: [project(3, 1, 8 * DAY_MS), project(2, 2, 6 * DAY_MS)],
   })
   expect(ids(projectsOf(days, 'sessions').open)).toEqual([2, 3])
+})
+
+it('says how the climber of the days did on each route', () => {
+  const days = groupByDay([ascent(1, 1, 'attempt'), ascent(1, 3, 'redpoint'), ascent(2, 4, 'attempt')])
+  expect(typesOf(days)).toEqual(
+    new Map([
+      [1, 'redpoint'],
+      [2, 'attempt'],
+    ]),
+  )
 })

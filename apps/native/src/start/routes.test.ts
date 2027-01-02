@@ -87,6 +87,16 @@ test.each([true, false])('opens a link to a route in the tab that shows (cold: %
   expect(open('/routes/7/edit/tags')).toBe('/routes/7/edit')
 })
 
+test.each([true, false])('opens a link to a climber in the tab that shows (cold: %s)', (initial) => {
+  const open = (path: string) => redirectSystemPath({ initial, path })
+  for (const path of ['/users/7', 'https://grnyte.example/users/7/', 'app.dev:///users/7', 'app.dev://users/7'])
+    expect(open(path)).toBe('/explore/users/7')
+  expect(open('/users/7/list/open-projects')).toBe('/explore/users/7/list/open-projects')
+  // Only the pages there are: the PWA's other pages of a user have none here.
+  expect(open('/users/7/edit')).toBe('/users/7/edit')
+  expect(open('/users')).toBe('/users')
+})
+
 test.each([true, false])('opens a link to a region on its page in the Profile tab (cold: %s)', (initial) => {
   const open = (path: string) => redirectSystemPath({ initial, path })
   for (const path of ['/regions/7', 'app.dev:///regions/7/', 'app.dev://regions/7'])

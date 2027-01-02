@@ -19,7 +19,7 @@ test('an entry about one thing leads to it', () => {
     objectId: 3,
     objectType: 'user',
   })
-  expect(targetOf(role)).toEqual({ gap: 'user-page' })
+  expect(targetOf(role)).toEqual({ page: '/users/3' })
 })
 
 test('what is gone, several things or none lead nowhere', () => {

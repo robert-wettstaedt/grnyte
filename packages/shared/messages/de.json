@@ -2075,6 +2075,7 @@
   "profile_noAscents": "Noch keine Begehungen erfasst",
   "profile_noCompletedProjects": "Keine abgeschlossenen Projekte",
   "profile_noCompletedProjectsBody": "Hier stehen Routen, die du nach mindestens zwei früheren Sessions durchgestiegen bist.",
+  "profile_noCompletedProjectsBodyOther": "Hier stehen Routen, die nach mindestens zwei früheren Sessions durchgestiegen wurden.",
   "profile_noFavoriteRoutes": "Keine Routen als Favoriten",
   "profile_noFavoriteRoutesBody": "Speichere eine Route als Favorit, dann findest du sie hier.",
   "profile_noFavorites": "Noch keine Favoriten",
@@ -2082,9 +2083,11 @@
   "profile_noFirstAscentsBody": "Hier stehen deine Erstbegehungen.",
   "profile_noOpenProjects": "Keine offenen Projekte",
   "profile_noOpenProjectsBody": "Hier stehen Routen, die du versucht hast, aber noch nicht durchgestiegen bist.",
+  "profile_noOpenProjectsBodyOther": "Hier stehen Routen, die versucht, aber noch nicht durchgestiegen wurden.",
   "profile_noProjects": "Keine Projekte",
   "profile_notAvailable": "nicht verfügbar",
   "profile_notFound": "Benutzer nicht gefunden",
+  "profile_notFoundBody": "Du siehst nur Kletternde aus Regionen, in denen du Mitglied bist.",
   "profile_openProjects": "Offene Projekte",
   "profile_recentSessions": "Letzte Sessions",
   "profile_removeAll": "Alle entfernen",
@@ -2109,6 +2112,7 @@
       }
     }
   ],
+  "profile_sessionsFailed": "Letzte Sessions wurden nicht geladen",
   "profile_sortRecent": "Neueste",
   "profile_sortSessions": "Sessions",
   "profile_title": "Profil",

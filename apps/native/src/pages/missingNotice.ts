@@ -5,8 +5,18 @@ import { readNotice } from '../ui/notice/readNotice'
 export type MissingState = 'failed' | 'loading' | 'notDownloaded' | 'notFound'
 
 // The shared text speaks of "its region".
-const WHY = { ascent: m.error_gone_body, region: m.regions_notFound_body, route: m.error_gone_body }
-const GONE = { ascent: m.ascents_notFound, region: m.regions_notFound, route: m.routes_notFound }
+const WHY = {
+  ascent: m.error_gone_body,
+  region: m.regions_notFound_body,
+  route: m.error_gone_body,
+  user: m.profile_notFoundBody,
+}
+const GONE = {
+  ascent: m.ascents_notFound,
+  region: m.regions_notFound,
+  route: m.routes_notFound,
+  user: m.profile_notFound,
+}
 
 /** Why a page does not have what it is about, and nothing while that may still come. */
 export function missingNotice(page: {
@@ -20,7 +30,11 @@ export function missingNotice(page: {
     case 'notDownloaded':
       return readNotice(page.state, page.onRetry)
     case 'notFound':
-      return { description: WHY[page.what](), icon: 'map-pin-x', title: GONE[page.what]() }
+      return {
+        description: WHY[page.what](),
+        icon: page.what === 'user' ? 'user' : 'map-pin-x',
+        title: GONE[page.what](),
+      }
     default:
       return undefined
   }

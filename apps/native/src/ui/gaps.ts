@@ -17,8 +17,6 @@ export const GAPS = [
   'add-media',
   // Logbook (#1315)
   'log-ascent',
-  // Profile pages
-  'user-page',
   // Route page (#1333)
   'route-page',
   // Moderation (#1318)

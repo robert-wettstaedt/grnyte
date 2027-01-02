@@ -1,4 +1,5 @@
 import type { SyncStatus } from '@powersync/common'
+import { NOBODY } from '../../account/nobody'
 import { SENT_ROUTES_SQL } from '../../map/explore/match/matches'
 import { isOffline } from '../../sync/read/offline'
 
@@ -11,7 +12,7 @@ export type Shown<T> = Exclude<NumberState, 'known'> | { value: T }
 /** Ascents and routes. */
 const STREAMS = ['region_activity', 'guidebook']
 
-/** The reader's `users.nid`, sends and hardest grade: grade ids run from easy to hard. The state is a parameter only
+/** A climber's `users.nid`, sends and hardest grade: grade ids run from easy to hard. The state is a parameter only
  *  so that a new one reads again: the rows a watch holds at the moment a stream reports synced are the older ones. */
 export const OWN_NUMBERS_SQL = `select (select nid from users where auth_user_fk = ?1) as person,
   count(*) as sends, max(gradeFk) as hardest from (${SENT_ROUTES_SQL}) where ?2 is not null`
@@ -37,6 +38,10 @@ export function shownOf(state: NumberState, row: OwnNumbers | undefined, error?:
   const missing = state === 'unavailable' ? state : 'arriving'
   return { hardest: missing, sends: missing } as const
 }
+
+/** Whether the device can answer for this account: for nobody, a climber who is still read, it is on its way. */
+export const stateFor = (account: string, status: Parameters<typeof stateOf>[0]): NumberState =>
+  account === NOBODY ? 'arriving' : stateOf(status)
 
 /** Whether the device can answer. */
 export function stateOf(status: Pick<SyncStatus, 'connected' | 'downloadError' | 'forStream'>): NumberState {

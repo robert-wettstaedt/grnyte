@@ -6,6 +6,7 @@ import { useNow } from '../../i18n/ago'
 import { Markdown } from '../../markdown/Markdown'
 import type { MediaFile } from '../../media/files'
 import { openMedia } from '../../media/open'
+import { openPage } from '../../pages/onTab'
 import { useGradeOf } from '../../settings/useGradeOf'
 import { useSignedIn } from '../../sync/collections'
 import { notYet } from '../../ui/notYet'
@@ -37,7 +38,7 @@ export function useAscentRow(reader: ReturnType<typeof useReader>, media: 'logbo
         else if (action === 'edit') router.navigate(`/ascents/${ascent.uuid}/edit`)
         else notYet('report')
       },
-      onClimber: () => notYet('user-page'),
+      onClimber: () => openPage(`/users/${ascent.createdBy}`),
       onMedia: (file) => openMedia(file, media === 'logbook' ? { climber: ascent.createdBy } : media),
       renderNote: (markdown, preview) => <Markdown markdown={markdown} preview={preview} />,
     }) satisfies Partial<ComponentProps<typeof AscentRow>>

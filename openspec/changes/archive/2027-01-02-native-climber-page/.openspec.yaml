@@ -1,0 +1,37 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2103
+x-paths:
+  - apps/native/src/person/**
+  - apps/native/src/app/(tabs)/profile/index.tsx
+  - apps/native/src/profile/projects/useProjectSections.tsx
+  - apps/native/src/profile/projects/order/order.ts
+  - apps/native/src/profile/projects/order/order.test.ts
+  - apps/native/src/account/nobody.ts
+  - apps/native/src/app/(tabs)/profile/list/open-projects.tsx
+  - apps/native/src/app/(tabs)/profile/list/completed-projects.tsx
+  - apps/native/src/pages/missingNotice.ts
+  - apps/native/src/pages/missingNotice.test.ts
+  - apps/native/src/start/routes.test.ts
+  - apps/native/src/profile/numbers/useNumbers.ts
+  - apps/native/src/profile/numbers/numbers.ts
+  - apps/native/src/profile/numbers/numbers.test.ts
+  - apps/native/src/profile/projects/ProjectListPage.tsx
+  - apps/native/src/ascents/logbook/useLogbook.ts
+  - apps/native/src/ascents/logbook/page/**
+  - apps/native/src/ascents/row/useAscentRow.tsx
+  - apps/native/src/feed/page/FeedScreen.tsx
+  - apps/native/src/feed/card/**
+  - apps/native/src/ui/gaps.ts
+  - apps/native/src/app/(tabs)/explore/users/**
+  - apps/native/src/app/(tabs)/feed/users/**
+  - apps/native/src/app/(tabs)/profile/users/**
+  - apps/native/src/map/place/body/PlacePage.tsx
+  - apps/native/AGENTS.md
+  - apps/native/src/app/+native-intent.ts
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/.claude/rules/guidebook.md
+  - .agents/skills/ux-research/findings/2103-another-persons-profile.md
+  - packages/shared/messages/en.json
+  - packages/shared/messages/de.json

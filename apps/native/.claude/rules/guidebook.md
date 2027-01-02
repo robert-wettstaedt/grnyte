@@ -5,6 +5,7 @@ paths:
   - 'src/areas/**'
   - 'src/blocks/**'
   - 'src/profile/**'
+  - 'src/person/**'
   - 'src/favorites/**'
   - 'src/feed/**'
   - 'src/inbox/**'
@@ -15,7 +16,12 @@ paths:
 
 # Ascents, routes, places, the profile and the feed
 
-- Every list of routes in the guidebook hands its rows `useOwnTypes()`, how the reader did on each, as `type`.
+- Every list of routes in the guidebook hands its rows `useOwnTypes()`, how the reader did on each, as `type`. The
+  one exception is a climber's project lists, which show how that climber did: `typesOf` the days of their logbook.
+- A climber's page is `/users/<id>` on every tab (`src/person/`). `ProfileBody` is the profile of one account, for the
+  Profile tab too, and `PersonGate` finds the account behind an id. While it looks, the page gets the account
+  `NOBODY` (`src/account/`), for which `useLogbook` and `useNumbers` answer as still loading, so nothing of the reader
+  appears under another name. A new read by account does the same.
 - A route as a row of a `LinkCard` is `routeLink` (`src/route/row/`), and `useRouteRows` (`src/profile/routes/`) reads
   the routes a section lists by their ids. `SeeAllRow` (`src/route/section/`) is the last row of a group that shows
   only some.
