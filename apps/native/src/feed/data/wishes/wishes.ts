@@ -4,6 +4,8 @@ import { withOwnEmoji } from '@grnyte/shared/entities/feed/reaction/chips'
 
 /** The emoji a reader wants on an event, or none, from the tap until the feed has read it back. */
 export interface Wish {
+  /** The server answered its write: what it reads of the entries below the device's, from this refresh on, has it. */
+  after?: number
   emoji: string | undefined
   /** On the device: the next answer of the feed has it. */
   saved?: true
@@ -17,6 +19,16 @@ export const wished = (wishes: Wishes, eventId: number, wish: Wish): Wishes => n
 export const saved = (wishes: Wishes, eventId: number, wish: Wish): Wishes =>
   wishes.get(eventId) === wish ? wished(wishes, eventId, { ...wish, saved: true }) : wishes
 
+/** The server answered the write of a wish on an event the device does not hold. A newer one stays as it is. */
+export const sent = (wishes: Wishes, eventId: number, wish: Wish, after: number): Wishes =>
+  wishes.get(eventId) === wish ? wished(wishes, eventId, { ...wish, after }) : wishes
+
+/** The wishes that an answer of the server leaves, read for refresh `fresh`: those it has end with it, whatever it says. */
+export const stillBelow = (wishes: Wishes, fresh: number): Wishes => {
+  const read = ({ after }: Wish) => after != null && after <= fresh
+  return [...wishes.values()].some(read) ? new Map([...wishes].filter(([, wish]) => !read(wish))) : wishes
+}
+
 /** The wish could not be saved. A newer one stays. */
 export const refused = (wishes: Wishes, eventId: number, wish: Wish): Wishes =>
   wishes.get(eventId) === wish ? new Map([...wishes].filter(([id]) => id !== eventId)) : wishes
@@ -28,8 +40,8 @@ export const stillWished = (wishes: Wishes): Wishes =>
 
 /** Runs the saves of one event one after another, so that each finds what the one before it left. */
 export function inTurn() {
-  const last = new Map<number, Promise<void>>()
-  return (eventId: number, save: () => Promise<void>): Promise<void> => {
+  const last = new Map<number, Promise<unknown>>()
+  return <Saved>(eventId: number, save: () => Promise<Saved>): Promise<Saved> => {
     const next = (last.get(eventId) ?? Promise.resolve()).then(save, save)
     last.set(eventId, next)
     return next

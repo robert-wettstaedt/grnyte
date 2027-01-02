@@ -1,4 +1,4 @@
-import { changedRows, json, ms, sameRows, toZeroRow, unwrapParents } from '#powersync/rows'
+import { changedRows, json, ms, sameRows, toStoredRow, toZeroRow, unwrapParents } from '#powersync/rows'
 import { describe, expect, it } from 'vitest'
 
 describe('changedRows', () => {
@@ -67,5 +67,22 @@ describe('unwrapParents', () => {
     })
     expect(unwrapParents({ id: 1 })).toEqual({ id: 1, parent: undefined })
     expect(unwrapParents(undefined)).toBeUndefined()
+  })
+})
+
+describe('toStoredRow', () => {
+  it('gives back the stored row of a Zero row, each kind converted and null staying null', () => {
+    const stored = {
+      created_at: '2026-01-02T03:04:05.123Z',
+      geo_paths: '{"a":[1]}',
+      name: 'Rampe',
+      nid: 7,
+      parent_fk: null,
+      pending: 1,
+    }
+    const back = toStoredRow('areas', toZeroRow('areas', stored))
+    expect(back).toMatchObject(stored)
+    expect(toStoredRow('areas', toZeroRow('areas', { ...stored, pending: 0 }))).toMatchObject({ pending: 0 })
+    expect(toZeroRow('areas', back)).toEqual(toZeroRow('areas', stored))
   })
 })

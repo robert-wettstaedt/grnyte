@@ -5,6 +5,7 @@ import { deviceDatabase } from '../../sync/deviceDatabase.harness'
 import {
   arrivalsParameters,
   arrived,
+  EVERYTHING,
   FEED_SQL,
   feedState,
   isFirstLook,
@@ -138,45 +139,45 @@ describe('on a device', () => {
 
   it('reads a page, the next one, and keeps what arrives after the mark apart until it is taken in', async () => {
     await seed(events(1, 1, 60, '2026-12-01T10:00:00Z'))
-    const page = await read(pageParameters(50, undefined))
+    const page = await read(pageParameters(EVERYTHING, 50, undefined))
     expect(ids(page)).toEqual(Array.from({ length: 50 }, (_, index) => 60 - index))
     expect(pageOf(page, 50, undefined).hasMore).toBe(true)
     const mark = newestOf([], page.data, undefined)
     expect(mark).toEqual({ createdAt: Date.parse('2026-12-01T10:59:00Z'), id: 60 })
 
     await db.execute(events(1, 90, 2, '2026-12-02T10:00:00Z'))
-    expect(ids(await read(pageParameters(50, mark)))).toEqual(ids(page))
-    const news = arrived(await read(arrivalsParameters(mark)), mark)
+    expect(ids(await read(pageParameters(EVERYTHING, 50, mark)))).toEqual(ids(page))
+    const news = arrived(await read(arrivalsParameters(EVERYTHING, mark)), mark)
     expect(news).toHaveLength(2)
 
     const next = newestOf(news, page.data, mark)
     expect(next?.id).toBe(91)
-    expect(ids(await read(pageParameters(50, next))).slice(0, 3)).toEqual([91, 90, 60])
-    expect(arrived(await read(arrivalsParameters(next)), next)).toEqual([])
+    expect(ids(await read(pageParameters(EVERYTHING, 50, next))).slice(0, 3)).toEqual([91, 90, 60])
+    expect(arrived(await read(arrivalsParameters(EVERYTHING, next)), next)).toEqual([])
 
-    const whole = await read(pageParameters(100, next))
+    const whole = await read(pageParameters(EVERYTHING, 100, next))
     expect(ids(whole)).toHaveLength(62)
     expect(pageOf(whole, 100, undefined)).toEqual({ cut: false, hasMore: false })
   })
 
   it('asks for nothing newer before there is a mark', async () => {
     await seed(events(1, 1, 3, '2026-12-01T10:00:00Z'))
-    expect(ids(await read(arrivalsParameters(undefined)))).toEqual([])
+    expect(ids(await read(arrivalsParameters(EVERYTHING, undefined)))).toEqual([])
   })
 
   it('ends where a full region ends, because below it that one may have events the device lacks', async () => {
     await seed(events(1, 1, 100, '2026-12-01T10:00:00Z'), events(2, 500, 1, '2026-11-01T10:00:00Z'))
-    const page = await read(pageParameters(150, undefined))
+    const page = await read(pageParameters(EVERYTHING, 150, undefined))
     expect(ids(page)).toHaveLength(100)
     expect(ids(page)).not.toContain(500)
     expect(pageOf(page, 150, undefined)).toEqual({ cut: true, hasMore: false })
   })
   it('is outrun once so much newer arrived that nothing up to the mark can show any more', async () => {
     await seed(events(1, 1, 20, '2026-12-01T10:00:00Z'))
-    const mark = newestOf([], (await read(pageParameters(50, undefined))).data, undefined)
+    const mark = newestOf([], (await read(pageParameters(EVERYTHING, 50, undefined))).data, undefined)
     const both = async () => ({
-      arrivals: await read(arrivalsParameters(mark)),
-      page: await read(pageParameters(50, mark)),
+      arrivals: await read(arrivalsParameters(EVERYTHING, mark)),
+      page: await read(pageParameters(EVERYTHING, 50, mark)),
     })
     expect(isOutrun({ ...(await both()), inFront: true, mark })).toBe(false)
 

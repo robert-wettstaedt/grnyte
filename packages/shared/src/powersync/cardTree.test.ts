@@ -1,4 +1,4 @@
-import { cardRow, cardSql, COMMENT, type CardNode } from '#powersync/cardTree'
+import { cardRow, cardSql, COMMENT, storedCard, type CardNode } from '#powersync/cardTree'
 import { zeroShapes } from '#powersync/schema'
 import { describe, expect, it } from 'vitest'
 
@@ -46,5 +46,21 @@ describe('cardRow', () => {
     })
     expect(row).toMatchObject({ friend: { id: 2, username: 'b' }, id: 1, others: [{ id: 3 }], tags: ['x'] })
     expect(cardRow(node, { nid: 1 })).toMatchObject({ friend: undefined, others: [], tags: [] })
+  })
+})
+
+describe('storedCard', () => {
+  it('gives a card that maps to the same Zero rows, at every level', () => {
+    const card = { friend: { nid: 2, username: 'b' }, nid: 1, others: [{ nid: 3 }], tags: '["x"]', username: 'a' }
+    const zero = cardRow(node, card)
+    const back = storedCard(node, zero)
+    expect(back).toMatchObject(card)
+    expect(cardRow(node, back)).toEqual(zero)
+  })
+
+  it('keeps a missing row missing and a missing list empty', () => {
+    const zero = cardRow(node, { nid: 1 })
+    expect(storedCard(node, zero)).toMatchObject({ friend: null, others: [], tags: '[]' })
+    expect(cardRow(node, storedCard(node, zero))).toEqual(zero)
   })
 })

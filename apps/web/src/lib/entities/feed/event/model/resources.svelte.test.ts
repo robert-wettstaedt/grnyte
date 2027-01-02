@@ -207,7 +207,7 @@ describe('a feed read from the device', () => {
     expect([ids(), feed.cut, feed.hasMore, asked]).toEqual([range(1, 60), true, false, []])
 
     const screen = render(EventFeed, { cut: feed.cut, hasMore: feed.hasMore, views: [] })
-    expect(screen.queryByText('Older entries need a connection')).not.toBeNull()
+    expect(screen.queryByText('You’re offline. Older entries need a connection.')).not.toBeNull()
     expect(screen.queryByText('Load older')).toBeNull()
   })
 

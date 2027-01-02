@@ -49,6 +49,23 @@ export function toZeroRow<Row = Record<string, unknown>>(table: keyof typeof zer
   return out as Row
 }
 
+const revert = {
+  bool: (value: unknown) => (value === true ? 1 : 0),
+  json: (value: unknown) => JSON.stringify(value),
+  ms: (value: unknown) => new Date(value as number).toISOString(),
+  plain: (value: unknown) => value,
+}
+
+/** The reverse of {@link toZeroRow}: a row as the app server answers it, with the names and values a device stores. */
+export function toStoredRow(table: keyof typeof zeroShapes, row: object): Record<string, unknown> {
+  const out: Record<string, unknown> = {}
+  for (const [key, from, kind] of zeroShapes[table]) {
+    const value = (row as Record<string, unknown>)[key]
+    out[from] = value == null ? null : revert[kind](value)
+  }
+  return out
+}
+
 /** A TanStack parent chain (each `parent` a one-row array) as Zero's `.related('parent').one()` nests it. */
 export function unwrapParents(level: Nested): Record<string, unknown> | undefined {
   return level == null ? undefined : { ...level, parent: unwrapParents(level.parent?.[0]) }

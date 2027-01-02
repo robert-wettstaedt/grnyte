@@ -32,6 +32,7 @@ import { createAuth, forgetFailedRenewal } from '../auth/client'
 import { createFlows } from '../auth/flows'
 import { guard } from '../auth/guard'
 import { sessionStore } from '../auth/session'
+import { createOlderEvents } from '../feed/data/older/read'
 import { followSystem } from '../i18n/locale'
 import { m } from '../paraglide/messages'
 import { getLocale } from '../paraglide/runtime'
@@ -169,6 +170,8 @@ const { android, extra, ios } = Constants.expoConfig ?? {}
 const session = async () => (await auth.getSession()).data.session?.access_token
 
 export const contributionCount = createContributions({ api, session })
+
+export const olderEvents = createOlderEvents({ api, session })
 
 export const push = createPush({
   api,

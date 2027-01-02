@@ -211,5 +211,6 @@ export const Loading: Story = { args: { loading: true, views: [] } }
 export const Failed: Story = { args: { notice: readNotice('failed', nothing), views: [] } }
 export const NotDownloaded: Story = { args: { notice: readNotice('notDownloaded', nothing), views: [] } }
 export const Older: Story = { args: { end: 'older', views: VIEWS.slice(0, 2) } }
-export const RecentOnly: Story = { args: { end: 'recentOnly', views: VIEWS.slice(0, 2) } }
+export const Reading: Story = { args: { end: 'reading', views: VIEWS.slice(0, 2) } }
+export const NoConnection: Story = { args: { end: 'offline', views: VIEWS.slice(0, 2) } }
 export const FailedAtTheEnd: Story = { args: { end: 'failed', views: VIEWS.slice(0, 2) } }

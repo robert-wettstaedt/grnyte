@@ -3,8 +3,19 @@ import { event } from '@grnyte/shared/entities/feed/event/event.harness'
 import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import type { ReactionListItem } from '@grnyte/shared/entities/feed/reaction/chips'
 import { expect, it } from 'vitest'
-import { viewOf } from '../card/view'
-import { inTurn, refused, saved, stillWished, wished, withWishes, type Wish, type Wishes } from './wishes'
+import { viewOf } from '../../card/view'
+import {
+  inTurn,
+  refused,
+  saved,
+  sent,
+  stillBelow,
+  stillWished,
+  wished,
+  withWishes,
+  type Wish,
+  type Wishes,
+} from './wishes'
 
 const NONE: Wishes = new Map()
 const reaction = (emoji: string, userFk: number, userName: string): ReactionListItem => ({ emoji, userFk, userName })
@@ -80,4 +91,23 @@ it('runs the saves of an event one after another, also after one that failed, an
   await expect(first).rejects.toThrow('disk')
   await second
   expect(done).toEqual(['other event', 'second'])
+})
+
+it('keeps a wish on an event the device does not hold past the device’s answer, until the server read it back', () => {
+  const wish: Wish = { emoji: '🔥' }
+  const held = wished(NONE, 7, wish)
+  // Its write has no answer yet: neither read ends it.
+  expect(stillWished(held)).toBe(held)
+  expect(stillBelow(held, 9)).toBe(held)
+  // Answered, applied or refused: it ends with the server's read for refresh 3, not with an earlier one.
+  const answered = sent(held, 7, wish, 3)
+  expect(stillWished(answered)).toBe(answered)
+  expect(stillBelow(answered, 2)).toBe(answered)
+  expect([...stillBelow(answered, 3)]).toEqual([])
+})
+
+it('leaves a newer wish alone when the write of the one before is answered', () => {
+  const first: Wish = { emoji: '🔥' }
+  const twice = wished(wished(NONE, 7, first), 7, { emoji: '💪' })
+  expect(sent(twice, 7, first, 3)).toBe(twice)
 })

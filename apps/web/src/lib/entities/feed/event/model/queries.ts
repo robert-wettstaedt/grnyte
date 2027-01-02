@@ -168,6 +168,7 @@ export const eventsQueryDefs = {
   /**
    * The feed's events, newest first. Region-gated like every other list; the optional `regionFk`
    * narrows further when the reader picks one region of several.
+   * Native app, first build 0.1.0, calls it with `upTo`, `limit`, `regionFk` and `category`.
    */
   listEvents: defineQuery(
     z.object({

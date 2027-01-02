@@ -2,6 +2,7 @@ import { eventCard } from '@grnyte/shared/entities/feed/event/card/card'
 import { groupEvents } from '@grnyte/shared/entities/feed/event/grouping'
 import { KINDS, KINDS_SQL } from '@grnyte/shared/entities/feed/event/read/kinds.fixture'
 import { cardsOf, windowParameters, type WindowRow } from '@grnyte/shared/entities/feed/event/read/window'
+import { cardRow, EVENT_CARD, storedCard } from '@grnyte/shared/powersync/cardTree'
 import { EVENT_WINDOW_SQL } from '@grnyte/shared/powersync/sql'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it } from 'vitest'
@@ -34,6 +35,16 @@ const at = (columns: object) =>
   KINDS.findIndex(({ event }) => Object.entries(columns).every(([key, value]) => event[key] === value))
 const SEND = at({ ascent_fk: 40, verb: 'create' })
 const EDIT = at({ ascent_fk: 40, verb: 'update' })
+
+it('reads a row of the server as the card it came from, for each kind of event', async () => {
+  const cards = cardsOf(await db.getAll<WindowRow>(EVENT_WINDOW_SQL, windowParameters({ limit: 50 })))
+  const context = { membersSynced: true, regions: new Map([[1, 'Frankenjura']]) }
+  // Over the wire as JSON, as the app server answers it.
+  const sent = cards.map((card) => JSON.parse(JSON.stringify(cardRow(EVENT_CARD, JSON.parse(card)))) as object)
+  const back = sent.map((row) => JSON.stringify(storedCard(EVENT_CARD, row)))
+  expect(cards).toHaveLength(KINDS.length)
+  expect(back.map((card) => toEvent(card, context))).toEqual(cards.map((card) => toEvent(card, context)))
+})
 
 it('says for each kind of event what the web says', async () => {
   expect((await views()).map(said)).toEqual(KINDS.map(({ sentence }) => sentence))

@@ -1,7 +1,7 @@
 import { cardsOf, windowAnswer, windowParameters, type WindowRow } from '@grnyte/shared/entities/feed/event/read/window'
 import type { ReadAnswer } from '@grnyte/shared/markdown/unresolved'
-import { ms } from '@grnyte/shared/powersync/rows'
 import { missing, type Read } from '../../sync/read/missing'
+import { isOlder, rowOf, type Place } from './older/place'
 
 export { EVENT_WINDOW_SQL as FEED_SQL } from '@grnyte/shared/powersync/sql'
 
@@ -17,14 +17,19 @@ export const SAME_ROWS = {
 }
 
 /** The newest event the reader has caught up with. */
-export type Mark = { createdAt: number; id: number }
+export type Mark = Place
 type Rows = Read & { data: readonly WindowRow[] }
 
 /** The events up to the mark, and what is newer. Apart, so that what arrives neither moves the list nor pushes old
  *  events off its end. */
-export const pageParameters = (limit: number, mark: Mark | undefined) => windowParameters({ limit, upTo: mark })
-export const arrivalsParameters = (mark: Mark | undefined) =>
-  windowParameters({ after: mark, limit: mark == null ? 0 : PAGE_SIZE })
+export const pageParameters = (question: FeedQuestion, limit: number, mark: Mark | undefined) =>
+  windowParameters({ ...question, limit, upTo: mark })
+export const arrivalsParameters = (question: FeedQuestion, mark: Mark | undefined) =>
+  windowParameters({ ...question, after: mark, limit: mark == null ? 0 : PAGE_SIZE })
+
+/** What narrows the feed. The device's statement and the server's `listEvents` take the same. */
+export type FeedQuestion = Pick<Parameters<typeof windowParameters>[0], 'category' | 'regionFk'>
+export const EVERYTHING: FeedQuestion = {}
 
 export type FeedState = 'empty' | 'shown' | Exclude<ReturnType<typeof missing>, 'gone'>
 
@@ -60,9 +65,8 @@ export function newestOf(
 ): Mark | undefined {
   const card = news[0] ?? cardsOf(page)[0]
   if (card == null) return mark
-  const { created_at, nid: id } = JSON.parse(card) as { created_at: string; nid: number }
-  const createdAt = ms(created_at) ?? 0
-  const newer = mark == null || createdAt > mark.createdAt || (createdAt === mark.createdAt && id > mark.id)
+  const { createdAt, id } = rowOf(card)
+  const newer = mark == null || isOlder(mark, { createdAt, id })
   return newer ? { createdAt, id } : mark
 }
 
