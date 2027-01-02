@@ -16,10 +16,12 @@ table of the guidelines from "The proposal". Everything else takes all steps.
 
 1. **Name the problem without our words**: "empty an optional number", not "humidity field". List what makes our case
    different (offline, outdoors, one hand, entries that look alike).
-2. **Read what is known.** `grep '^## ' findings.md` beside this file, then only the sections that fit. Then the
-   decisions already made: `.claude/rules/` in `apps/native`, the issue and your memory. Do not research a settled
-   question again, and do not offer what was ruled out. If the user asks about one anyway, or reports something that
-   speaks against it, say first what was decided and what is new.
+2. **Read what is known.** `grep -r '^## ' findings/` beside this file lists the topics, one file each: read only
+   those that fit. Look again when a finding is older than a year or carries the decision alone, because apps change.
+   Then the decisions already made: the issue, pull request or file that the topic names, `.claude/rules/` in
+   `apps/native`, your own issue and your memory. Do not research a settled question again, and do not offer what was
+   ruled out. If the user asks about one anyway, or reports something that speaks against it, say first what was decided
+   and what is new.
 3. **Open the guidelines of both systems and Nielsen Norman Group.** The guidelines decide what feels native, NN/g says
    what works for people, so all three come before any other app.
    - Open the pages that touch the problem, not only the control's: also the pattern (entering data, feedback, loading,
@@ -57,9 +59,13 @@ table of the guidelines from "The proposal". Everything else takes all steps.
    W3C's WCAG2Mobile (a draft) for touch targets, text and gestures.
 6. **Check for dark patterns** (below).
 7. **Propose** (below), then "Look first" applies. "Change nothing" is a valid answer and needs no sketch.
-8. **Keep what was learned.** Add it to `findings.md` in the pull request that uses it: what was found and its sources.
-   Widen the change's `x-paths` for it. Without a pull request, put it into a comment on the issue, and without an issue
-   leave it in the proposal. The decision itself goes where decisions go, not there.
+8. **Keep what was learned.** Add a new file `findings/<issue>-<topic>.md` in the pull request that uses it: the heading
+   `## <Topic> (<month> <year>, #<issue>)`, or without an issue the pull request's number, as `PR #<n>` in the heading.
+   Then what was found, its sources and how each app was checked: **used** on a device, seen in a **store picture**, or
+   **read** in its help. A topic that has a file already is updated there. Never collect topics in one file or add an
+   index: open pull requests would conflict there. Widen the change's `x-paths` for it. Without a pull request, put it
+   into a comment on the issue, and without an issue leave it in the proposal. The decision itself goes where decisions
+   go, not there.
 
 `/deep-research` starts many agents. Use it only when the user asks for it, or suggest it when sources contradict each
 other on a pattern the whole app will follow.
