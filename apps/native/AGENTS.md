@@ -33,7 +33,8 @@ By concern, no barrels. What a module does stands in its own comments; this is w
 - `src/forms/`: every form and field. `src/app/(modals)/` holds their routes.
 - `src/map/`: every map draws on `BaseMap.tsx`; `picker/` picks a spot, `place/` is the open place.
 - `src/picker/`: `PlacePicker` picks a place of the guidebook, level by level or by a search. It holds no data: a
-  screen gives it the rows and the path.
+  screen gives it the rows and the path. `region/useRegionPlaces` reads them for one region, with the rows of a level
+  and a search.
 - `src/areas/`, `src/blocks/`, `src/route/`, `src/ascents/`, `src/profile/`, `src/favorites/`, `src/feed/`: one part of
   the guidebook or logbook each, with its reads, rows, pages and `form/`. `profile/Avatar` is every
   climber's letter on a disc; `null` is someone who can no longer be named.

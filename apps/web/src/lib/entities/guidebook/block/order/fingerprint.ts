@@ -1,4 +1,4 @@
-import { fingerprint } from '$lib/components/forms/seed/fingerprint'
+import { fingerprint } from '@grnyte/shared/entities/device/fingerprint'
 
 /** A block's pin, in the shape both sides of the comparison can see. */
 export interface BlockGeolocation {

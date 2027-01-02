@@ -1,5 +1,3 @@
-import { mergeTopoLines } from '$lib/entities/guidebook/route/model/offBlockLines'
-import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/guidebook/topo/editor/fingerprint'
 /**
  * The merge confirmation counted on the device: one fixture on the throwaway DB, what its maintainer holds loaded
  * into a Node PowerSync database.
@@ -7,6 +5,11 @@ import { offBlockLinesFingerprint, type OffBlockLine } from '$lib/entities/guide
 import { reachable, sql } from '$lib/infra/db/connection/testDb'
 import { useMaintainerRegion } from '$lib/infra/remote/harness/testRegion'
 import { loadDevice } from '$lib/sync/powersync/streams/evaluate.server'
+import {
+  mergeTopoLines,
+  offBlockLinesFingerprint,
+  type OffBlockLine,
+} from '@grnyte/shared/entities/device/offBlockLines'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { PowerSyncDatabase } from '@powersync/node'
 import { mkdtempSync, rmSync } from 'node:fs'

@@ -1,6 +1,6 @@
-import { fingerprint } from '$lib/components/forms/seed/fingerprint'
 import { formError, nameSchema } from '$lib/components/forms/validation/schemas'
 import * as z from '$lib/components/forms/validation/zod'
+import { fingerprint } from '@grnyte/shared/entities/device/fingerprint'
 import { readTags } from '@grnyte/shared/entities/membership/region/tags'
 import { stringToIntOptional, stringToNumberOptional } from '@grnyte/shared/forms/fields'
 import {

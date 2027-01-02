@@ -1,5 +1,6 @@
+import { orderFingerprint } from '#entities/device/fingerprint'
+import { offBlockLinesFingerprint } from '#entities/device/offBlockLines'
 import { describe, expect, it } from 'vitest'
-import { offBlockLinesFingerprint } from './fingerprint'
 
 describe('offBlockLinesFingerprint', () => {
   const a = { path: 'M0 0', route: 'r-1', topoId: 4 }
@@ -15,5 +16,11 @@ describe('offBlockLinesFingerprint', () => {
 
   it('changes when a line is redrawn', () => {
     expect(offBlockLinesFingerprint([a, b])).not.toBe(offBlockLinesFingerprint([a, { ...b, path: 'M2 2' }]))
+  })
+
+  // A queued write keeps its hash across an update, and the server compares it.
+  it('hashes as every released version does', () => {
+    expect(offBlockLinesFingerprint([a, b])).toBe('2-1ke0iki')
+    expect(orderFingerprint([3, 'u-1', 12])).toBe('qnm4gs')
   })
 })

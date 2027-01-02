@@ -1,4 +1,3 @@
-import { orderChanged } from '$lib/components/forms/seed/fingerprint'
 import { formError, type FormMessage } from '$lib/components/forms/validation/schemas'
 import type * as z from '$lib/components/forms/validation/zod'
 import { createUpdateEvent, insertEvent } from '$lib/entities/feed/event/emit/event.server'
@@ -9,6 +8,7 @@ import { blocks, files, routes, topoRoutes, topos } from '$lib/infra/db/schema/s
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { LOCK, lockKey } from '$lib/infra/remote/access/lock.server'
 import { serialOf } from '$lib/infra/remote/access/require.server'
+import { orderChanged } from '@grnyte/shared/entities/device/fingerprint'
 import {
   parseTopoLines,
   stringifyTopoChange,

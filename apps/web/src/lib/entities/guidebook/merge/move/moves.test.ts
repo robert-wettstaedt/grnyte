@@ -4,14 +4,17 @@ const moveRoutes = vi.fn()
 vi.mock('$lib/entities/guidebook/route/write/writes', () => ({ moveRoutes }))
 vi.mock('$lib/entities/guidebook/block/write/writes', () => ({ moveBlocks: vi.fn() }))
 vi.mock('$lib/entities/guidebook/area/write/writes', () => ({ moveAreas: vi.fn() }))
-vi.mock('$lib/entities/guidebook/route/model/offBlockLines', () => ({ moveTopoLines: async () => '1-abc' }))
+vi.mock('@grnyte/shared/entities/device/offBlockLines', async (importOriginal) => ({
+  ...(await importOriginal<object>()),
+  moveTopoLines: async () => '1-abc',
+}))
 vi.mock('$lib/sync/powersync/db/db.svelte', () => ({ getPowerSync: () => ({}) }))
 const names = { gone: false, ids: ['u7'], orders: [], to: 'u2', was: { u7: 'u1' } }
 vi.mock('@grnyte/shared/entities/device/deviceMoves', () => ({ moveNames: async () => names }))
 
 const { toaster } = await import('$lib/ui/context/toast/toast')
 const { moveWithUndo } = await import('./moves')
-const { offBlockLinesFingerprint } = await import('$lib/entities/guidebook/topo/editor/fingerprint')
+const { offBlockLinesFingerprint } = await import('@grnyte/shared/entities/device/offBlockLines')
 
 describe('moveWithUndo for routes', () => {
   const create = vi.spyOn(toaster, 'create').mockReturnValue('')

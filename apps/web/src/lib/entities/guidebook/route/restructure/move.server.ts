@@ -5,12 +5,12 @@ import { createUpdateEvent } from '$lib/entities/feed/event/emit/event.server'
 import { blocks, routes, topoRoutes, topos } from '$lib/infra/db/schema/schema'
 import type { Context } from '$lib/infra/remote/access/authed.server'
 import { byIdOrUuid, movedFirst, requireRow } from '$lib/infra/remote/access/require.server'
+import { offBlockLinesFingerprint } from '@grnyte/shared/entities/device/offBlockLines'
 import { canAddRoute, canEditRoute } from '@grnyte/shared/entities/guidebook/route/permissions'
 import type { moveRoutesSchema } from '@grnyte/shared/entities/guidebook/route/schema'
 import { error } from '@sveltejs/kit'
 import { and, eq, inArray, isNull, sql } from 'drizzle-orm'
 import { blockIsStranded, chainRoutes } from '../../area/model/area.server'
-import { offBlockLinesFingerprint } from '../../topo/editor/fingerprint'
 
 /** Topo lines these routes would leave behind: drawn on a topo of any block but `blockId`. */
 export const linesOffBlock = (db: Pick<Context['db'], 'select'>, routeIds: number[], blockId: number) =>

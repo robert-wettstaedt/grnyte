@@ -17,7 +17,6 @@
     type MergeSide,
   } from '$lib/entities/guidebook/merge/model/sides'
   import { devicePreview } from '$lib/entities/guidebook/merge/preview/preview'
-  import { mergeTopoLines } from '$lib/entities/guidebook/route/model/offBlockLines'
   import { routeDetailList } from '$lib/entities/guidebook/route/model/resources.svelte'
   import { mergeRoutes } from '$lib/entities/guidebook/route/write/writes'
   import { runCommand } from '$lib/infra/remote/access/mutation'
@@ -30,6 +29,7 @@
   import { nameCollator } from '$lib/ui/i18n/collator'
   import { resolveMessage } from '$lib/ui/i18n/message'
   import { conflicts, stepAfterPick } from '@grnyte/shared/entities/device/mergeFields'
+  import { mergeTopoLines } from '@grnyte/shared/entities/device/offBlockLines'
   import { gradeLabel } from '@grnyte/shared/entities/guidebook/grade/label'
   import { untrack } from 'svelte'
   import type { PickerItem } from '../picker/GuidebookPicker.svelte'
