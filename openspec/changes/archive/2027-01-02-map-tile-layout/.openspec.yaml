@@ -1,0 +1,7 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2018
+x-paths:
+  - apps/native/src/map/markers/**
+  - apps/native/src/map/camera/view.ts
+  - apps/native/.claude/rules/map.md

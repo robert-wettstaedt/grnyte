@@ -12,5 +12,7 @@ export function isSeen({ at, hull = [at] }: Pick<Place, 'at' | 'hull'>, box: Lon
     east = Math.max(east, long)
     north = Math.max(north, lat)
   }
-  return west <= box[2] && east >= box[0] && south <= box[3] && north >= box[1]
+  // Across the 180th meridian the box counts on past 180, and the places do not.
+  const turn = 360 * Math.round(((box[0] + box[2]) / 2 - at[0]) / 360)
+  return west + turn <= box[2] && east + turn >= box[0] && south <= box[3] && north >= box[1]
 }

@@ -4,7 +4,7 @@ import { memo, useEffect, useEffectEvent, useMemo, useState, type ReactNode, typ
 import type { Sight } from '../camera/view'
 import { NO_CHANGES } from './fading/changes'
 import { isLaidOut, probeLayer, withProbe } from './fading/laidOut'
-import { isWaiting } from './fading/stages'
+import { inSight, isWaiting } from './fading/stages'
 import { useFading } from './fading/useFading'
 import { useTrailing } from './fading/useTrailing'
 import { markerImage } from './images/images'
@@ -93,18 +93,18 @@ export const MarkerLayers = memo(function MarkerLayers({
   const { came, fresh, gone, left, set, turn } = fading ?? NO_FADE
   const wide = fading?.wide
   const waiting = fading != null && isWaiting(fading)
+  const box = fading?.box
+  const near = useMemo(() => inSight({ box, places }, waiting), [box, places, waiting])
   // After the fade the data marks nothing: a tile then draws each marker and outline in its layer for good.
   // As text: the source would write it anew on every render, close to a megabyte.
   const hulls = useMemo(
-    () => JSON.stringify(withProbe(hullFeatures(places, waiting ? { came, left, turn } : undefined), 'hulls', set)),
-    [came, left, places, set, turn, waiting],
+    () => JSON.stringify(withProbe(hullFeatures(near, waiting ? { came, left, turn } : undefined), 'hulls', set)),
+    [came, left, near, set, turn, waiting],
   )
   const points = useMemo(
     () =>
-      JSON.stringify(
-        withProbe(pointFeatures(places, look, waiting ? { fresh, gone, turn } : undefined), 'points', set),
-      ),
-    [fresh, gone, look, places, set, turn, waiting],
+      JSON.stringify(withProbe(pointFeatures(near, look, waiting ? { fresh, gone, turn } : undefined), 'points', set)),
+    [fresh, gone, look, near, set, turn, waiting],
   )
   const bands = useMemo(() => fadingBands({ came, fresh, left, places, wide }), [came, fresh, left, places, wide])
   const [plan, setPlan] = useState(needed)

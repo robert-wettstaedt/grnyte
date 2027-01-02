@@ -41,4 +41,10 @@ describe('isSeen', () => {
   it('sees everything while nobody knows where the map looks', () => {
     expect(isSeen({ at: [0, 0] }, undefined)).toBe(true)
   })
+
+  it('sees a place across the 180th meridian, where the view counts on', () => {
+    expect(isSeen({ at: [-179.95, 0] }, [179.8, -1, 180.1, 1])).toBe(true)
+    expect(isSeen({ at: [179.95, 0] }, [-180.1, -1, -179.8, 1])).toBe(true)
+    expect(isSeen({ at: [-179.5, 0] }, [179.8, -1, 180.1, 1])).toBe(false)
+  })
 })
