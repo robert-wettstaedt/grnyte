@@ -1,9 +1,10 @@
 import { useState } from 'react'
 import { View } from 'react-native'
 import { Photo } from '../../media/viewer/page/Photo'
+import type { Size } from '../../media/viewer/page/zoom'
 import { ZoomView } from '../../media/viewer/page/ZoomView'
 import { m } from '../../paraglide/messages'
-import { stageOf, type LineInput, type Size } from '../drawing/draw'
+import { DETAIL, stageOf, type LineInput } from '../drawing/draw'
 import { tappedAt } from '../drawing/hit'
 import { TopoDrawing } from '../drawing/TopoDrawing'
 
@@ -19,9 +20,6 @@ type Props = {
   seen?: Size
   topo: { height: number | undefined; path: string; width: number | undefined }
 }
-
-/** How much finer the lines are drawn once the photo is enlarged. More costs memory: the drawing is a picture. */
-const DETAIL = 2
 
 /** The photo with its lines in `box`, zoomed by pinch and double tap. A tap marks the line it lands on. */
 export function TopoStage({ box, lines, loaded, marked, onLoaded, onMark, seen, topo }: Props) {

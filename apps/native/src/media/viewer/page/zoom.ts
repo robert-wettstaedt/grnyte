@@ -17,6 +17,8 @@ export interface Zoom extends Point {
 
 export const FIT: Zoom = { scale: 1, x: 0, y: 0 }
 const LARGEST = 4
+/** How a zoom that no finger holds gets where it goes. */
+export const SETTLE = { dampingRatio: 1, duration: 350 }
 
 /** The photo's size when it just fits the box: the box itself while its shape is unknown. */
 export const fitted = (box: Size, aspect: number | undefined): Size => {
@@ -50,9 +52,9 @@ export const pinned = (zoom: Zoom, box: Size, photo: Size): Zoom => {
 }
 
 /** `scale`, with the photo's point under `point` staying there as far as the edges allow. */
-export const zoomedAbout = (zoom: Zoom, scale: number, point: Point, box: Size, photo: Size): Zoom => {
+export const zoomedAbout = (zoom: Zoom, scale: number, point: Point, box: Size, photo: Size, smallest = 1): Zoom => {
   'worklet'
-  const next = Math.max(1, Math.min(largest(box, photo), scale))
+  const next = Math.max(smallest, Math.min(largest(box, photo), scale))
   const grown = next / zoom.scale
   const moved = { x: point.x - (point.x - zoom.x) * grown, y: point.y - (point.y - zoom.y) * grown }
   return pinned({ scale: next, ...moved }, box, photo)

@@ -45,6 +45,11 @@ describe('zoomedAbout', () => {
     expect(zoomedAbout(FIT, 9, { x: 0, y: 0 }, BOX, PHOTO).scale).toBe(4)
   })
 
+  it('goes below fit as far as it is told, and stays in the middle', () => {
+    expect(zoomedAbout(FIT, 0.7, { x: 100, y: 50 }, BOX, PHOTO, 0.5)).toEqual({ scale: 0.7, x: 0, y: 0 })
+    expect(zoomedAbout(FIT, 0.2, { x: 100, y: 50 }, BOX, PHOTO, 0.5).scale).toBe(0.5)
+  })
+
   it('brings no edge into the box, however far out the fingers are', () => {
     expect(zoomedAbout(FIT, 2, { x: 0, y: 400 }, BOX, PHOTO)).toEqual({ scale: 2, x: 0, y: 0 })
   })

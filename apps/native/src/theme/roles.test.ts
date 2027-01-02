@@ -1,7 +1,7 @@
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { describe, expect, it } from 'vitest'
 import { contrast } from './contrast'
-import { fromMaterial, IOS_ROLES, mixed, navigationColors, TINT_WASH } from './roles'
+import { fromMaterial, IOS_ROLES, mixed, navigationColors, NOTICE, TINT_WASH } from './roles'
 
 describe.each(['dark', 'light'] as const)('the iOS roles in %s', (scheme) => {
   const roles = IOS_ROLES[scheme]
@@ -27,6 +27,10 @@ describe.each(['dark', 'light'] as const)('the iOS roles in %s', (scheme) => {
     expect(contrast(unread, page)).toBeGreaterThanOrEqual(1.1)
     expect(contrast(roles.tint, unread)).toBeGreaterThanOrEqual(3)
   })
+})
+
+it('keeps the words of a notice readable', () => {
+  expect(contrast(NOTICE.ink, NOTICE.ground)).toBeGreaterThanOrEqual(7)
 })
 
 it('mixes two colors by their six digits, whatever alpha they end in', () => {

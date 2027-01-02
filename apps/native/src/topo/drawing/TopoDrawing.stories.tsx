@@ -1,5 +1,6 @@
 import type { Meta, StoryObj } from '@storybook/react-native'
 import { View } from 'react-native'
+import { Circle } from 'react-native-svg'
 import { MediaImage } from '../../media/image/MediaImage'
 import { LOADED, withMedia } from '../../media/stories.fixture'
 import { drawingOf } from './draw'
@@ -35,6 +36,14 @@ export const MarkedSharedHold: Story = { args: { drawing: drawingOf(LINES, SPACE
 export const OneLine: Story = { args: { drawing: drawingOf(LINES.slice(4), SPACE, BOX) } }
 /** Dashed where a line was before an edit. */
 export const Edited: Story = { args: { drawing: drawingOf(EDITED, SPACE, BOX) } }
+/** Above the lines, a point of the marked one. */
+export const Over: Story = {
+  args: {
+    drawing: drawingOf(LINES, SPACE, BOX),
+    marked: 2,
+    over: <Circle cx={1200} cy={1650} fill="#fff" r={80} />,
+  },
+}
 export const Small: Story = {
   args: {
     box: { height: 90, width: 120 },

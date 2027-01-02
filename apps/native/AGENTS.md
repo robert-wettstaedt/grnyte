@@ -47,6 +47,8 @@ By concern, no barrels. What a module does stands in its own comments; this is w
 - `src/merge/`: the form that folds an area, a block or a route into the one that stays, one for all three.
 - `src/actions/`: the action row and more menu of every place and route screen, and who sees what in them.
 - `src/topo/`, `src/media/`: topos, whose `RowTopo` stands for a block or a route in its row; photos and videos.
+  `topo/editor/` draws lines on a topo's photo: `TopoEditorView` over the shared `TopoEditor` of `useTopoEditor`. The page
+  around it loads, saves and owns the bar.
   `media/sources.ts` is the one place that builds an image request: a screen passes files (`FILE_SQL`, `toMediaFile`)
   to `MediaGrid` and opens `/media/[id]` with the ids it pages through.
 - `src/markdown/`: somebody's Markdown. A screen draws `Markdown` (`preview` for two lines in a pressable row) or

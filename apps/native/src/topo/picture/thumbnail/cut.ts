@@ -1,5 +1,5 @@
 import { normalizePoints, type TopoPoint } from '@grnyte/shared/topo/path'
-import type { Size } from '../../drawing/draw'
+import type { Size } from '../../../media/viewer/page/zoom'
 
 /** How much longer than its line the window is. */
 const ROOM = 1.25

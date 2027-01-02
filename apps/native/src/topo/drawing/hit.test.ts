@@ -1,7 +1,7 @@
 import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { expect, test } from 'vitest'
 import { drawingOf, type LineInput } from './draw'
-import { tapped, tappedAt } from './hit'
+import { lineAt, tapped, tappedAt } from './hit'
 
 const line = (id: number, path: string, number?: number): LineInput => ({
   gradeFk: undefined,
@@ -84,4 +84,19 @@ test('of two start holds within reach the nearer one is taken', () => {
   )
   expect(tapped(near, { x: 216, y: 800 }, 22, undefined)).toBe(2)
   expect(tapped(near, { x: 199, y: 800 }, 22, undefined)).toBe(1)
+})
+
+test('a tap means the nearest line whether it is marked or not, and nothing on the bare photo', () => {
+  // From the middle of the photo.
+  expect(lineAt(drawing, { x: -300, y: 0 }, 1)).toBe(1)
+  expect(lineAt(drawing, { x: 0, y: 300 }, 1)).toBeUndefined()
+  expect(lineAt(drawing, { x: -285, y: 0 }, 1)).toBe(1)
+  // Enlarged twice, the same finger reaches half as far into the photo.
+  expect(lineAt(drawing, { x: -285, y: 0 }, 2)).toBeUndefined()
+})
+
+test('where a line was before takes no tap', () => {
+  const size = { height: 1000, width: 1000 }
+  const before = { ...line(-1, 'M0.2,0.8 L0.2,0.2 Z'), ghost: true }
+  expect(lineAt(drawingOf([before], size, size), { x: -300, y: 0 }, 1)).toBeUndefined()
 })

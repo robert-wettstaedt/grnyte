@@ -1,0 +1,15 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 2004
+x-paths:
+  - apps/native/src/topo/**
+  - apps/native/src/media/viewer/page/**
+  - apps/native/src/theme/**
+  - apps/native/src/ui/sheet/**
+  - apps/native/AGENTS.md
+  - packages/shared/messages/**
+  - packages/shared/src/topo/editor/line.ts
+  - .agents/skills/ux-research/findings/**
+  - .fallowrc.jsonc
+  - .fallow-health-baseline.json
+  - .fallow-dupes-baseline.json
