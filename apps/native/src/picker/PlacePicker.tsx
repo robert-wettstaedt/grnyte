@@ -21,6 +21,8 @@ import { usePlaced } from './rows/usePlaced'
 import { useFollow } from './search/useFollow'
 
 export interface PlacePickerProps {
+  /** How much of the bottom a bar of the caller covers, the system's bar included: the list ends above it. */
+  covered?: number
   /** What an empty level says. A search without a match says its own words. */
   emptyLabel: string
   /** The rows of this `query` and level, never the former one's: the first order that shows is kept. */
@@ -29,7 +31,7 @@ export interface PlacePickerProps {
   onJump?: (crumb: Crumb) => void
   /** A row that opens was pressed: show what lies in it, and empty `query`. */
   onOpen?: (item: PickerItem) => void
-  onPick: (item: PickerItem) => void
+  onPick?: (item: PickerItem) => void
   /** Every change of the search field's text, untrimmed. Left out, there is no field. */
   onSearch?: (text: string) => void
   /** The region first, the level that shows last. Left out, there are no levels. */
@@ -54,6 +56,7 @@ const ROW = 64
  *  caller gives the rows and hears what was pressed. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function PlacePicker({
+  covered,
   emptyLabel,
   items,
   onJump,
@@ -103,7 +106,7 @@ export function PlacePicker({
   const none = settled && empty
   const cells = loading ? loadingCells(rowCount(undefined, ROW, height)) : cellsOf({ ...lists, pinnedLabel })
   const press = (item: PickerItem) => {
-    if (!item.openable) return onPick(item)
+    if (!item.openable) return onPick?.(item)
     take('next')
     // The keyboard of a search would cover the level that opens.
     field.current?.blur()
@@ -112,7 +115,8 @@ export function PlacePicker({
   // Apple's search field is in the title bar, which a list goes under by itself. What stands above the list does not.
   const under = Platform.OS === 'ios' && trail != null
   // iOS adds the room of its bars by itself, but not under a path line, and never at the sides.
-  const end = Platform.OS === 'ios' && !under ? 0 : bars.bottom
+  const bySystem = Platform.OS === 'ios' && !under ? bars.bottom : 0
+  const end = Math.max((covered ?? bars.bottom) - bySystem, 0)
   const sides = { paddingLeft: bars.left, paddingRight: bars.right }
   // The notice stands in the middle of what shows. iOS counts the bars it adds itself into `flexGrow`.
   const [tall, setTall] = useState(0)
@@ -133,6 +137,7 @@ export function PlacePicker({
           <ScrollView
             contentContainerStyle={[sides, { paddingBottom: end }, !searching && room]}
             contentInsetAdjustmentBehavior={under ? 'never' : 'automatic'}
+            keyboardDismissMode="on-drag"
             keyboardShouldPersistTaps="handled"
             nestedScrollEnabled
             onLayout={({ nativeEvent }) => setTall(nativeEvent.layout.height)}
@@ -169,6 +174,7 @@ export function PlacePicker({
                 />
               )
             }
+            scrollIndicatorInsets={{ bottom: end }}
             testID="picker"
           />
         )}

@@ -1,3 +1,4 @@
+import { undoSnapshot } from '@grnyte/shared/entities/device/undo'
 import { areaDeleteQueue, areaRestoreQueue } from '@grnyte/shared/entities/guidebook/area/queue'
 import { blockDeleteQueue, blockRestoreQueue } from '@grnyte/shared/entities/guidebook/block/queue'
 import { routeDeleteQueue, routeRestoreQueue } from '@grnyte/shared/entities/guidebook/route/queue'
@@ -6,7 +7,6 @@ import { createUploader, enqueue, type QueueEntry } from '@grnyte/shared/queue/q
 import { db, send, sent, state } from '@grnyte/shared/queue/queue.harness'
 import { sharedQueueable as queueable } from '@grnyte/shared/queue/queueable'
 import { beforeEach, describe, expect, it } from 'vitest'
-import { undoSnapshot } from '../undo'
 
 const AREA = '0c7f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d70'
 const SECTOR = '0c7f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d71'

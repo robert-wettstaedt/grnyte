@@ -209,6 +209,8 @@ export function createStart(deps: StartDeps) {
     if (open?.account === account) return open.db
     cleared = false
     const db = deps.database.open(account, deviceSchema)
+    // No Undo toast survives the app's end: its answers would never be pruned.
+    void db.execute('delete from undo_pins').catch(() => undefined)
     const send = createSend({
       account,
       apiOrigin: deps.apiOrigin,

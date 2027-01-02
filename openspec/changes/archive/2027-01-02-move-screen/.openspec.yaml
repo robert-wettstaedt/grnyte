@@ -1,0 +1,28 @@
+schema: spec-driven
+created: 2027-01-02
+x-issue: 1995
+x-paths:
+  - apps/native/src/move/**
+  - apps/native/src/app/(modals)/*/*/move.tsx
+  - apps/native/src/app/(tabs)/profile/**
+  - apps/native/src/temp/picker/**
+  - apps/native/src/map/place/**
+  - apps/native/src/forms/useKeyboard.ts
+  - apps/native/src/forms/fields/page/TextPage.tsx
+  - apps/native/src/route/page/RouteActions.tsx
+  - apps/native/src/start/links.test.ts
+  - apps/native/src/stories.test.ts
+  - apps/native/src/picker/PlacePicker.tsx
+  - apps/native/src/picker/region/places.ts
+  - apps/native/src/sync/start.ts
+  - apps/native/src/sync/start.test.ts
+  - apps/native/.claude/rules/forms.md
+  - apps/native/src/ui/refusals/**
+  - apps/native/src/ui/gaps.ts
+  - apps/native/AGENTS.md
+  - packages/shared/messages/**
+  - packages/shared/src/entities/device/**
+  - apps/web/src/lib/entities/guidebook/**
+  - apps/web/src/lib/sync/powersync/**
+  - .agents/skills/ux-research/findings/1995-move-screen.md
+  - apps/native/src/auth/ui/**

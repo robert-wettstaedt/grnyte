@@ -19,3 +19,5 @@ export const Neutral: Story = { args: { neutral: true, outlined: true } }
 export const Small: Story = { args: { inline: true, small: true } }
 /** As wide as its label, for a row of buttons. */
 export const Inline: Story = { args: { inline: true } }
+/** Over a page: at the largest text sizes it grows no further. */
+export const Capped: Story = { args: { capped: true } }

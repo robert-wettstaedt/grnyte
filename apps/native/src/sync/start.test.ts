@@ -288,6 +288,15 @@ describe('start', () => {
   })
 })
 
+it('lets go of the answers kept for an Undo that the last run still offered', async () => {
+  store('a')
+  create()
+  await app.start('a').execute("insert into undo_pins (id, created_at) values ('w', 'x')")
+  await app.stop()
+  const again = app.start('a')
+  await expect.poll(() => again.getAll('select id from undo_pins')).toEqual([])
+})
+
 describe('write', () => {
   it('sends a write that no queue knows as the open account, and answers the server’s data', async () => {
     store('a', 'token-a')

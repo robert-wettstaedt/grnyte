@@ -57,6 +57,13 @@ test('after a form the next sheet waits until the form has slid away', () => {
   expect(settle(left).leaving).toBe(false)
 })
 
+test('the move page counts as such a form', () => {
+  const left = settle(closing({ ...standing(), aside: '/areas/7/move' }))
+  expect(next(left)).toBe('/areas/7/move')
+  const moving = settle(stand(left, { ...FORM, path: '/areas/7/move' }))
+  expect(stand(moving, EXPLORE).leaving).toBe(true)
+})
+
 test('a form closed on its way up is first told as arrived, then as gone', () => {
   const left = settle(stand(stand(IDLE, FORM), EXPLORE))
   expect(left.leaving).toBe(true)

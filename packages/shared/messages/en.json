@@ -1917,6 +1917,7 @@
   "moves_openSector": "Open a sector first",
   "moves_reasonCurrent": "It’s already here",
   "moves_reasonNoEdit": "You can’t add to this one",
+  "moves_reasonSector": "A sector can’t hold areas",
   "moves_reasonSelf": "Can’t go inside itself",
   "moves_searchAreas": "Search areas and sectors",
   "moves_searchBlocks": "Search blocks",

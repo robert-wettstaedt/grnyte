@@ -168,6 +168,7 @@ export async function moveRoutesOnDevice(
 
 const PARENTS = { areas: ['parent_fk', 'areas'], blocks: ['area_fk', 'areas'], routes: ['block_fk', 'blocks'] } as const
 
+export type Reader = Pick<AbstractPowerSyncDatabase, 'getAll' | 'getOptional'>
 /** A move's ids as the device holds them, by uuid so a queued intent names rows made offline too, with each row's
  *  parent as the device shows it now (`was`): the server refuses a row someone moved first. */
 type MoveNames<Parent> = {
@@ -178,7 +179,6 @@ type MoveNames<Parent> = {
   to: Parent
   was: Record<string, Parent>
 }
-type Reader = Pick<AbstractPowerSyncDatabase, 'getAll' | 'getOptional'>
 
 /** Blocks and routes always sit under a parent; an area may be top level. */
 export async function moveNames(

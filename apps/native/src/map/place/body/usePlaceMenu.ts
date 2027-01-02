@@ -21,8 +21,9 @@ export function usePlaceMenu({ blocks, kind, owner }: Details, id: number): RowM
   }
   return {
     entries,
+    // fallow-ignore-next-line complexity -- CRAP only: no component runner; which entries show is tested, checked on devices
     onSelect: (entry) => {
-      if (entry === 'edit') openForm(`/${folder}/${id}/edit`)
+      if (entry === 'edit' || entry === 'move') openForm(`/${folder}/${id}/${entry}`)
       else if (entry === 'move-on-map') openForm(`/blocks/${id}/location`)
       else if (entry === 'add-parking') openForm(`/areas/${id}/parking/edit`)
       else notYet(entry)

@@ -12,6 +12,7 @@ import {
   type SyncStamp,
 } from '$lib/ui/connectivity/sync.svelte'
 import { notifyUndo, provideQueuedUndo } from '$lib/ui/context/toast/toast'
+import { pinAnswer, releaseAnswer, undoSnapshot } from '@grnyte/shared/entities/device/undo'
 import { deviceSchema } from '@grnyte/shared/powersync/localTables'
 import { appSchema } from '@grnyte/shared/powersync/schema'
 import { namesRow, type SubjectTable } from '@grnyte/shared/queue/keys'
@@ -27,7 +28,6 @@ import {
 import type { Session } from '@supabase/supabase-js'
 import { SvelteSet } from 'svelte/reactivity'
 import { queuedKey } from '../queue/queuedOnDevice'
-import { pinAnswer, releaseAnswer, undoSnapshot } from '../queue/undo'
 import { lockWaits } from './lock'
 import { namedSubject, type ShownRefusal } from './namedSubject'
 import { isStale, RESUME_SHOW_MS, RESUME_STALL_MS, resumeState } from './resume'
