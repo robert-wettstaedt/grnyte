@@ -3,8 +3,8 @@ import type { RemovalInput } from '$lib/entities/moderation/moderation/model/dto
 import { getPowerSync } from '$lib/sync/powersync/db/db.svelte'
 import { write } from '$lib/sync/write/write'
 import { mutators } from '$lib/sync/zero/mutators'
+import type { reorderToposSchema } from '@grnyte/shared/entities/guidebook/topo/schema'
 import type { LineChange } from '../editor/editor.svelte'
-import type { reorderToposSchema } from '../model/dto'
 
 export const createTopo = (blockId: number, fileId: string) =>
   write<{ id: number }>(mutators.topos.create({ blockId, fileId }))

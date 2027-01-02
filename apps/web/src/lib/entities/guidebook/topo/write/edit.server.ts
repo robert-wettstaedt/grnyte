@@ -15,14 +15,15 @@ import {
   stringifyTopoLines,
   type TopoAction,
 } from '@grnyte/shared/entities/guidebook/topo/change'
+import { listedFirst } from '@grnyte/shared/entities/guidebook/topo/order'
+import type { reorderToposSchema, saveTopoLinesSchema } from '@grnyte/shared/entities/guidebook/topo/schema'
 import type { Conflict } from '@grnyte/shared/queue/queue'
 import { convertPathToPoints } from '@grnyte/shared/topo/path'
 import { error } from '@sveltejs/kit'
 import { and, asc, desc, eq } from 'drizzle-orm'
 import type { PostgresJsDatabase } from 'drizzle-orm/postgres-js'
 import { deleteFileRows, removeFileStorage } from '../../file/cleanup/cleanup.server'
-import { listedFirst } from '../lines/order'
-import type { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from '../model/dto'
+import type { createTopoSchema, replaceTopoImageSchema } from '../model/dto'
 import { requireEditableTopo, requireEditableTopoBlock, requireEditableTopoWithFile } from './guards.server'
 
 /** Where a topo change lands in the feed: on the block, since a topo has no page or row of its

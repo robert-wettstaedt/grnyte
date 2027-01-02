@@ -1,7 +1,8 @@
 import { removableIdArgs } from '$lib/entities/moderation/moderation/model/dto'
 import { recordPlanned } from '$lib/entities/moderation/moderation/record/record.server'
 import { asCaller, defineServerMutator, refuseWithField } from '$lib/sync/write/serverMutator.server'
-import { createTopoSchema, reorderToposSchema, replaceTopoImageSchema, saveTopoLinesSchema } from '../model/dto'
+import { reorderToposSchema, saveTopoLinesSchema } from '@grnyte/shared/entities/guidebook/topo/schema'
+import { createTopoSchema, replaceTopoImageSchema } from '../model/dto'
 import { createTopoRow, deleteTopoRow, reorderToposRow, replaceTopoImageRow, saveTopoLinesRow } from './edit.server'
 
 export const toposServerMutatorDefs = {

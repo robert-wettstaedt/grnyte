@@ -1,8 +1,8 @@
 import { favoriteQueue } from '@grnyte/shared/entities/logbook/favorite/queue'
 import { createUploader, enqueue } from '@grnyte/shared/queue/queue'
 import { db, send, sent, state } from '@grnyte/shared/queue/queue.harness'
+import { sharedQueueable as queueable } from '@grnyte/shared/queue/queueable'
 import { expect, it } from 'vitest'
-import { queueable } from '../contract/queueable'
 
 const OFFLINE = '0e6f2c3d-7e8a-4b9c-8d1e-2f3a4b5c6d74'
 

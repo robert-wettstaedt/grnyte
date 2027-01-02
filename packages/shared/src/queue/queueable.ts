@@ -26,6 +26,7 @@ import {
   routeQueue,
   routeRestoreQueue,
 } from '#entities/guidebook/route/queue'
+import { topoDeleteQueue, topoLinesQueue, topoReorderQueue } from '#entities/guidebook/topo/queue'
 import { ascentDeleteQueue, ascentEditQueue, ascentQueue } from '#entities/logbook/ascent/queue'
 import { favoriteQueue } from '#entities/logbook/favorite/queue'
 import { settingsQueue } from '#entities/membership/user/queue'
@@ -64,6 +65,9 @@ export const sharedQueueable: Record<string, QueueEntry<never>> = {
   'routes.move': routeMoveQueue as QueueEntry<never>,
   'routes.restore': routeRestoreQueue as QueueEntry<never>,
   'routes.update': routeQueue as QueueEntry<never>,
+  'topos.delete': topoDeleteQueue as QueueEntry<never>,
+  'topos.reorder': topoReorderQueue as QueueEntry<never>,
+  'topos.saveLines': topoLinesQueue as QueueEntry<never>,
 }
 
 /** What the native app queues: a settings choice too, which the web app still sends at once. */
