@@ -24,12 +24,13 @@ const PLACES = regionPlaces([
 const EDIT = [{ permissions: ['region.edit'], regionFk: 1 }]
 const READ = [{ permissions: ['region.read'], regionFk: 1 }]
 
-const moving = (kind: Moving['kind'], id: number, parentId: null | number): Moving => ({
-  id,
+const moving = (kind: Moving['kind'], id: number, parentId: null | number, ...more: number[]): Moving => ({
+  ids: [id, ...more],
   kind,
   name: 'It',
   parentId,
   regionFk: 1,
+  uuids: [],
 })
 const SIDE = moving('area', 2, 1)
 const SLAB = moving('block', 4, 4)
@@ -116,4 +117,13 @@ it('names the way down to the open place', () => {
     'North',
     'Roof',
   ])
+})
+
+it('rules out every area that moves, and what lies in either', () => {
+  const both = moving('area', 2, 1, 6)
+  expect(rows(both, 'area-1')).toEqual([
+    ['area-2', 'Can’t go inside itself'],
+    ['area-6', 'Can’t go inside itself'],
+  ])
+  expect(rows(both, undefined, 'north')).toEqual([['area-4', 'Can’t go inside itself']])
 })

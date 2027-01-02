@@ -6,7 +6,7 @@ import { gradeWords } from '../gradeWords'
 import { ratingWords } from '../ratingWords'
 import { RouteMarks } from './RouteMarks'
 
-interface Options extends Pick<CardLink, 'detail' | 'photoComing'> {
+interface Options extends Pick<CardLink, 'detail' | 'onLongPress' | 'photoComing' | 'selected'> {
   gradeOf: GradeOf
   onPress: () => void
   /** How the reader, or the climber the list is about, did on it. */

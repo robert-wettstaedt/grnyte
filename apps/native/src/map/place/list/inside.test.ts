@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import type { Details, RouteLink } from '../body/data/details'
-import { insideOf } from './inside'
+import { heldOf, insideOf } from './inside'
 
 vi.mock('../../../paraglide/messages', () => ({
   m: {
@@ -41,4 +41,50 @@ it("counts the areas or the blocks of a place, and leaves a block's routes to it
   expect(insideOf(area, options)?.count).toBe('2 areas')
   expect(insideOf(sector, options)?.count).toBe('1 blocks')
   expect(insideOf(block, options)?.count).toBeUndefined()
+})
+
+const sectorOf = (...ids: number[]) =>
+  ({
+    areas: [],
+    blocks: ids.map((id) => ({ key: `block-${id}`, kind: 'block', name: `${id}` })),
+    kind: 'sector',
+    routes: [],
+  }) as unknown as Details
+
+it('ticks a row instead of opening it while its list is in select mode', () => {
+  const onOpen = vi.fn()
+  const selection = { active: true, longPress: true, picked: [9], start: vi.fn(), toggle: vi.fn() }
+  const links = insideOf(sectorOf(7, 9), { gradeOf: () => undefined, onOpen, selection, types: new Map() })?.links
+  expect(links?.map(({ selected }) => selected)).toEqual([false, true])
+  links?.[0].onPress()
+  expect(selection.toggle).toHaveBeenCalledWith(7)
+  links?.[1].onLongPress?.()
+  expect(selection.toggle).toHaveBeenLastCalledWith(9)
+  expect(onOpen).not.toHaveBeenCalled()
+})
+
+it('starts selecting with the row of a long press, only where the system has one and the person may edit', () => {
+  const options = { gradeOf: () => undefined, onOpen: vi.fn(), types: new Map() }
+  const selection = { active: false, longPress: true, picked: [], start: vi.fn(), toggle: vi.fn() }
+  const [row] = insideOf(sectorOf(7), { ...options, selection })?.links ?? []
+  expect(row.selected).toBeNull()
+  row.onLongPress?.()
+  expect(selection.start).toHaveBeenCalledWith(7)
+  row.onPress()
+  expect(options.onOpen).toHaveBeenCalled()
+  expect(
+    insideOf(sectorOf(7), { ...options, selection: { ...selection, longPress: false } })?.links[0].onLongPress,
+  ).toBeUndefined()
+  expect(insideOf(sectorOf(7), options)?.links[0].onLongPress).toBeUndefined()
+})
+
+it('names the rows of a place as the move page does', () => {
+  const route: RouteLink = { id: 4, kind: 'route', name: 'Karma', rating: 0 }
+  expect(heldOf({ areas: [], blocks: [], kind: 'block', routes: [route] } as unknown as Details)).toEqual({
+    folder: 'routes',
+    ids: [4],
+  })
+  expect(heldOf(sectorOf(7, 9))).toEqual({ folder: 'blocks', ids: [7, 9] })
+  const area = { areas: [{ key: 'area-3' }], blocks: [], kind: 'area', routes: [] } as unknown as Details
+  expect(heldOf(area)).toEqual({ folder: 'areas', ids: [3] })
 })

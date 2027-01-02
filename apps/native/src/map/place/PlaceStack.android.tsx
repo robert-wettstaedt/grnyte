@@ -13,11 +13,13 @@ const SHIFT = 48
 /** The place in front, on one page that stays: Material's sheet drags with the first list it finds and never looks for
  *  another, so the list of a second page could not be moved. */
 export function PlaceStack({ background, onBack, visits }: PlaceStackProps) {
-  const goBack = useEffectEvent(onBack)
+  const { history, select, selection } = usePlacesOpen()
+  // Selecting ends first. Asked here: a second listener would run before or after this one by when each was added.
+  const goBack = useEffectEvent(() => (selection ? select(undefined) : onBack()))
   // Only while the map's screen is the one in front: a form over it has its own way back.
   const focused = useIsFocused()
   // What shows it stays after it has closed, and would keep the reader in the app.
-  const open = usePlacesOpen().history.visits.length > 0
+  const open = history.visits.length > 0
   const listens = focused && open
   useEffect(() => {
     if (!listens) return

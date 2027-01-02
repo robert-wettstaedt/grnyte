@@ -1,6 +1,6 @@
 import { useEffect, useEffectEvent, useInsertionEffect, useState } from 'react'
+import { SLIDE } from '../../../../ui/motion/useLayoutMotion'
 import { arrivals, sameKeys } from './arrivals'
-import { SLIDE } from './useSlide'
 
 interface Now {
   /** Those that came with the last change, while the rows still move. */

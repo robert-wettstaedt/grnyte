@@ -10,7 +10,6 @@ export const GAPS = [
   'edit-line',
   'reorder-blocks',
   'delete',
-  'select-move',
   'pin-fix',
   'draw-route',
   'add-topos',

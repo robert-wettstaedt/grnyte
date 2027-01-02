@@ -43,7 +43,7 @@ it.each([
   ['block', 12, 4, 'block-12'],
   ['route', 21, 14, 'route-21'],
 ] as const)('a refused move of the %s %i names its place by number', async (kind, moved, to, key) => {
-  await storeMove(db, 'me', { lines: [], moving: { id: moved, kind }, to })
+  await storeMove(db, 'me', { lines: [], moving: { ids: [moved], kind }, to })
   expect(refusedPlace(await refused())).toBe(key)
 })
 
@@ -58,7 +58,7 @@ it('a refused merge names the place that was to go', async () => {
 })
 
 it('names none once the place is gone, and none for another write', async () => {
-  await storeMove(db, 'me', { lines: [], moving: { id: 12, kind: 'block' }, to: 4 })
+  await storeMove(db, 'me', { lines: [], moving: { ids: [12], kind: 'block' }, to: 4 })
   const refusal = await refused()
   expect(refusedPlace({ ...refusal, href: undefined })).toBeUndefined()
   expect(refusedPlace({ ...refusal, name: 'blocks.update' })).toBeUndefined()

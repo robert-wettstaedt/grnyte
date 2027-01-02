@@ -51,10 +51,10 @@ const upload = async (data?: unknown) => {
   return undone
 }
 
-const block = { lines: [], moving: { id: 12, kind: 'block' as const }, to: 4 }
+const block = { lines: [], moving: { ids: [12], kind: 'block' as const }, to: 4 }
 
 it('shows an area at the top level at once, and puts it back', async () => {
-  const stored = await storeMove(db, 'me', { lines: [], moving: { id: 2, kind: 'area' }, to: null })
+  const stored = await storeMove(db, 'me', { lines: [], moving: { ids: [2], kind: 'area' }, to: null })
   expect(await parent('areas', 'parent_fk', 2)).toBeNull()
   expect(await sent()).toEqual([
     { args: { areaIds: [id(2)], parentId: null, was: { [id(2)]: id(1) } }, name: 'areas.move' },
@@ -90,7 +90,7 @@ it('goes back to what the server answered once the move was sent', async () => {
 
 it('sends the lines that were asked about, and brings them back before the move is sent', async () => {
   const asked = await lines()
-  const stored = await storeMove(db, 'me', { lines: asked, moving: { id: 21, kind: 'route' }, to: 14 })
+  const stored = await storeMove(db, 'me', { lines: asked, moving: { ids: [21], kind: 'route' }, to: 14 })
   expect(asked).toHaveLength(1)
   expect((await sent())[0].args).toMatchObject({ blockId: id(14), topoLines: offBlockLinesFingerprint(asked) })
   expect([await parent('routes', 'block_fk', 21), await drawn()]).toEqual([14, 0])
@@ -99,8 +99,36 @@ it('sends the lines that were asked about, and brings them back before the move 
   expect([await parent('routes', 'block_fk', 21), await drawn()]).toEqual([12, 1])
 })
 
+it('moves several blocks in the order they are given, and one Undo brings all back', async () => {
+  const stored = await storeMove(db, 'me', { lines: [], moving: { ids: [13, 11], kind: 'block' }, to: 4 })
+  expect([await order(3), await order(4)]).toEqual([[12], [14, 13, 11]])
+  expect(await sent()).toMatchObject([{ args: { blockIds: [id(13), id(11)] }, name: 'blocks.move' }])
+
+  expect(await stored.undo?.()).toBe('done')
+  expect([await order(3), await order(4)]).toEqual([[11, 12, 13], [14]])
+})
+
+it('sends the lines of every route that moves', async () => {
+  await db.execute(
+    `insert into routes (id, nid, uuid, name, block_fk, region_fk) values ('${id(22)}', 22, '${id(22)}', 'Two', 12, 1)`,
+  )
+  await db.execute(
+    `insert into topo_routes (id, nid, topo_fk, route_fk, path, region_fk) values ('${id(42)}', 42, 31, 22, 'M1,1', 1)`,
+  )
+  const asked = await offBlockLinesOnDevice(db, [21, 22], 14)
+  expect(asked).toHaveLength(2)
+  const stored = await storeMove(db, 'me', { lines: asked, moving: { ids: [21, 22], kind: 'route' }, to: 14 })
+  expect((await sent())[0].args).toMatchObject({
+    routeIds: [id(21), id(22)],
+    topoLines: offBlockLinesFingerprint(asked),
+  })
+
+  expect(await stored.undo?.()).toBe('done')
+  expect([await parent('routes', 'block_fk', 21), await parent('routes', 'block_fk', 22)]).toEqual([12, 12])
+})
+
 it('leaves a route where it is once the server took its lines', async () => {
-  const stored = await storeMove(db, 'me', { lines: await lines(), moving: { id: 21, kind: 'route' }, to: 14 })
+  const stored = await storeMove(db, 'me', { lines: await lines(), moving: { ids: [21], kind: 'route' }, to: 14 })
   await upload({ linesRemoved: 1, previous: [{ blockId: 12, id: 21 }] })
 
   expect(await stored.undo?.()).toBe('lines-gone')
@@ -117,7 +145,7 @@ it('has nothing to take back once the move was refused', async () => {
 
 it('offers no Undo into a parent that is gone', async () => {
   await db.execute('delete from areas where nid = 1')
-  expect((await storeMove(db, 'me', { lines: [], moving: { id: 2, kind: 'area' }, to: null })).undo).toBeUndefined()
+  expect((await storeMove(db, 'me', { lines: [], moving: { ids: [2], kind: 'area' }, to: null })).undo).toBeUndefined()
 })
 
 it('keeps the answer only while an Undo is offered', async () => {

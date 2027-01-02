@@ -18,7 +18,7 @@ export interface Stored {
 interface Move {
   /** The lines a route leaves behind, as the person was asked about them. */
   lines: OffBlockLine[]
-  moving: Pick<Moving, 'id' | 'kind'>
+  moving: Pick<Moving, 'ids' | 'kind'>
   /** The new parent; null is the top level, for an area only. */
   to: null | number
 }
@@ -37,7 +37,7 @@ type Undone = 'done' | 'lines-gone'
 export async function storeMove(
   db: AbstractPowerSyncDatabase,
   account: string,
-  { lines, moving: { id, kind }, to }: Move,
+  { lines, moving: { ids, kind }, to }: Move,
 ): Promise<Stored> {
   const store = async <Args, Before>(
     name: string,
@@ -60,10 +60,10 @@ export async function storeMove(
     }
   }
 
-  if (kind === 'area') return store('areas.move', areaMoveQueue, await areasMove(db, [id], to))
+  if (kind === 'area') return store('areas.move', areaMoveQueue, await areasMove(db, ids, to))
   if (to == null) throw new Error(`[move] a ${kind} needs a parent`)
-  if (kind === 'block') return store('blocks.move', blockMoveQueue, await blocksMove(db, [id], to))
-  return store('routes.move', routeMoveQueue, await routesMove(db, [id], to, offBlockLinesFingerprint(lines)))
+  if (kind === 'block') return store('blocks.move', blockMoveQueue, await blocksMove(db, ids, to))
+  return store('routes.move', routeMoveQueue, await routesMove(db, ids, to, offBlockLinesFingerprint(lines)))
 }
 
 /** Keeps the answer for an Undo. The move is stored by now, so a failure here only takes the Undo. */

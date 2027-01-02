@@ -1,4 +1,5 @@
 import {
+  cubicBezier,
   FadeIn,
   FadeOut,
   LinearTransition,
@@ -15,6 +16,10 @@ export const FADE = 150
 const { Never } = ReduceMotion
 /** The same spring for a value a row animates itself. Reduced motion is up to the caller, as with `Never` above. */
 export const ROW_SPRING = { dampingRatio: 1, duration: 400, reduceMotion: Never }
+
+/** `spring` as the timing of a transition, within 1%, over `SLIDE` milliseconds. */
+export const SPRING_CURVE = cubicBezier(0.25, 0.19, 0.17, 0.91)
+export const SLIDE = 400
 
 /** The row below may turn into the first of its group. What leaves reaches behind its round corners. */
 const CORNER = groupRow(true, true).borderTopLeftRadius

@@ -17,7 +17,7 @@ import { Destination } from './Destination'
 import { READ_MOVING } from './device/moving'
 import type { Moving } from './rules'
 import { useDestinations } from './useDestinations'
-import { useMove } from './useMove'
+import { titleOf, useMove } from './useMove'
 
 const MISSING = { area: m.areas_notFound, block: m.blocks_notFound, route: m.routes_notFound }
 
@@ -41,7 +41,7 @@ export function MoveScreen({ kind }: { kind: Moving['kind'] }) {
   const { cancel: close } = useLeaveGuard(false)
   const { busy, move } = useMove(moving, MISSING[kind](), close)
 
-  const title = moving ? m.moves_titleNamed({ name: moving.name }) : m.moves_moveTo()
+  const title = moving ? titleOf(moving) : m.moves_moveTo()
   if (state === 'denied' || state === 'missing')
     return <EditNotice missing={MISSING[kind]()} onCancel={close} state={state} title={title} />
   return (
