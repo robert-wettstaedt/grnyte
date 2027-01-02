@@ -59,7 +59,8 @@ export function FeedList<View extends Dated>({
   if (since === Infinity && views.length > 0) setSince(views[0].createdAt)
   return (
     <LoadingScreen>
-      <View style={[styles.page, { backgroundColor: page }]}>
+      {/* Not collapsed: iOS finds the list for its bars only down the first child of each view. */}
+      <View collapsable={false} style={[styles.page, { backgroundColor: page }]}>
         <Animated.FlatList
           {...list}
           contentContainerStyle={[
