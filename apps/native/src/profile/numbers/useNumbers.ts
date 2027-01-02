@@ -1,7 +1,6 @@
 import { useQuery, useStatus } from '@powersync/react'
 import { useIsFocused } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { useSignedIn } from '../../sync/collections'
 import { contributionCount } from '../../sync/native'
 import {
   afterAsk,
@@ -9,15 +8,18 @@ import {
   numbersParameters,
   OWN_NUMBERS_SQL,
   shownOf,
-  stateOf,
+  stateFor,
   type OwnNumbers,
   type Shown,
 } from './numbers'
 
-/** The signed-in person's sends, hardest grade (`null`: none) and contributions. */
-export function useNumbers(): { contributions: Shown<number>; hardest: Shown<null | number>; sends: Shown<number> } {
-  const { account } = useSignedIn()
-  const state = stateOf(useStatus())
+/** A climber's sends, hardest grade (`null`: none) and contributions. */
+export function useNumbers(account: string): {
+  contributions: Shown<number>
+  hardest: Shown<null | number>
+  sends: Shown<number>
+} {
+  const state = stateFor(account, useStatus())
   const { data, error, fetchReason } = useQuery<OwnNumbers>(OWN_NUMBERS_SQL, numbersParameters(account, state))
   const person = data[0]?.person ?? undefined
   const held = useContributions(person)

@@ -10,7 +10,6 @@ import { useGradeOf } from '../../settings/useGradeOf'
 import { useBarInset } from '../../shell/barInset'
 import type { ContentNoticeProps } from '../../ui/notice/props'
 import { readNotice } from '../../ui/notice/readNotice'
-import { notYet } from '../../ui/notYet'
 import type { PillOffer } from '../../ui/pill/pill'
 import { usePillOffer } from '../../ui/pill/usePillOffer'
 import { toaster } from '../../ui/toast/toaster'
@@ -76,7 +75,7 @@ export function FeedScreen() {
               views.flatMap(({ files }) => files),
             )
           }
-          onPerson={() => notYet('user-page')}
+          onPerson={() => openPage(`/users/${view.actor.id}`)}
           onReact={react}
           onRoute={(id) => openPage(`/routes/${id}`)}
           renderNote={(markdown, preview) => <Markdown markdown={markdown} preview={preview} />}

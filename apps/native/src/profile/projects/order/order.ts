@@ -1,5 +1,6 @@
 import type { AscentDay } from '@grnyte/shared/entities/logbook/ascent/days'
 import { deriveProjects, type ProjectRoute } from '@grnyte/shared/entities/logbook/ascent/summary/projects'
+import { ascentStatusByRoute } from '@grnyte/shared/entities/logbook/ascent/summary/status'
 import type { LogbookAscent } from '../../../ascents/logbook/ascent'
 import { countedOf } from '../../../ascents/logbook/logbook'
 import { m } from '../../../paraglide/messages'
@@ -20,3 +21,6 @@ export function projectsOf(days: readonly AscentDay<LogbookAscent>[], order: Pro
   const { completed, open } = deriveProjects(countedOf(days))
   return { completed: sortProjects(completed, order), open: sortProjects(open, order) }
 }
+
+/** How the climber of these days did on each route: what their project lists show as `type`, not the reader's. */
+export const typesOf = (days: readonly AscentDay<LogbookAscent>[]) => ascentStatusByRoute(countedOf(days))

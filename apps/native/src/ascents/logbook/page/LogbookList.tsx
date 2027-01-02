@@ -19,7 +19,8 @@ interface Props {
   /** Above the days and scrolling with them. */
   header: ReactElement
   now: number
-  onExplore: () => void
+  /** Left out for another climber, who is not invited to log. */
+  onExplore?: () => void
   onRetry: () => void
   /** What a row shows and does, except for its place and whether it is open. */
   rowOf: (ascent: LogbookAscent) => Omit<ComponentProps<typeof LogbookRow>, 'expanded' | 'first' | 'last' | 'onToggle'>

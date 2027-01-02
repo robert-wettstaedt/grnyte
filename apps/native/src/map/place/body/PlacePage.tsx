@@ -91,9 +91,7 @@ export function PlacePage({ current, visit }: Props) {
       <GestureHandlerRootView style={{ flex: 1 }}>
         <LinkOpeners
           value={{
-            page: (path) => {
-              if (path.startsWith('/routes/')) goTo(`/explore/${path.slice(1)}`)
-            },
+            page: (path) => goTo(`/explore/${path.slice(1)}`),
             place: open,
           }}
         >

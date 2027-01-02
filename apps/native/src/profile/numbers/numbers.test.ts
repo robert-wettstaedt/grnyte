@@ -1,8 +1,9 @@
 import type { SyncStatus } from '@powersync/common'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
+import { NOBODY } from '../../account/nobody'
 import { deviceDatabase } from '../../sync/deviceDatabase.harness'
-import { afterAsk, askedOf, numbersParameters, OWN_NUMBERS_SQL, shownOf, stateOf } from './numbers'
+import { afterAsk, askedOf, numbersParameters, OWN_NUMBERS_SQL, shownOf, stateFor, stateOf } from './numbers'
 
 let device: { db: PowerSyncDatabase; remove: () => Promise<void> }
 
@@ -59,6 +60,11 @@ describe('whether the numbers are known', () => {
   it('knows them once ascents and routes have synced, offline too', () => {
     expect(stateOf(status(BOTH, true))).toBe('known')
     expect(stateOf(status(BOTH, false, true))).toBe('known')
+  })
+
+  it('waits for a climber who is still read, and knows them for an account', () => {
+    expect(stateFor(NOBODY, status(BOTH, true))).toBe('arriving')
+    expect(stateFor('reader', status(BOTH, true))).toBe('known')
   })
 
   it('waits while one of the two is on its way', () => {

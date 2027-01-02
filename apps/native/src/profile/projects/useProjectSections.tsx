@@ -2,11 +2,10 @@ import type { AscentDay } from '@grnyte/shared/entities/logbook/ascent/days'
 import type { ProjectRoute } from '@grnyte/shared/entities/logbook/ascent/summary/projects'
 import { useMemo, useState } from 'react'
 import type { LogbookAscent } from '../../ascents/logbook/ascent'
-import { useOwnTypes } from '../../ascents/own/useOwnTypes'
 import { useGradeOf } from '../../settings/useGradeOf'
 import { SHOWN } from '../routes/RouteCard'
 import { useRouteRows } from '../routes/useRouteRows'
-import { projectsOf } from './order/order'
+import { projectsOf, typesOf } from './order/order'
 import { useProjectOrder } from './order/useProjectOrder'
 import { ProjectSection } from './ProjectSection'
 import { heldOf, sectionsOf, sessionsLine, TITLES, type ProjectList, type Shown } from './sections'
@@ -25,10 +24,10 @@ interface Options {
 export function useProjectSections({ days, onAll, onOpen, whole }: Options) {
   const [order, setOrder] = useProjectOrder()
   const gradeOf = useGradeOf()
-  const types = useOwnTypes()
   // By hand, as the compiler does not hold it.
   // Nothing of a logbook that is not whole is read or held: a send that arrives late moves a route.
   const projects = useMemo(() => projectsOf(whole ? days : [], order), [days, order, whole])
+  const types = useMemo(() => typesOf(days), [days])
   const shown = { completed: useShown(projects.completed), open: useShown(projects.open) }
   return sectionsOf(shown).map((list) => ({
     element: (

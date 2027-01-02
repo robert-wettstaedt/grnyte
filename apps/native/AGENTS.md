@@ -38,7 +38,7 @@ By concern, no barrels. What a module does stands in its own comments; this is w
   and a search.
 - `src/move/`: the page that moves one area, block or route: what may go where (`rules.ts`), and `device/` stores the move
   with its Undo.
-- `src/areas/`, `src/blocks/`, `src/route/`, `src/ascents/`, `src/profile/`, `src/favorites/`, `src/feed/`: one part of
+- `src/areas/`, `src/blocks/`, `src/route/`, `src/ascents/`, `src/profile/`, `src/person/`, `src/favorites/`, `src/feed/`: one part of
   the guidebook or logbook each, with its reads, rows, pages and `form/`. `profile/Avatar` is every
   climber's letter on a disc; `null` is someone who can no longer be named.
 - `src/inbox/`: the notification inbox. `row/InboxRow` draws one notification from an `InboxRowView`, on the feed's

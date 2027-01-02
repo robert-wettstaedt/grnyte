@@ -2066,6 +2066,7 @@
   "profile_noAscents": "No climbs logged yet",
   "profile_noCompletedProjects": "No completed projects",
   "profile_noCompletedProjectsBody": "Routes you sent after at least two earlier sessions show here.",
+  "profile_noCompletedProjectsBodyOther": "Routes sent after at least two earlier sessions show here.",
   "profile_noFavoriteRoutes": "No favorite routes",
   "profile_noFavoriteRoutesBody": "Save a route as a favorite to find it here.",
   "profile_noFavorites": "No favorites yet",
@@ -2073,9 +2074,11 @@
   "profile_noFirstAscentsBody": "Routes you climbed first show here.",
   "profile_noOpenProjects": "No open projects",
   "profile_noOpenProjectsBody": "Routes you tried but have not sent yet show here.",
+  "profile_noOpenProjectsBodyOther": "Routes that were tried but not sent yet show here.",
   "profile_noProjects": "No projects",
   "profile_notAvailable": "not available",
   "profile_notFound": "User not found",
+  "profile_notFoundBody": "You only see climbers from regions you are a member of.",
   "profile_openProjects": "Open projects",
   "profile_recentSessions": "Recent sessions",
   "profile_removeAll": "Remove all",
@@ -2100,6 +2103,7 @@
       }
     }
   ],
+  "profile_sessionsFailed": "Recent sessions didn’t load",
   "profile_sortRecent": "Recent",
   "profile_sortSessions": "Sessions",
   "profile_title": "Profile",

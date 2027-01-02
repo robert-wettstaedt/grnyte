@@ -22,7 +22,7 @@ const isPlace = ({ entity, ref }: EntryRow) =>
 
 export function leadsTo(row: EntryRow): Target | undefined {
   const { ref, state } = row
-  if (ref.type === 'user') return state === 'entity' ? { gap: 'user-page' } : undefined
+  if (ref.type === 'user') return state === 'entity' ? { page: `/users/${ref.id}` } : undefined
   return isPlace(row) ? thingTarget(ref) : undefined
 }
 
