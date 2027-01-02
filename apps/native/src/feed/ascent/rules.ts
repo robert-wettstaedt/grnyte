@@ -7,7 +7,11 @@ import type { GradeOf } from '../../settings/useGradeOf'
 import type { EntryRow } from '../rows/entity'
 
 /** The ascent in one sentence for a screen reader. The note follows on its own. */
-export function spokenAscent({ ascent, entity }: EntryRow, gradeOf: GradeOf, imperial: boolean) {
+export function spokenAscent(
+  { ascent, entity }: Partial<Pick<EntryRow, 'ascent'>> & Pick<EntryRow, 'entity'>,
+  gradeOf: GradeOf,
+  imperial: boolean,
+) {
   if (entity == null) return m.common_ascent()
   return [
     entity.name || m.common_unnamed(),

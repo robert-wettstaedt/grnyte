@@ -16,8 +16,6 @@ export interface SentencePart {
   text: string
 }
 
-const PLACES = ['actor', 'climber', 'name'] as const
-
 /** Here `{name}` is a person, whose name can be on its way, not a thing that may have none. */
 const ABOUT_A_MEMBER = ['events_userDeletedRole', 'events_userUpdatedRole']
 
@@ -32,29 +30,42 @@ export function detailOf(
       part.key == null ? part.text : messageByKey(part.key, part.params).replace(/(\d) /g, '$1\u00a0'),
     ),
     ...(climbedAt == null ? [] : [m.events_summaryClimbedOn({ date: dayDate(climbedAt, now) })]),
-    // The list has a heading for each day, so an older entry says only when on that day.
-    calendarDay(createdAt) >= calendarDay(now) ? timeAgo(createdAt, now) : timeOfDay(createdAt),
+    whenOf(createdAt, now),
   ]
-  // The dot stays with what it follows.
-  return said.join('\u00a0· ')
+  return dotted(said)
+}
+
+/** When it happened. The list has a heading for each day, so an older entry says only when on that day. */
+export const whenOf = (createdAt: number, now: number) =>
+  calendarDay(createdAt) >= calendarDay(now) ? timeAgo(createdAt, now) : timeOfDay(createdAt)
+
+/** The parts of a second line. The dot stays with what it follows. */
+export const dotted = (said: string[]) => said.join('\u00a0· ')
+
+/** A translated sentence with its names apart. A place without a name waits if it is a person, else it is unnamed. */
+export function partsOf<Place extends string>(
+  resolve: (marks: Record<string, string>) => string,
+  names: Record<Place, string | undefined>,
+  isPerson: (place: Place) => boolean,
+): SentencePart[] {
+  return splitSentence(resolve, Object.keys(names) as Place[]).map((segment) => {
+    if (segment.text != null) return { kind: 'text', text: segment.text }
+    const { part } = segment
+    const name = names[part]
+    if (name) return { kind: 'name', text: name }
+    return isPerson(part)
+      ? { kind: 'waiting', text: m.profile_unknown() }
+      : { kind: 'unnamed', text: m.common_unnamed() }
+  })
 }
 
 /** The sentence with its names apart. The name of a person can be on its way, and then stands as "Someone". */
-export function sentenceOf(view: Pick<EntryView, 'actor' | 'climberName' | 'entityName' | 'headline'>): SentencePart[] {
-  const names: Record<(typeof PLACES)[number], string | undefined> = {
-    actor: view.actor.name,
-    climber: view.climberName,
-    name: view.entityName,
-  }
-  const parts = splitSentence((marks) => messageByKey(view.headline.key, { ...view.headline.params, ...marks }), PLACES)
-  return parts.map(({ part, text }) => {
-    if (part == null) return { kind: 'text', text }
-    const name = names[part]
-    if (name) return { kind: 'name', text: name }
-    const person = part !== 'name' || ABOUT_A_MEMBER.includes(view.headline.key)
-    return person ? { kind: 'waiting', text: m.profile_unknown() } : { kind: 'unnamed', text: m.common_unnamed() }
-  })
-}
+export const sentenceOf = (view: Pick<EntryView, 'actor' | 'climberName' | 'entityName' | 'headline'>) =>
+  partsOf(
+    (marks) => messageByKey(view.headline.key, { ...view.headline.params, ...marks }),
+    { actor: view.actor.name, climber: view.climberName, name: view.entityName },
+    (place) => place !== 'name' || ABOUT_A_MEMBER.includes(view.headline.key),
+  )
 
 /** The entry as a screen reader says it. It cannot say that a name is on its way. */
 export const spokenEntry = (parts: SentencePart[], detail: string) =>

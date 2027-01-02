@@ -6,7 +6,7 @@ import { ROW_AVATAR } from '../../../profile/Avatar'
 import { useTheme } from '../../../theme/useTheme'
 import { GROUP, useFirstLine } from '../../../ui/group'
 import type { FeedEntity } from '../../rows/entity'
-import { CLOSE_ROOM, ENTRY_SPACE } from '../FeedEntry'
+import { CLOSE_ROOM, ENTRY_SPACE } from '../sentence/EntryHead'
 import { Sentence } from '../sentence/Sentence'
 import { detailOf, sentenceOf } from '../sentence/words'
 

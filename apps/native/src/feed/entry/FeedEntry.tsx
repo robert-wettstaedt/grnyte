@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { StyleSheet } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { ARROW } from '../../ascents/row/opening/Arrow'
 import { Avatar, ROW_AVATAR } from '../../profile/Avatar'
-import { useTheme } from '../../theme/useTheme'
-import { GROUP, useFirstLineInset } from '../../ui/group'
 import { useLayoutMotion } from '../../ui/motion/useLayoutMotion'
-import { LINK_ROOM } from '../../ui/press/linkRoom'
 import { PressableButton } from '../../ui/press/PressableButton'
-import { PressableRow } from '../../ui/press/PressableRow'
-import { Sentence } from './sentence/Sentence'
+import { EntryHead } from './sentence/EntryHead'
 import { detailOf, sentenceOf, spokenEntry, type EntryView } from './sentence/words'
 
 interface Props {
@@ -31,69 +26,43 @@ interface Props {
 /** One entry of the feed: who did what and when, in a card (`EntryCard`). A name on its way holds the sentence back. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; its rules have tests, its states have stories
 export function FeedEntry({ children, claim, closes = false, now, onOpen, onPerson, view }: Props) {
-  const { muted } = useTheme()
-  const marginTop = useFirstLineInset(ROW_AVATAR)
   const { actor } = view
   const { spring } = useLayoutMotion()
   const parts = sentenceOf(view)
   const detail = detailOf(view, now)
   const linked = onPerson != null && actor.id != null && actor.name !== ''
-  const words = (
-    <>
-      <Sentence parts={parts} />
-      <Text style={[styles.detail, { color: muted }]}>{detail}</Text>
-    </>
-  )
   return (
     // Its height moves with what opens inside it, and so do the entries below.
     <Animated.View layout={spring}>
       {claim}
-      <View style={[styles.head, closes && styles.room]}>
-        <PressableButton
-          accessibilityElementsHidden={!linked}
-          accessibilityLabel={actor.name}
-          accessibilityRole="link"
-          disabled={!linked}
-          focusable={linked}
-          hitSlop={4}
-          importantForAccessibility={linked ? 'yes' : 'no-hide-descendants'}
-          onPress={onPerson}
-          // Beside large text it stands in the middle of the first line.
-          style={[styles.avatar, { marginTop }]}
-        >
-          <Avatar name={actor.name || undefined} />
-        </PressableButton>
-        {onOpen == null ? (
-          <View accessibilityLabel={spokenEntry(parts, detail)} accessible style={styles.text}>
-            {words}
-          </View>
-        ) : (
-          <PressableRow
-            accessibilityLabel={spokenEntry(parts, detail)}
+      <EntryHead
+        closes={closes}
+        detail={detail}
+        lead={
+          <PressableButton
+            accessibilityElementsHidden={!linked}
+            accessibilityLabel={actor.name}
             accessibilityRole="link"
-            onPress={onOpen}
-            style={[styles.text, LINK_ROOM]}
-            testID="entryLink"
+            disabled={!linked}
+            focusable={linked}
+            hitSlop={4}
+            importantForAccessibility={linked ? 'yes' : 'no-hide-descendants'}
+            onPress={onPerson}
+            style={styles.avatar}
           >
-            {words}
-          </PressableRow>
-        )}
-      </View>
+            <Avatar name={actor.name || undefined} />
+          </PressableButton>
+        }
+        onOpen={onOpen}
+        parts={parts}
+        spoken={spokenEntry(parts, detail)}
+      />
       {children}
     </Animated.View>
   )
 }
 
-/** Above and below the words of an entry. */
-export const ENTRY_SPACE = 12
-/** The arrow and the gap before it. */
-export const CLOSE_ROOM = ARROW + 12
-
 const styles = StyleSheet.create({
   // Not as high as the words, or its ripple would be.
-  avatar: { alignSelf: 'flex-start', borderRadius: ROW_AVATAR / 2 },
-  detail: { fontSize: 13, lineHeight: 18 },
-  head: { flexDirection: 'row', gap: 12, paddingHorizontal: GROUP.padding, paddingVertical: ENTRY_SPACE },
-  room: { paddingRight: GROUP.padding + CLOSE_ROOM },
-  text: { flex: 1, gap: 2 },
+  avatar: { borderRadius: ROW_AVATAR / 2 },
 })

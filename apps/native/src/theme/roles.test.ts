@@ -1,18 +1,7 @@
 import { BRAND_COLORS } from '@grnyte/shared/theme/colors'
 import { describe, expect, it } from 'vitest'
 import { contrast } from './contrast'
-import { fromMaterial, IOS_ROLES, navigationColors, TINT_WASH } from './roles'
-
-/** `color` over `ground` at the strength of a wash. */
-const washed = (color: string, ground: string) =>
-  `#${[1, 3, 5]
-    .map((at) => {
-      const [top, below] = [color, ground].map((hex) => parseInt(hex.slice(at, at + 2), 16))
-      return Math.round(top * TINT_WASH + below * (1 - TINT_WASH))
-        .toString(16)
-        .padStart(2, '0')
-    })
-    .join('')}`
+import { fromMaterial, IOS_ROLES, mixed, navigationColors, TINT_WASH } from './roles'
 
 describe.each(['dark', 'light'] as const)('the iOS roles in %s', (scheme) => {
   const roles = IOS_ROLES[scheme]
@@ -29,8 +18,18 @@ describe.each(['dark', 'light'] as const)('the iOS roles in %s', (scheme) => {
     expect(contrast(roles.text, roles.background)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(roles.text, roles.surface)).toBeGreaterThanOrEqual(4.5)
     expect(contrast(roles.onTint, roles.tint)).toBeGreaterThanOrEqual(4.5)
-    expect(contrast(roles.onTintWash, washed(roles.tint, roles.surface))).toBeGreaterThanOrEqual(4.5)
+    expect(contrast(roles.onTintWash, mixed(roles.surface, roles.tint, TINT_WASH))).toBeGreaterThanOrEqual(4.5)
   })
+
+  it('keeps the dot of an unread card visible on its tinted ground', () => {
+    const card = scheme === 'dark' ? roles.surface : roles.background
+    expect(contrast(roles.tint, mixed(card, roles.tint, 0.1))).toBeGreaterThanOrEqual(3)
+  })
+})
+
+it('mixes two colors by their six digits, whatever alpha they end in', () => {
+  expect(mixed('#ffffffff', '#00000080', 0.5)).toBe('#808080')
+  expect(mixed('#102030', '#ffffff', 0)).toBe('#102030')
 })
 
 it('takes each role from its Material colour', () => {
