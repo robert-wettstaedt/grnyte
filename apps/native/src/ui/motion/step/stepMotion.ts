@@ -1,7 +1,7 @@
 import type { ScrollViewInstance } from 'react-native'
 import { scrollTo, withSpring, withTiming, type AnimatedRef, type SharedValue } from 'react-native-reanimated'
 import { ROW_SPRING } from '../useLayoutMotion'
-import { heldAt } from './travel'
+import { heldAt, shiftOf, type Axis } from './travel'
 
 export type Taken = {
   /** Where the page's scroll starts: on iOS below zero, under the header. */
@@ -17,7 +17,7 @@ const FADE = { ...ROW_SPRING, duration: 250 }
 type Page = { list: AnimatedRef<ScrollViewInstance>; offset: SharedValue<number> }
 
 /** The old content leaves the way the step goes, and the next follows. Read as it runs: what leaves was drawn before the step. */
-export const stepMotion = (taken: SharedValue<Taken | undefined>, page?: Page) => ({
+export const stepMotion = (taken: SharedValue<Taken | undefined>, page?: Page, axis: Axis = 'y') => ({
   entering: () => {
     'worklet'
     const step = taken.get()
@@ -26,9 +26,9 @@ export const stepMotion = (taken: SharedValue<Taken | undefined>, page?: Page) =
     return {
       animations: {
         opacity: withSpring(1, FADE),
-        transform: [{ translateY: withSpring(0, ROW_SPRING) }],
+        transform: [shiftOf(withSpring(0, ROW_SPRING), axis)],
       },
-      initialValues: { opacity: 0, transform: [{ translateY: step.travel }] },
+      initialValues: { opacity: 0, transform: [shiftOf(step.travel, axis)] },
     }
   },
   exiting: () => {
@@ -44,9 +44,9 @@ export const stepMotion = (taken: SharedValue<Taken | undefined>, page?: Page) =
       animations: {
         opacity: withSpring(0, FADE),
         // Its place on its own: a step that is still running goes on from where it is, and would swallow it.
-        transform: [{ translateY: withSpring(-travel, ROW_SPRING) }, { translateY: held }],
+        transform: [shiftOf(withSpring(-travel, ROW_SPRING), axis), { translateY: held }],
       },
-      initialValues: { opacity: 1, transform: [{ translateY: 0 }, { translateY: held }] },
+      initialValues: { opacity: 1, transform: [shiftOf(0, axis), { translateY: held }] },
     }
   },
 })

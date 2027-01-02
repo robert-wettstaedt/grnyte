@@ -1,6 +1,6 @@
-import { Stack } from 'expo-router'
+import { router, Stack } from 'expo-router'
 import { useSyncExternalStore } from 'react'
-import { View } from 'react-native'
+import { Button, View } from 'react-native'
 import { PushSetup } from '../../../push/PushSetup'
 import { openNotifications } from '../../../settings/system'
 import { useBarInset } from '../../../shell/barInset'
@@ -15,6 +15,8 @@ export default function DebugPage() {
   return (
     <View style={{ flex: 1, paddingBottom: barInset }}>
       <Stack.Screen options={{ title: 'Debug' }} />
+      {/* Temporary, with `src/temp/picker/` (#1995). */}
+      <Button onPress={() => router.push('/profile/picker')} testID="openPicker" title="Place picker" />
       <Debug
         // Until the settings and the inbox hold it (#1271, #1284).
         notice={

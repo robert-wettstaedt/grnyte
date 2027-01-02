@@ -27,11 +27,13 @@ By concern, no barrels. What a module does stands in its own comments; this is w
 - `src/shell/`, `src/siblings/`, `src/accessory/`: what the tab navigator is built from, and the bar that steps
   through siblings.
 - `src/ui/`: toasts, notices, sheets, the confirm step, pills, press effects, motion. Its `README.md` says what there
-  is, where a platform difference lives and how to write one. `search/NameSearch` is the search of a page of people,
+  is, where a platform difference lives and how to write one. `search/NameSearch` is the search of a page's list (the caller names what it searches),
   `sheet/DetailsSheet` details that never cover what they belong to.
 - `src/button/`: the round buttons and the way back. `src/icons/`, `src/theme/`: see "UI".
 - `src/forms/`: every form and field. `src/app/(modals)/` holds their routes.
 - `src/map/`: every map draws on `BaseMap.tsx`; `picker/` picks a spot, `place/` is the open place.
+- `src/picker/`: `PlacePicker` picks a place of the guidebook, level by level or by a search. It holds no data: a
+  screen gives it the rows and the path.
 - `src/areas/`, `src/blocks/`, `src/route/`, `src/ascents/`, `src/profile/`, `src/favorites/`, `src/feed/`: one part of
   the guidebook or logbook each, with its reads, rows, pages and `form/`. `profile/Avatar` is every
   climber's letter on a disc; `null` is someone who can no longer be named.

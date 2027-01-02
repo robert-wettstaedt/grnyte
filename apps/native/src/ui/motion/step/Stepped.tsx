@@ -6,7 +6,7 @@ import type { stepMotion } from './stepMotion'
 type Props = {
   children: ReactNode
   /** Which sibling this is. */
-  id: number | undefined
+  id: number | string | undefined
   motion: ReturnType<typeof stepMotion>
   style?: ViewProps['style']
 }

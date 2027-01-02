@@ -1,3 +1,5 @@
+/** Down the page to a sibling, across it to another level. */
+export type Axis = 'x' | 'y'
 export type Direction = 'next' | 'previous'
 
 /** How far the old and the new content travel. */
@@ -10,4 +12,10 @@ export const travelOf = (direction: Direction, still: boolean) => (still ? 0 : d
 export function heldAt(offset: number, top: number) {
   'worklet'
   return Number.isNaN(offset) ? 0 : top - offset
+}
+
+/** The move of content that is `travel` away from its place. */
+export function shiftOf(travel: number, axis: Axis = 'y') {
+  'worklet'
+  return axis === 'x' ? { translateX: travel } : { translateY: travel }
 }

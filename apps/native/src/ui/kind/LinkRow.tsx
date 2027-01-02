@@ -39,7 +39,7 @@ interface Props {
 }
 
 /** The photo or the icon's tile. */
-const PICTURE = 42
+export const PICTURE = 42
 /** How much of it counts for the height of the row. */
 const PICTURE_ROOM = 36
 
@@ -69,25 +69,25 @@ export function LinkRow({
       accessibilityRole="button"
       disabled={name == null}
       onPress={onPress}
-      style={[groupRow(first, last), styles.row, !bare && ground]}
+      style={[groupRow(first, last), LINK_ROW.row, !bare && ground]}
       testID={testID}
     >
-      <View style={styles.picture}>
+      <View style={LINK_ROW.picture}>
         <RowPicture icon={icon} loading={name == null || photoComing} size={PICTURE} topo={topo} />
       </View>
-      <View style={{ flex: 1, gap: 2 }}>
+      <View style={LINK_ROW.words}>
         {name == null ? (
-          <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.name} value={undefined} />
+          <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={LINK_ROW.name} value={undefined} />
         ) : (
-          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.name}>
+          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={LINK_ROW.name}>
             {name}
           </ThemedText>
         )}
         {detail === null && (
-          <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={styles.detail} value={undefined} width="40%" />
+          <LoadingText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={LINK_ROW.detail} value={undefined} width="40%" />
         )}
         {(detail || facts) && (
-          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.detail, { color: muted }]}>
+          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[LINK_ROW.detail, { color: muted }]}>
             {[detail, facts].filter(Boolean).join(' · ')}
           </ThemedText>
         )}
@@ -95,12 +95,13 @@ export function LinkRow({
       </View>
       {!large && end}
       <Icon color={muted} name="chevron-right" size={16} />
-      {SEPARATOR && !last && <View style={[SEPARATOR, styles.separator, { backgroundColor: border }]} />}
+      {SEPARATOR && !last && <View style={[SEPARATOR, LINK_ROW.separator, { backgroundColor: border }]} />}
     </PressableRow>
   )
 }
 
-const styles = StyleSheet.create({
+/** The measures of a row that stands for a place, for any other row that lists places. */
+export const LINK_ROW = StyleSheet.create({
   detail: { fontSize: 13, lineHeight: 18 },
   name: { fontSize: 17, lineHeight: 22 },
   picture: { height: PICTURE, marginVertical: (PICTURE_ROOM - PICTURE) / 2, width: PICTURE },
@@ -113,4 +114,5 @@ const styles = StyleSheet.create({
     paddingVertical: 11,
   },
   separator: { left: GROUP.padding + PICTURE + PICTURE_GAP },
+  words: { flex: 1, gap: 2 },
 })
