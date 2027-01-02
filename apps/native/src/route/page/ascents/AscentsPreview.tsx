@@ -4,11 +4,9 @@ import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import type { Ascent } from '../../../ascents/ascent'
 import { RowPlaceholders } from '../../../loading/row/RowPlaceholders'
 import { m } from '../../../paraglide/messages'
-import { ThemedText } from '../../../theme/ThemedText'
-import { useTheme } from '../../../theme/useTheme'
-import { MAX_TEXT_SCALE } from '../../../ui/a11y/textScale'
 import { GROUP, groupRow, useGroupColors } from '../../../ui/group'
 import { useLayoutMotion } from '../../../ui/motion/useLayoutMotion'
+import { SectionCount } from '../../section/SectionCount'
 import { SectionHeading } from '../../section/SectionHeading'
 import { SectionNote } from '../../section/SectionNote'
 import { SeeAllRow } from '../../section/SeeAllRow'
@@ -32,7 +30,6 @@ interface Props {
 /** Who climbed a route: the reader's ascent on its own, then others', and the way to all of them. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
 export function AscentsPreview({ community, count, mine, note, onSeeAll, renderRow }: Props) {
-  const { muted } = useTheme()
   const { group } = useGroupColors()
   const { closeUp, fadeIn, fadeInLate, fadeOut, spring } = useLayoutMotion()
   const groups = [mine, community].filter(({ length }) => length > 0)
@@ -52,11 +49,7 @@ export function AscentsPreview({ community, count, mine, note, onSeeAll, renderR
   return (
     <>
       <SectionHeading title={m.ascents_title()}>
-        {rows.length > 0 && (
-          <ThemedText maxFontSizeMultiplier={MAX_TEXT_SCALE} style={[styles.count, { color: muted }]}>
-            {count}
-          </ThemedText>
-        )}
+        {rows.length > 0 && <SectionCount>{count}</SectionCount>}
       </SectionHeading>
       {/* Around both, so that the first ascent fades in too. */}
       <LayoutAnimationConfig skipEntering>
@@ -106,7 +99,6 @@ export function AscentsPreview({ community, count, mine, note, onSeeAll, renderR
 }
 
 const styles = StyleSheet.create({
-  count: { fontSize: 15, fontVariant: ['tabular-nums'], lineHeight: 20 },
   foot: { zIndex: -1 },
   ground: {
     bottom: '100%',

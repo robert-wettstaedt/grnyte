@@ -5,11 +5,14 @@ import { coordinates, facts } from './facts'
 const place: Details = {
   areas: [],
   blocks: [],
+  description: '',
+  grades: new Map(),
   kind: 'sector',
   located: true,
   name: 'North',
   routeCount: 1,
   routes: [],
+  typed: true,
 }
 const link: PlaceLink = { key: 'x', kind: 'area', name: 'x' }
 

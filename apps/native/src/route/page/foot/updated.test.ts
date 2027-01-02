@@ -1,8 +1,8 @@
-import { EVENT_LATEST_ROUTE_SQL } from '@grnyte/shared/powersync/sql'
+import { EVENT_LATEST_AREA_SQL, EVENT_LATEST_ROUTE_SQL } from '@grnyte/shared/powersync/sql'
 import type { PowerSyncDatabase } from '@powersync/node'
 import { afterEach, beforeEach, expect, it } from 'vitest'
 import { deviceDatabase } from '../../../sync/deviceDatabase.harness'
-import { CREATED_SQL, updatedOf, updatedText, type CreatedRow } from './updated'
+import { createdSql, updatedOf, updatedText, type CreatedRow } from './updated'
 
 const NOW = Date.parse('2026-12-28T12:00:00Z')
 let db: PowerSyncDatabase
@@ -24,7 +24,7 @@ const event = (nid: number, verb: string, at: string, { actor = 1 as null | numb
   )
 async function read(id = 42, membersSynced = true) {
   const card = (await db.getOptional<{ card: null | string }>(EVENT_LATEST_ROUTE_SQL, [id]))?.card
-  const created = await db.getOptional<CreatedRow>(CREATED_SQL, [id])
+  const created = await db.getOptional<CreatedRow>(createdSql('routes'), [id])
   const line = updatedOf({ card, created, membersSynced, now: NOW })
   return line && updatedText(line, NOW).replaceAll('\u00a0', ' ')
 }
@@ -60,4 +60,21 @@ it('names nobody while a name is on its way, and "Someone" once it never comes',
 it('names an account that is gone', async () => {
   await event(1, 'update', '2026-12-25T10:00:00Z', { actor: null })
   expect(await read()).toBe('Updated 3 days ago by Deleted user')
+})
+
+it('reads an area as it reads a route', async () => {
+  await db.execute(
+    `insert into areas (id, nid, name, created_by, created_at) values ('7', 7, 'North', 2, '2026-05-04T10:00:00Z')`,
+  )
+  const line = async () => {
+    const card = (await db.getOptional<{ card: null | string }>(EVENT_LATEST_AREA_SQL, [7]))?.card
+    const created = await db.getOptional<CreatedRow>(createdSql('areas'), [7])
+    const found = updatedOf({ card, created, membersSynced: true, now: NOW })
+    return found && updatedText(found, NOW).replaceAll('\u00a0', ' ')
+  }
+  expect(await line()).toBe('Created on May 4 by Jo')
+  await db.execute(
+    `insert into events (id, nid, area_fk, actor_fk, verb, created_at, region_fk, latest) values ('5', 5, 7, 1, 'update', '2026-12-25T10:00:00Z', 1, 1)`,
+  )
+  expect(await line()).toBe('Updated 3 days ago by Mia')
 })

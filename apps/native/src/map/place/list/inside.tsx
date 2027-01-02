@@ -9,6 +9,8 @@ import type { Details, PlaceLink, RouteLink } from '../body/data/details'
 export interface Inside {
   /** The heading says what all of them are. */
   alike: boolean
+  /** How many there are, in words, at the heading's end. */
+  count?: string
   links: CardLink[]
   title: string
 }
@@ -30,9 +32,10 @@ export function insideOf({ areas, blocks, kind, routes }: Details, { gradeOf, on
     return groupOf(true, links, m.common_routes())
   }
   // Sectors can stand among them, so those rows say which.
-  if (areas.length > 0) return groupOf(false, areas.map(placeRow), m.common_areas())
-  return groupOf(true, blocks.map(placeRow), m.common_blocks())
+  if (areas.length > 0)
+    return groupOf(false, areas.map(placeRow), m.common_areas(), m.areas_count({ count: areas.length }))
+  return groupOf(true, blocks.map(placeRow), m.common_blocks(), m.blocks_count({ count: blocks.length }))
 }
 
-const groupOf = (alike: boolean, links: CardLink[], title: string): Inside | undefined =>
-  links.length > 0 ? { alike, links, title } : undefined
+const groupOf = (alike: boolean, links: CardLink[], title: string, count?: string): Inside | undefined =>
+  links.length > 0 ? { alike, count, links, title } : undefined

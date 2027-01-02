@@ -33,8 +33,8 @@ const route = (nid: number, name: string, description: null | string, blockFk = 
     description,
     blockFk,
   ])
-const read = async (id = 42) =>
-  referencesOf(await db.getAll<ReferenceRow>(REFERENCES_SQL, referencesParameters(id)), 'en')
+const read = async (id = 42, type: 'areas' | 'routes' = 'routes') =>
+  referencesOf(await db.getAll<ReferenceRow>(REFERENCES_SQL, referencesParameters({ id, type })), 'en')
 
 it('lists areas, then blocks, then routes, each by name', async () => {
   await route(7, 'Zorn', 'Left of !routes:42!.')
@@ -105,6 +105,20 @@ it("has the topo of a block and of a route, with that route's line alone", async
     ['Not drawn', undefined, undefined],
   ])
   // On the raw row: what picks the topo would hide a line too many.
-  const rows = await db.getAll<ReferenceRow>(REFERENCES_SQL, referencesParameters(42))
+  const rows = await db.getAll<ReferenceRow>(REFERENCES_SQL, referencesParameters({ id: 42, type: 'routes' }))
   expect(rows.find(({ name }) => name === 'Arc')?.topos).not.toContain('Neighbour')
+})
+
+it('finds what mentions an area, the route with the same number included', async () => {
+  await area(2, 'Forest', 'Above !areas:7!.')
+  await area(7, 'North', 'The sector itself.', 'sector')
+  await block(1, 'Moss Wall', 'In !areas:7!', 0, 7)
+  await block(2, 'Elsewhere', 'In !areas:71!')
+  await route(7, 'Arc', 'The best of !areas:7!')
+  await route(8, 'Other kind', '!routes:7!')
+  expect((await read(7, 'areas')).map(({ kind, name }) => [kind, name])).toEqual([
+    ['area', 'Forest'],
+    ['block', 'Moss Wall'],
+    ['route', 'Arc'],
+  ])
 })

@@ -58,6 +58,8 @@ test('an area names its parent, what it holds and whether the map can show it', 
       { key: 'area-2', kind: 'sector', name: 'North' },
     ],
     blocks: [],
+    description: '',
+    grades: new Map([[5, 2]]),
     kind: 'area',
     located: true,
     name: 'Forest',
@@ -68,8 +70,42 @@ test('an area names its parent, what it holds and whether the map can show it', 
     routeCount: 3,
     routes: [],
     spot: undefined,
+    typed: true,
   })
   expect((await details('area-3'))?.located).toBe(false)
+})
+
+const addBlock = (nid: number, area: number, counts: string) =>
+  db.execute(
+    `insert into blocks (id, nid, name, area_fk, "order", grade_counts, region_fk) values (uuid(), ?, '', ?, 0, ?, 1)`,
+    [nid, area, counts],
+  )
+
+test('an area has its description and the routes per grade of all that lies below it', async () => {
+  await db.execute(`update areas set description = 'Sandstone.' where nid = 1`)
+  await addBlock(3, 3, '{"5":1,"7":4}')
+  expect(await details('area-1')).toMatchObject({
+    description: 'Sandstone.',
+    grades: new Map([
+      [5, 3],
+      [7, 4],
+    ]),
+    routeCount: 8,
+  })
+  expect(await details('area-2')).toMatchObject({ description: '', grades: new Map([[5, 2]]) })
+})
+
+test('routes without a grade count as routes only', async () => {
+  await addBlock(3, 3, '{"none":5}')
+  expect(await details('area-3')).toMatchObject({ grades: new Map(), routeCount: 5 })
+})
+
+test('an area without a type says so', async () => {
+  await db.execute(
+    `insert into areas (id, nid, name, parent_fk, type, region_fk, created_by) values (uuid(), 4, 'New', 1, null, 1, 4)`,
+  )
+  expect(await details('area-4')).toMatchObject({ kind: 'area', typed: false })
+  expect(await details('area-2')).toMatchObject({ typed: true })
 })
 
 test('a sector holds its blocks in their order, one without a name by its place in it', async () => {

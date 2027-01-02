@@ -1,7 +1,8 @@
 import { FlashList, type FlashListProps } from '@shopify/flash-list'
-import { useState, type ReactNode, type RefObject } from 'react'
+import { useImperativeHandle, useState, type ReactNode, type Ref, type RefObject } from 'react'
 import { StyleSheet, useWindowDimensions, View } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
+import { SectionCount } from '../../../route/section/SectionCount'
 import { SectionHeading } from '../../../route/section/SectionHeading'
 import { groupRow, SEPARATOR } from '../../../ui/group'
 import { CardRow } from '../../../ui/kind/CardRow'
@@ -20,11 +21,16 @@ interface Props extends Pick<FlashListProps<Cell>, 'onLayout' | 'style'> {
   children: ReactNode
   /** The room below the last row. */
   end: number
+  /** What stands below the rows. */
+  foot?: ReactNode
   /** The visit's: another one starts anew. */
   id: number
   inside?: Inside
   /** Where each visit's list was left. */
   scrolls: RefObject<Map<number, Kept>>
+  /** Called before what stands above the rows grows by so much (less than 0: shrinks). What was pressed stays where it
+   *  is: the list does not follow its rows, and scrolls back by what goes away. */
+  still?: Ref<(by: number) => void>
   /** The height of the list's own view. */
   viewport: number
 }
@@ -32,12 +38,18 @@ interface Props extends Pick<FlashListProps<Cell>, 'onLayout' | 'style'> {
 /** The one list of a place's sheet, which draws only the rows in reach. It is there without rows too: Android's sheet
  *  drags with the first list it finds. */
 // fallow-ignore-next-line complexity -- CRAP only: no component runner; drawn by its stories
-export function PlaceList({ children, end, id, inside, onLayout, scrolls, style, viewport }: Props) {
+export function PlaceList({ children, end, foot, id, inside, onLayout, scrolls, still, style, viewport }: Props) {
   const links = inside?.links ?? []
   const cells = cellsOf(links)
   const keys = links.map(({ key }) => key)
   const { free, kept, letGo, ref, restore, room, ...scroll } = useKeptScroll(id, scrolls)
   const start = kept?.row
+  useImperativeHandle(still, () => (by: number) => {
+    const list = ref.current
+    list?.prepareForLayoutAnimationRender()
+    if (list && by < 0)
+      list.scrollToOffset({ animated: false, offset: Math.max(0, list.getAbsoluteLastScrollOffset() + by) })
+  })
   // FlashList holds the rows in view while those above turn out higher than guessed. Not when the rows change: a new
   // first one would scroll the head away.
   const arrived = useArrivals(id, keys, (moves) => {
@@ -73,11 +85,17 @@ export function PlaceList({ children, end, id, inside, onLayout, scrolls, style,
             initialScrollIndex={start && !(free && height > 0) ? indexOf(keys, start) : undefined}
             initialScrollIndexParams={{ viewOffset: start?.within }}
             keyExtractor={({ link }) => link.key}
+            // Not before every row is built: it would stand under the first few.
+            ListFooterComponent={rows == null || rows >= cells.length ? <>{foot}</> : null}
             ListHeaderComponent={
               // Not a least height: Android's tiles measure too high at first, and the list would go too far down.
               <View style={{ height: room?.row?.head }}>
                 {children}
-                {inside && <SectionHeading title={inside.title} />}
+                {inside && (
+                  <SectionHeading title={inside.title}>
+                    {inside.count != null && <SectionCount>{inside.count}</SectionCount>}
+                  </SectionHeading>
+                )}
                 {/* On iOS one card behind the rows, or the page shows between two of them while they close up. */}
                 {inside && SEPARATOR && (
                   <Animated.View style={[styles.card, groupRow(true, true), ground, { height }, slide]} />

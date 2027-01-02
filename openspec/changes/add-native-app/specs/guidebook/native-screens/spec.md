@@ -15,12 +15,12 @@ The native app's area, block, parking, routes list, route and route ascents scre
 
 ### Requirement: The header states the type and the counts
 
-A place's header SHALL show its name and one fact line of its type and counts: "Area · 124 routes", "Sector · 12 blocks · 124 routes", or "Block · 8 routes". A parking spot SHALL show its name, "Parking", without a fact line. Distance SHALL NOT be part of the header.
+A place's header SHALL show its name and one fact line of its type and route count: "Area · 124 routes", "Sector · 124 routes", or "Block · 8 routes". How many areas or blocks it holds SHALL stand at the heading of their list. A parking spot SHALL show its name, "Parking", without a fact line. Distance SHALL NOT be part of the header.
 
 #### Scenario: A sector header
 
 - **WHEN** a person opens a sector with 12 blocks and 124 routes
-- **THEN** the header reads its name and "Sector · 12 blocks · 124 routes"
+- **THEN** the header reads its name and "Sector · 124 routes", and the heading of its blocks ends in "12 blocks"
 
 ### Requirement: The map's route filter carries into the screens
 

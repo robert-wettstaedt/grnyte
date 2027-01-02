@@ -2,6 +2,8 @@ import { router, usePathname } from 'expo-router'
 import { createContext, use, useEffect, useRef, useState, type ReactNode, type Ref, type RefObject } from 'react'
 import { Platform, useWindowDimensions } from 'react-native'
 import type { ScreenProps } from 'react-native-screens'
+import { LinkOpeners } from '../../markdown/LinkOpeners'
+import { openPage } from '../../pages/onTab'
 import type { MapHandle } from '../camera/view'
 import { ask, back, close, CLOSED, endSearch, showAgain, showResults, tap, type History } from './history'
 import type { Kept } from './list/scroll/kept'
@@ -38,6 +40,8 @@ interface Places {
   onRise: () => void
   /** Opens a place from a list, a link or its parent's row: the map moves to it. */
   open: (key: string) => void
+  /** The visits whose description is open. */
+  opened: RefObject<Set<number>>
   /** Opens a form about the open place. iOS draws the place's sheet over every page: there it leaves first and comes back after. */
   openForm: (form: FormPath) => void
   /** The height the sheet rests at, by index. */
@@ -54,6 +58,8 @@ interface Places {
   setUp: (up: boolean) => void
   sheet: RefObject<null | SheetCommands>
   showAgain: () => void
+  /** Leaves the page in front for the map, with this place open on it. */
+  showOnMap: (key: string) => void
   /** The field took the focus. */
   startTyping: () => void
   /** Where a place shows in this window. */
@@ -85,6 +91,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
   const [typing, setTyping] = useState(false)
   const [up, setUp] = useState(false)
   const map = useRef<MapHandle | null>(null)
+  const opened = useRef(new Set<number>())
   const scrolls = useRef(new Map<number, Kept>())
   const sheet = useRef<null | SheetCommands>(null)
   const path = usePathname()
@@ -131,6 +138,14 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
     setRest(index)
   }
 
+  function showOnMap(key: string) {
+    openWith(ask, key)
+    // As the last place was left, lowered or full, its sheet would hide the place or the map.
+    moveTo(HALF)
+    // Not `navigate`: over a page in that tab it would put a second map.
+    router.dismissTo('/explore')
+  }
+
   return (
     <PlacesContext
       value={{
@@ -155,6 +170,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
         moveTo,
         onRise: () => setRisen(true),
         open: (key) => openWith(ask, key),
+        opened,
         openForm: (form) =>
           Platform.OS === 'ios' && up ? setTurn((now) => ({ ...now, aside: form })) : router.navigate(form),
         rest,
@@ -178,6 +194,7 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
           // Full, the sheet hides what it is to show.
           if (surface === 'sheet' && rest > HALF) sheet.current?.selectDetent(HALF)
         },
+        showOnMap,
         startTyping: () => setTyping(true),
         surface,
         tap: (key) => openWith(tap, key),
@@ -187,7 +204,8 @@ export function PlacesProvider({ children }: { children: ReactNode }) {
           open && !typing && turn.aside == null && !turn.leaving && sheetUp({ os: Platform.OS, path, surface, up }),
       }}
     >
-      {children}
+      {/* A link in somebody's text: a place shows on the map, unless what draws the text opens it itself. */}
+      <LinkOpeners value={{ page: openPage, place: showOnMap }}>{children}</LinkOpeners>
     </PlacesContext>
   )
 }
@@ -201,14 +219,4 @@ export function usePlacesOpen(): Places {
   return places
 }
 
-/** Leaves the page in front for the map, with a place open on it. */
-export function useShowOnMap(): (key: string) => void {
-  const { moveTo, open } = usePlacesOpen()
-  return (key) => {
-    open(key)
-    // As the last place was left, lowered or full, its sheet would hide the place or the map.
-    moveTo(HALF)
-    // Not `navigate`: over a page in that tab it would put a second map.
-    router.dismissTo('/explore')
-  }
-}
+export const useShowOnMap = (): ((key: string) => void) => usePlacesOpen().showOnMap

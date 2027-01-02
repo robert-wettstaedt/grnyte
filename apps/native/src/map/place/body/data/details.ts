@@ -1,3 +1,4 @@
+import { countsFromSummary, totalsOf } from '@grnyte/shared/map/explore/summary'
 import { json } from '@grnyte/shared/powersync/rows'
 import { bestTopo } from '@grnyte/shared/topo/best'
 import { regionOf } from '../../../../route/data/regionOf'
@@ -5,10 +6,14 @@ import { blockTopoOf, topoIn, toposIn, toposOf, type RowTopo, type StoredPhoto }
 import type { KindName } from '../../../../ui/kind/kind'
 import { summaryOf } from '../../../markers/places/places'
 
-/** What a place shows until its own page is built: who it belongs to and what it holds. */
+/** What a place's page shows: who it belongs to and what it holds. */
 export interface Details {
   areas: PlaceLink[]
   blocks: PlaceLink[]
+  /** Markdown, '' for none. */
+  description: string
+  /** Routes per grade id, of all that lies below an area. One without a grade counts in `routeCount` only. */
+  grades: ReadonlyMap<number, number>
   kind: 'area' | 'block' | 'parking' | 'sector'
   /** Whether the map can show it. */
   located: boolean
@@ -21,6 +26,8 @@ export interface Details {
   routeCount: number
   routes: RouteLink[]
   spot?: { lat: number; long: number }
+  /** False for an area that holds nothing yet, which its first child makes an area or a sector. */
+  typed: boolean
 }
 
 /** One row for every kind of place, with what a kind does not have left out. Lists are JSON. */
@@ -30,6 +37,7 @@ export interface DetailsRow {
   /** One per block, as JSON. */
   counts: string
   created_by?: null | number
+  description?: null | string
   located: number
   name: null | string
   order?: number
@@ -84,7 +92,7 @@ const PARENT = (column: string) =>
 const BELOW = `with recursive below (nid) as (select ?1 union select c.nid from below join areas c on c.parent_fk = below.nid)`
 
 const SQL = {
-  area: `select a.name, a.type, a.region_fk, a.created_by, ${regionOf('a')}, ${PARENT('a.parent_fk')} as parent, ${BLOCK_LIST} as blocks,
+  area: `select a.name, a.type, a.description, a.region_fk, a.created_by, ${regionOf('a')}, ${PARENT('a.parent_fk')} as parent, ${BLOCK_LIST} as blocks,
       (select json_group_array(json_object('id', c.nid, 'name', c.name, 'type', c.type) order by c.name collate nocase, c.nid)
         from areas c where c.parent_fk = a.nid) as areas,
       (${BELOW} select json_group_array(b.grade_counts) from blocks b where b.area_fk in (select nid from below)) as counts,
@@ -109,6 +117,9 @@ const kindOf = (key: string) => key.split('-')[0] as Kind
 /** The number in a key. */
 export const idOf = (key: string) => Number(key.split('-')[1])
 
+const shownKind = (kind: Kind, type: DetailsRow['type']) => (kind === 'area' && type === 'sector' ? 'sector' : kind)
+const isTyped = (kind: Kind, type: DetailsRow['type']) => kind !== 'area' || type != null
+
 export function detailsOf(
   key: string,
   row: DetailsRow | null | undefined,
@@ -124,6 +135,11 @@ export function detailsOf(
     name: name || words.unnamed,
   })
   const parent = json<Named>(row.parent)
+  // Every block counts, so the index stands for its id.
+  const blocks = (json<(null | string)[]>(row.counts) ?? []).map((grade_counts, nid) =>
+    summaryOf({ grade_counts, nid }),
+  )
+  const { countByGrade: grades, total: routeCount } = totalsOf(countsFromSummary(blocks, {}))
   return {
     areas: (json<Named[]>(row.areas) ?? []).map(areaLink),
     blocks: (json<Named[]>(row.blocks) ?? []).map((block) => ({
@@ -132,18 +148,18 @@ export function detailsOf(
       name: blockName(block),
       topo: blockTopoOf(block.topo),
     })),
-    kind: kind === 'area' && row.type === 'sector' ? 'sector' : kind,
+    description: row.description ?? '',
+    grades,
+    kind: shownKind(kind, row.type),
     located: row.located === 1,
     name: kind === 'block' ? blockName(row) : kind === 'parking' ? words.parking : row.name || words.unnamed,
     owner: row.region_fk == null ? undefined : { createdBy: row.created_by ?? null, regionFk: row.region_fk },
     parent: parent ? areaLink(parent) : undefined,
     region: row.region || undefined,
-    routeCount: (json<(null | string)[]>(row.counts) ?? []).reduce(
-      (sum, grade_counts) => sum + summaryOf({ grade_counts, nid: 0 }).routeCount,
-      0,
-    ),
+    routeCount,
     routes: routesOf(row, words.unnamed),
     spot: json<NonNullable<Details['spot']>>(row.spot) ?? undefined,
+    typed: isTyped(kind, row.type),
   }
 }
 

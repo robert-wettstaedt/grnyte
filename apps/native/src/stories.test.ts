@@ -31,7 +31,7 @@ const NO_LOOK = [
   join('markdown', 'names', 'WithReferences.tsx'),
   join('profile', 'routes', 'list', 'RouteListPage.tsx'),
   join('route', 'page', 'ascents', 'RouteAscents.tsx'),
-  join('route', 'page', 'foot', 'RouteFoot.tsx'),
+  join('route', 'page', 'foot', 'PageFoot.tsx'),
   join('route', 'page', 'media', 'RouteLists.tsx'),
   join('route', 'page', 'media', 'RouteMedia.tsx'),
   join('route', 'page', 'RouteActions.tsx'),
