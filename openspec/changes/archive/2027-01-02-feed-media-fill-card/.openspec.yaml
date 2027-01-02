@@ -1,0 +1,9 @@
+schema: spec-driven
+created: 2027-01-01
+x-issue: 1919
+x-paths:
+  - .agents/skills/ux-research/findings.md
+  - apps/native/.claude/rules/guidebook.md
+  - apps/native/src/feed/**
+  - apps/native/src/media/grid/**
+  - apps/native/src/ui/motion/usePresence*

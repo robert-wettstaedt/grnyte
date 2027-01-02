@@ -3,7 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { Icon } from '../../icons/Icon'
 import type { GradeOf } from '../../settings/useGradeOf'
 import { useTheme } from '../../theme/useTheme'
-import { BADGE, GROUP, PICTURE_GAP, TEXT_START } from '../../ui/group'
+import { BADGE, GROUP, PICTURE_GAP } from '../../ui/group'
 import { PressableRow } from '../../ui/press/PressableRow'
 import type { FeedEntity } from '../rows/entity'
 import { NameLine } from '../rows/NameLine'
@@ -64,12 +64,7 @@ const styles = StyleSheet.create({
   arrow: { justifyContent: 'center', marginLeft: 8 - PICTURE_GAP },
   body: { flex: 1 },
   icon: { alignItems: 'center', justifyContent: 'center', width: BADGE },
-  map: {
-    borderRadius: 8,
-    marginLeft: TEXT_START,
-    marginRight: GROUP.padding,
-    marginTop: 12,
-    overflow: 'hidden',
-  },
+  // From edge to edge of the card, which cuts it.
+  map: { marginTop: 12 },
   row: { flexDirection: 'row', gap: PICTURE_GAP, paddingHorizontal: GROUP.padding, paddingVertical: 12 },
 })
